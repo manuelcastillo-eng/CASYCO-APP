@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CASYCO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Compras de mi obra · CASYCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F3F2;--surface:#FFFFFF;--sunk:#F8F8F7;--ink:#151515;--muted:#5F5F5C;--line:#D6D6D3;--ok:#1F6B3F;--ok-soft:#E0EEE5;--warn:#8A5A10;--warn-soft:#F5EAD5;--bad:#A12A1F;--bad-soft:#F6DFDC;color-scheme:light;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;--f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:var(--f-display);margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 0 12px;border-bottom:3px solid #111;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}.brand .lg{background:#111;padding:6px 8px;border-radius:4px}.brand .lg img{height:34px;display:block;filter:invert(1)}
+.ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:7px;background:#111;color:#fff}
+.brand h1{font-size:19px}.sub{color:var(--muted);font-size:12px}
+.who{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}.who a{color:var(--ink)}
+.lead{margin:0 0 14px;color:var(--muted);max-width:820px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.filters label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.filters select,.filters input{min-height:38px;border:1px solid #8A8A86;border-radius:7px;padding:0 10px;background:#fff;color:var(--ink);font-weight:400}
+.band{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-bottom:16px}
+.band>div{padding:12px 14px;border-right:1px solid var(--line)}.band>div:last-child{border-right:0}
+.band span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.band b{display:block;font-family:var(--f-mono);font-size:20px;margin-top:2px}.band i{font-style:normal;font-size:12px;color:var(--muted)}
+.list{display:grid;gap:10px}
+.oc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:14px;align-items:center}
+.oc .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.oc .t b{font-family:var(--f-mono);font-size:15px}.oc .m{font-family:var(--f-mono);font-weight:700;font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.step{text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:24px}
+.step::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:3px;background:var(--line)}
+.step:first-child::before{display:none}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1}
+.step.done{color:var(--ink);font-weight:700}.step.done i{background:#111;border-color:#111}.step.done::before{background:#111}
+.step.now i{border-color:#C58A2B;background:#F5EAD5}.step.now{color:var(--warn);font-weight:700}
+.step.paid i{background:var(--ok);border-color:var(--ok)}.step.paid{color:var(--ok)}
+.step small{display:block;font-weight:400;font-family:var(--f-mono);font-size:11px}
+.empty{padding:24px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.msg{margin:10px 0;color:var(--bad)}
+.btn{min-height:40px;padding:0 16px;border-radius:7px;border:1px solid #111;background:#111;color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.light{background:#fff;color:#111}.btn.bad{background:#fff;color:var(--bad);border-color:var(--bad)}.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+h2.sec{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}h2.sec .ico{width:32px;height:32px}
+.drop{border:2px dashed #8A8A86;border-radius:10px;background:var(--surface);padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.drop.over{border-color:#111;background:var(--sunk)}
+.drop p{margin:0;color:var(--muted);flex:1;min-width:220px}
+.prev{background:var(--surface);border:2px solid #111;border-radius:10px;padding:16px;margin-bottom:14px}.prev .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.prev label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}.prev select,.prev input{min-height:38px;border:1px solid #8A8A86;border-radius:7px;padding:0 10px;background:#fff;color:var(--ink);font-weight:400}
+.prev table{width:100%;border-collapse:collapse;font-size:13px}.prev th{text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}.prev td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.ok-msg{padding:10px 14px;border-radius:7px;background:var(--ok-soft);color:var(--ok);font-weight:600;margin:0 0 12px}.warn-msg{padding:10px 14px;border-radius:7px;background:var(--warn-soft);color:var(--warn);font-weight:600;margin:0 0 12px}
+.rq{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}.rq .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}.rq .t b{font-family:var(--f-mono);font-size:15px}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;background:var(--sunk);border:1px solid var(--line)}.chip.n{background:var(--warn-soft);color:var(--warn);border-color:#E6CFA3}.chip.p{background:var(--ok-soft);color:var(--ok);border-color:#B8D6C2}.chip.x{background:var(--bad-soft);color:var(--bad);border-color:#E9BDB7}
+.steps.s6{grid-template-columns:repeat(6,1fr);margin-top:10px}.rq .ocs{margin-top:8px;font-size:12.5px;color:var(--muted)}.rq .ocs b{font-family:var(--f-mono);color:var(--ink)}
+@media (max-width:760px){.oc{grid-template-columns:1fr}.steps.s6{grid-template-columns:repeat(3,1fr);row-gap:10px}}
+@media (max-width:480px){.wrap{padding:0 16px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cy-top">
+    <div class="cy-brand"><a class="cy-logo" href="../" title="Inicio"><img src="../logo-dic.png" alt="DIC"></a><span class="cy-ico" data-ico="compras" data-px="24"></span>
+      <div><h1>Compras de mi obra</h1><div class="cy-sub">Sube tus requisiciones y sigue cada compra hasta el pago</div></div></div>
+    <div class="cy-who"><span id="who"></span><a href="../">Inicio</a><a href="#" id="salir">Salir</a></div>
+    
+  </header>
+  <p class="lead">Sube aquí tus requisiciones y sigue cada una: cuándo la subiste, cuándo Compras armó la orden de compra, cuándo Dirección la autoriza y cuándo se paga. Las horas las pone el sistema.</p>
+  <h2 class="sec"><span class="ico" data-ico="compras" data-px="18"></span>Mis requisiciones</h2>
+  <div class="drop" id="drop">
+    <p><b style="color:var(--ink)">Nueva requisición</b><br>Hazla aquí mismo (el material se autollena con el catálogo de Compras) o sube tu Excel/PDF del formato REQ-DIC v2.1. Se manda a Compras con el día y la hora; <b>el archivo no se sube ni se guarda</b>.</p>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.pdf" hidden>
+    <button type="button" class="btn" id="b-blanco">+ Hacer requisición aquí</button>
+    <button type="button" class="btn light" id="b-subir">Subir Excel o PDF</button>
+  </div>
+  <div id="rq-msg"></div>
+  <div id="prev"></div>
+  <div class="list" id="rq-list"></div>
+  <h2 class="sec"><span class="ico" data-ico="compras" data-px="18"></span>Recepción de material en obra</h2>
+  <p class="lead" style="margin-top:-4px">Marca lo que va llegando de cada orden de compra. Si llega incompleto, pon la cantidad que sí llegó y una nota: Compras ve los faltantes y le da seguimiento con el proveedor.</p>
+  <div id="rc-msg"></div>
+  <div class="list" id="rc-list"><p class="empty">Cargando…</p></div>
+  <h2 class="sec"><span class="ico" data-ico="compras" data-px="18"></span>Órdenes de compra de mi obra</h2>
+  <div class="filters">
+    <label>Obra<select id="f-obra"><option value="">Todas mis obras</option></select></label>
+    <label>Ver<select id="f-ver"><option value="proceso">En proceso (sin pagar)</option><option value="pagadas">Pagadas</option><option value="todas">Todas</option></select></label>
+    <label style="flex:1;min-width:220px">Buscar<input id="f-q" type="search" placeholder="OC, proveedor o nota"></label>
+  </div>
+  <div class="band" id="band"></div>
+  <p class="msg" id="msg" hidden></p>
+  <div class="list" id="list"><p class="empty">Cargando…</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>window.CY_PDF_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../alpha/alpha.js" charset="utf-8" defer></script>
+<script src="req-lector.js"></script>
+<script src="req-form.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+function h(t, a, ...k) { const e = document.createElement(t); for (const [x, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (x === "class") e.className = v; else if (x === "text") e.textContent = v; else if (x.startsWith("on") && typeof v === "function") e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } k.flat().forEach(c => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(String(c)))); return e; }
+const MXN = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const fmtD = s => s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
+const C = window.CASYCO_CFG || {}, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+let L = [], RQ = [], MIS = [], Q = null, CAT = null, ME = "";
+const fmtTs = t => t ? fmtD(t) + " " + String(t).slice(11, 16) : "";
+const tsMs = t => t ? new Date(String(t).slice(0, 19)).getTime() : NaN;
+function dur(a, b) { const m = Math.round(((b ? tsMs(b) : tsMs(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19))) - tsMs(a)) / 6e4); if (!(m >= 0)) return "";
+  if (m < 60) return m + " min"; const hh = Math.floor(m / 60), dd = Math.floor(hh / 24); return dd ? dd + (dd === 1 ? " día" : " días") + (hh % 24 ? " " + (hh % 24) + " h" : "") : hh + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
+const UU = v => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+function rqMsg(t, cls) { $("#rq-msg").replaceChildren(...(t ? [h("p", { class: cls || "ok-msg", text: t })] : [])); }
+function rqEstado(r) { if (r.estado === "CANCELADA") return ["Cancelada", "x"]; if (r.estado === "DEVUELTA") return ["Devuelta: corrígela y vuélvela a subir", "x"];
+  const as = new Set((r.ocs || []).flatMap(o => o.reng || [])), tot = (r.lineas || []).length;
+  if (!(r.ocs || []).length) return [r.estado === "EN_COMPRAS" ? "Recibida por Compras" : "Enviada · esperando a Compras", "n"];
+  if ((r.ocs || []).every(o => o.fechaPago) && as.size >= tot) return ["Pagada", "p"];
+  return [as.size < tot ? "En compras · " + as.size + " de " + tot + " renglones en OC" : "Todo en orden de compra", ""]; }
+/* qué quedó en la orden de compra contra lo que pidió el residente (sin precios) */
+function ocCambios(r, o) {
+  const N = v => Number(String(v ?? "").replace(/[,\s]/g, "")) || 0, fmt = v => new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(N(v));
+  const C = [];
+  (o.lineas || []).forEach(l => { const q = l.reqIx != null ? (r.lineas || [])[l.reqIx] : null;
+    if (!q) { C.push(["add", "Agregado por Compras: " + fmt(l.cant) + " " + (l.unidad || "") + " " + l.desc]); return; }
+    const c = []; if (UU(q.desc) !== UU(l.desc)) c.push("material «" + q.desc + "» → «" + l.desc + "»");
+    if (N(q.cant) !== N(l.cant) || UU(q.unidad) !== UU(l.unidad)) c.push("cantidad " + fmt(q.cant) + " " + (q.unidad || "") + " → " + fmt(l.cant) + " " + (l.unidad || ""));
+    if (c.length) C.push(["mod", "Renglón " + (l.reqIx + 1) + " (" + q.desc + "): " + c.join(", ")]); });
+  const est = o.fechaPago ? "pagada" : o.fechaAut ? "autorizada" : o.regresada && !o.regresada.hecha ? "regresada a Compras para corregir" : o.estado === "FILTRO" ? "en filtro de autorización" : "en Compras";
+  return h("div", { style: "margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--sunk)" },
+    h("div", {}, h("b", { text: o.folio }), " " + (o.proveedor || "sin proveedor") + " · " + (o.lineas || o.reng || []).length + " renglones · " + est + (o.regresada && o.regresada.hecha ? " · corregida por Compras el " + fmtD(o.regresada.hecha) : "")),
+    C.length ? h("div", { style: "margin-top:4px" }, h("div", { style: "font-weight:700;color:var(--warn)", text: "Cambios respecto a tu requisición:" }), ...C.map(([k, t]) => h("div", { style: "color:" + (k === "add" ? "var(--ink)" : "var(--warn)"), text: (k === "add" ? "+ " : "≠ ") + t })))
+      : h("div", { style: "margin-top:2px;color:var(--ok);font-weight:600", text: "✓ Igual a lo que pediste" }));
+}
+function renderReq() {
+  const ob = $("#f-obra").value, vis = RQ.filter(r => !ob || r.obra === ob).filter(r => r.estado !== "CANCELADA" || $("#f-ver").value === "todas")
+    .filter(r => $("#f-ver").value === "todas" || ($("#f-ver").value === "pagadas" ? rqEstado(r)[0] === "Pagada" : rqEstado(r)[0] !== "Pagada"));
+  if (!vis.length) { $("#rq-list").replaceChildren(h("p", { class: "empty", text: RQ.length ? "Sin requisiciones con estos filtros." : "Todavía no has subido requisiciones." })); return; }
+  $("#rq-list").replaceChildren(...vis.map(r => { const t = r.tiempos || {}, e = rqEstado(r), ocs = r.ocs || [];
+    const prim = ocs.map(o => (o.tiempos || {}).creada).filter(Boolean).sort()[0], fil = ocs.map(o => (o.tiempos || {}).filtro || (o.tiemposFiltro || {}).filtro).filter(Boolean).sort()[0];
+    const aut = ocs.length && ocs.every(o => o.fechaAut || (o.tiemposFiltro || {}).validado) ? ocs.map(o => (o.tiemposFiltro || {}).validado).filter(Boolean).sort().pop() || "x" : null;
+    const pag = ocs.length && ocs.every(o => o.fechaPago) ? ocs.map(o => (o.tiemposFiltro || {}).pagada).filter(Boolean).sort().pop() || "x" : null;
+    const pasos = [["Subida", t.subida], ["Recibida por Compras", t.en_compras || prim], ["Orden de compra", prim], ["En filtro", fil], ["Autorizada", aut], ["Pagada", pag]];
+    const ult = pasos.reduce((a, p, i) => p[1] ? i : a, -1);
+    const st = (p, i) => h("div", { class: "step" + (p[1] ? (i === 5 ? " done paid" : " done") : i === ult + 1 && !["x"].includes(e[1]) ? " now" : "") }, h("i"), p[0], h("small", { text: p[1] && p[1] !== "x" ? fmtTs(p[1]) : p[1] ? "✓" : "" }));
+    return h("div", { class: "rq" },
+      h("div", { class: "t" }, h("div", {}, h("b", { text: r.id }), " ", h("span", { text: r.obra + " · " + (r.lineas || []).length + " renglones" + (r.version > 1 ? " · versión " + r.version : "") })), h("span", { class: "chip " + e[1], text: e[0] })),
+      h("div", { class: "sub", text: "Subida " + fmtTs(t.subida) + " por " + (r.subio || "") + (r.subidaPor === "COMPRAS" ? " (la subió Compras)" : "") + (prim ? " · Compras armó la OC en " + dur(t.subida, prim) : t.subida && !["CANCELADA", "DEVUELTA"].includes(r.estado) ? " · esperando " + dur(t.subida, new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19)) : "") }),
+      r.estado === "DEVUELTA" && r.motivo ? h("p", { class: "warn-msg", style: "margin:8px 0 0", text: "Compras la devolvió (" + fmtTs(r.motivo.ts) + "): «" + r.motivo.texto + "». Corrige el Excel y súbelo otra vez con el mismo número." }) : null,
+      r.estado !== "CANCELADA" && r.estado !== "DEVUELTA" ? h("div", { class: "steps s6" }, ...pasos.map(st)) : null,
+      ...ocs.filter(o => o.regresada && !o.regresada.hecha).map(o => h("p", { class: "warn-msg", style: "margin:8px 0 0", text: "⚠ Dirección regresó la orden " + o.folio + " a Compras para corregir (" + fmtD(o.regresada.fecha) + "). Compras la está ajustando; aquí verás qué cambió." })),
+      ocs.length ? h("div", { class: "ocs" }, ...ocs.map(o => ocCambios(r, o))) : null,
+      h("div", { style: "margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" }, h("button", { type: "button", class: "btn light sm", onclick: () => CyReqForm.imprimir([CyReqForm.docReq(r)]) }, "📄 PDF de requisición"),
+      ...(["NUEVA", "DEVUELTA"].includes(r.estado) && !ocs.length ? [h("button", { type: "button", class: "btn sm", onclick: () => abrirForm(r, "Editar y reenviar " + r.id) }, "Editar y reenviar"), h("button", { type: "button", class: "btn light sm", onclick: async () => {
+        if (!(await casycoConfirmar("¿Cancelar la requisición " + r.id + "? Compras ya no la verá como pendiente.", "Cancelar requisición"))) return;
+        const x = await sb.rpc("req_estado", { p_id: r.id, p_estado: "CANCELADA" }); if (x.error) return rqMsg(x.error.message, "msg"); rqMsg("Requisición " + r.id + " cancelada."); await cargarReq(); } }, "Cancelar requisición")] : []))); }));
+}
+/* ---------- recepción en obra ---------- */
+let RC = [];
+const N0 = v => Number(String(v ?? "").replace(/[,\s]/g, "")) || 0, F2 = v => new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(N0(v));
+function rcEstado(o) { const r = o.recepcion || {}, ls = r.lineas || {}, tot = (o.lineas || []).length, comp = (o.lineas || []).filter(l => N0(l.cant) > 0 && N0((ls[l.ix] || {}).recibido) >= N0(l.cant)).length, algo = Object.values(ls).some(x => N0(x.recibido) > 0);
+  return comp >= tot && tot ? ["✓ Llegó completo", "p", 2] : algo ? ["Parcial · " + comp + " de " + tot + " completos", "n", 1] : ["Pendiente de llegar", "x", 0]; }
+function renderRc() {
+  const ob = $("#f-obra").value, L = RC.filter(o => !ob || o.obra === ob).sort((a, b) => rcEstado(a)[2] - rcEstado(b)[2] || b.folio.localeCompare(a.folio));
+  if (!L.length) { $("#rc-list").replaceChildren(h("p", { class: "empty", text: "Sin órdenes de compra por recibir." })); return; }
+  $("#rc-list").replaceChildren(...L.map(o => { const e = rcEstado(o), ls = (o.recepcion || {}).lineas || {}, rows = [];
+    const filas = (o.lineas || []).map(l => { const x = ls[l.ix] || {}, cant = h("input", { inputmode: "decimal", value: x.recibido != null ? String(x.recibido) : "", placeholder: "0", style: "width:90px;min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:0 6px;text-align:right", "aria-label": "Recibido de " + l.desc });
+      const chk = h("input", { type: "checkbox", "aria-label": "Llegó completo " + l.desc, style: "width:20px;height:20px" }); chk.checked = N0(x.recibido) >= N0(l.cant) && N0(l.cant) > 0;
+      chk.addEventListener("change", () => { cant.value = chk.checked ? String(l.cant) : ""; }); cant.addEventListener("input", () => { chk.checked = N0(cant.value) >= N0(l.cant) && N0(l.cant) > 0; });
+      const nota = h("input", { value: x.nota || "", placeholder: "Ej. faltaron 2 bultos, llegaron rotos…", style: "width:100%;min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:0 8px", "aria-label": "Nota de " + l.desc });
+      rows.push({ ix: l.ix, cant, nota });
+      const falta = N0(l.cant) - N0(x.recibido);
+      return h("tr", {}, h("td", { style: "text-align:center" }, chk), h("td", {}, h("div", { style: "font-weight:600", text: l.desc }), l.obs ? h("div", { class: "sub", text: l.obs }) : null),
+        h("td", { style: "text-align:right;font-family:var(--f-mono);white-space:nowrap", text: F2(l.cant) + " " + (l.unidad || "") }), h("td", {}, cant),
+        h("td", { style: "white-space:nowrap;font-size:12px;color:" + (falta > 0 && x.fecha ? "var(--bad)" : "var(--muted)"), text: x.fecha ? (falta > 0 ? "faltan " + F2(falta) : "completo") + " · " + fmtTs(x.fecha) + " · " + (x.por || "") : "" }), h("td", { style: "min-width:200px" }, nota)); });
+    const det = h("details", { class: "rq" }, h("summary", { style: "cursor:pointer;list-style:none" }, h("div", { class: "t" }, h("div", {}, h("b", { text: o.folio }), " ", h("span", { text: o.obra + " · " + (o.proveedor || "") + " · " + (o.lineas || []).length + " renglones" + (o.reqId ? " · req. " + o.reqId : "") })), h("span", { class: "chip " + e[1], text: e[0] })),
+        h("div", { class: "sub", text: (o.fechaPago ? "Pagada " + fmtD(o.fechaPago) : o.fechaAut ? "Autorizada " + fmtD(o.fechaAut) : "Por autorizar") + (o.recepcion && o.recepcion.ultima ? " · última recepción " + fmtTs(o.recepcion.ultima) + " por " + (o.recepcion.ultimoPor || "") : "") + " · toca para marcar lo que llegó" })),
+      h("div", { style: "overflow-x:auto;margin-top:10px" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:13px" }, h("thead", {}, h("tr", {}, ...["Llegó", "Material", "Pedido", "Recibido", "Estado", "Nota"].map(x => h("th", { style: "text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:6px;border-bottom:1px solid var(--line)", text: x })))),
+        h("tbody", {}, ...filas))),
+      h("div", { style: "display:flex;justify-content:flex-end;margin-top:10px" }, h("button", { type: "button", class: "btn sm", onclick: async () => {
+        const x = await sb.rpc("oc_recepcion", { p_folio: o.folio, p_lineas: rows.map(r => ({ ix: r.ix, recibido: r.cant.value === "" ? 0 : N0(r.cant.value), nota: r.nota.value.trim() })) });
+        if (x.error) return rcMsg(x.error.message, "warn-msg"); rcMsg("Recepción de " + o.folio + " guardada: " + x.data.resumen + "."); await cargarRc(); } }, "Guardar recepción")));
+    if (e[2] < 2 && (o.recepcion || o.fechaAut)) det.open = false;
+    return det; }));
+}
+function rcMsg(t, cls) { $("#rc-msg").replaceChildren(...(t ? [h("p", { class: cls || "ok-msg", text: t })] : [])); }
+async function cargarRc() { const r = await sb.rpc("res_recepcion"); if (r.error) { $("#rc-list").replaceChildren(h("p", { class: "empty", text: /res_recepcion/.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase." : "No se pudo leer la recepción." })); return; } RC = r.data || []; renderRc(); }
+async function cargarReq() { const r = await sb.rpc("req_lista"); if (r.error) { $("#drop").hidden = true; rqMsg(/req_lista/.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase para subir requisiciones." : "No se pudieron leer tus requisiciones.", "warn-msg"); return; }
+  RQ = (r.data && r.data.requisiciones) || []; MIS = (r.data && r.data.obras) || []; $("#drop").hidden = !MIS.length;
+  const sel = $("#f-obra"); [...new Set(MIS.concat(RQ.map(x => x.obra)))].filter(o => ![...sel.options].some(x => x.value === o)).sort().forEach(o => sel.append(h("option", { value: o, text: o }))); renderReq(); }
+/* siguiente número consecutivo de la obra (el servidor lo confirma al enviar) */
+const siguiente = async obra => { const r = await sb.rpc("req_siguiente", { p_obra: obra }); return !r.error && r.data ? String(r.data) : String(Math.max(0, ...RQ.filter(x => x.obra === obra).map(x => Number(x.req) || 0)) + 1); };
+async function abrirForm(inicial, titulo) {
+  if (!CAT) { const c = await sb.rpc("req_catalogo"); CAT = (c && c.data) || []; }
+  rqMsg("");
+  CyReqForm.abrir({ cont: $("#prev"), titulo, obras: MIS, catalogo: CAT, inicial, quien: ME, siguiente,
+    onEnviar: async p => { const x = await sb.rpc("req_subir", { p }); if (x.error) return x.error.message;
+      $("#prev").replaceChildren(); CAT = null; await cargarReq(); const r = RQ.find(y => y.id === x.data);
+      rqMsg("Requisición " + x.data + " enviada a Compras el " + fmtTs(r && r.tiempos && r.tiempos.subida) + " con prioridad " + p.prioridad.split(" ")[0].toLowerCase() + "." + (p.archivo ? " El archivo no se guardó." : "") + " Puedes sacar su PDF con «📄 PDF de requisición»."); return null; } });
+}
+async function leerArchivo(file) { rqMsg(""); if (!file) return;
+  try { Q = await CyReq.leer(file); } catch (e) { $("#prev").replaceChildren(); return rqMsg("No se pudo leer el archivo: " + (e.message || e), "warn-msg"); }
+  const can = MIS.find(o => UU(o) === UU(Q.obra)) || MIS.find(o => UU(Q.obra).includes(UU(o)) || UU(o).includes(UU(Q.obra))) || (MIS.length === 1 ? MIS[0] : "");
+  abrirForm(Object.assign({}, Q, { obra: can, archivo: file.name }), "Revisa la requisición leída del archivo");
+}
+const imp = x => Number(x.parte != null ? x.parte : x.monto) || 0;
+/* paso: 0 capturada · 1 autorizada · 2 liberada · 3 pagada */
+function paso(x) { if (x.fecha_pago) return 3; if (x.estatus === "AUTORIZADO") return 2; if (x.estatus === "VALIDADO") return 1; return 0; }
+function etiqueta(x) { return { PENDIENTE: "Por autorizar", REVISION: "En revisión de Dirección", SIN_PAGO_CLIENTE: "En espera del pago del cliente" }[x.estatus] || ""; }
+function render() {
+  const ob = $("#f-obra").value, ver = $("#f-ver").value, q = $("#f-q").value.trim().toUpperCase();
+  const base = L.filter(x => !ob || x.obra === ob);
+  const sum = f => base.filter(f).reduce((a, x) => a + imp(x), 0), n = f => base.filter(f).length;
+  const mes = new Date().toISOString().slice(0, 7);
+  $("#band").replaceChildren(...[["Por autorizar", x => paso(x) === 0], ["Autorizadas · sin liberar", x => paso(x) === 1], ["Liberadas · por pagar", x => paso(x) === 2], ["Pagadas este mes", x => paso(x) === 3 && String(x.fecha_pago).slice(0, 7) === mes]]
+    .map(([t, f]) => h("div", {}, h("span", { text: t }), h("b", { text: MXN.format(sum(f)) }), h("i", { text: n(f) + " OC" }))));
+  const vis = base.filter(x => (ver === "todas" || (ver === "pagadas" ? paso(x) === 3 : paso(x) < 3)) && (!q || [x.oc, x.proveedor, x.notas, x.solicita].join(" ").toUpperCase().includes(q)))
+    .sort((a, b) => paso(a) - paso(b) || String(b.fecha_captura || "").localeCompare(String(a.fecha_captura || "")));
+  if (!vis.length) { $("#list").replaceChildren(h("p", { class: "empty", text: "Sin órdenes de compra con estos filtros." })); return; }
+  $("#list").replaceChildren(...vis.map(x => { const p = paso(x), et = etiqueta(x);
+    const st = (i, t, f) => h("div", { class: "step" + (i <= p ? (i === 3 ? " done paid" : " done") : i === p + 1 ? " now" : "") }, h("i"), t, h("small", { text: f || (i === p + 1 ? "en proceso" : "") }));
+    return h("div", { class: "oc" },
+      h("div", {}, h("div", { class: "t" }, h("b", { text: x.oc || "" }), h("span", { text: x.obra || "" })),
+        h("div", { text: x.proveedor || "" }), h("div", { class: "sub", text: [x.solicita ? "Solicitó " + x.solicita : "", x.notas || ""].filter(Boolean).join(" · ") }),
+        h("div", { class: "m" }, MXN.format(imp(x)), x.parte != null ? h("span", { class: "sub", text: "  (parte de " + MXN.format(Number(x.monto) || 0) + ")" }) : null),
+        p === 0 && et ? h("div", { class: "sub", style: "color:var(--warn);font-weight:700", text: et }) : null),
+      h("div", { class: "steps" }, st(0, "Subida por Compras", fmtD(x.fecha_captura)), st(1, "Autorizada", fmtD(x.fecha_aut)), st(2, "Liberada para pago", fmtD(x.fecha_lib)), st(3, "Pagada", fmtD(x.fecha_pago)))); }));
+}
+(async () => {
+  const { data } = await sb.auth.getSession(); const ses = data.session;
+  if (!ses) { location.replace("../?m=compras"); return; }
+  const { data: u } = await sb.from("app_usuarios").select("nombre,email,modulos").eq("user_id", ses.user.id).maybeSingle();
+  if (!u || !(u.modulos || []).includes("compras")) { location.replace("../?sin=compras"); return; }
+  $("#who").textContent = u.nombre || u.email || ""; ME = String(u.nombre || "").toUpperCase();
+  const r = await sb.rpc("res_compras");
+  if (r.error) { $("#msg").hidden = false; $("#msg").textContent = /res_compras/.test(r.error.message || "") ? "Falta correr el SQL 12 en Supabase." : "No se pudieron leer las compras de tu obra."; $("#list").replaceChildren(); return; }
+  L = r.data || [];
+  const sel = $("#f-obra"); [...new Set(L.map(x => x.obra))].sort().forEach(o => sel.append(h("option", { value: o, text: o })));
+  render(); await cargarReq(); await cargarRc();
+})();
+["#f-obra", "#f-ver"].forEach(s => $(s).addEventListener("change", () => { render(); renderReq(); renderRc(); }));
+$("#b-subir").addEventListener("click", () => $("#file").click());
+$("#b-blanco").addEventListener("click", () => abrirForm({}, "Nueva requisición"));
+$("#file").addEventListener("change", e => { leerArchivo(e.target.files[0]); e.target.value = ""; });
+const dz = $("#drop"); ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => leerArchivo(e.dataTransfer.files[0])); $("#f-q").addEventListener("input", render);
+$("#salir").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); location.replace("../"); });
+</script>
+</body>
+</html>

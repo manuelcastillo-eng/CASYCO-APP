@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<title>Compras · CASYCO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#F3F3F2;--ink:#151515;--muted:#5F5F5C;--line:#D6D6D3;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:8px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:8px;position:relative;min-height:172px;box-shadow:0 2px 8px rgba(0,0,0,.04);text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.10);border-color:#B5B5B1}
+.tile .ic{width:58px;height:58px;border-radius:50%;background:#111;display:grid;place-items:center;font-size:26px}
+.tile h2{font:700 18px Archivo,sans-serif;margin:4px 0 0}.tile p{margin:0;color:var(--muted);font-size:13px}
+.tile .bd{position:absolute;top:16px;right:16px;background:#C4281C;color:#fff;border-radius:14px;padding:2px 10px;font-weight:700;font-size:13px}
+.tile .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.tile .sub span{background:#F3F3F2;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:600}
+.tile .sub span.r{background:#F6DFDC;color:#A12A1F}
+.tile.menu{cursor:pointer}.tile .opts{display:none;flex-direction:column;gap:4px;margin-top:6px}.tile.abierto .opts{display:flex}.tile .opts a{padding:7px 10px;border-radius:8px;background:#F3F3F2;color:var(--ink);text-decoration:none;font-weight:600}.tile .opts a:hover{background:#E6E6E2}
+.msg{background:#F6DFDC;color:#A12A1F;padding:10px 14px;border-radius:8px;font-weight:600;margin:10px 0}
+@media (max-width:520px){.wrap{padding:0 16px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cy-top">
+    <div class="cy-brand"><a class="cy-logo" href="../" title="Inicio"><img src="../logo-dic.png" alt="DIC"></a><span class="cy-ico" data-ico="compras" data-px="24"></span>
+      <div><h1>Compras</h1><div class="cy-sub">¿Qué quieres hacer? · Módulo 1</div></div></div>
+    <div class="cy-who"><span id="who"></span><a href="../">Inicio</a><a href="#" id="salir">Salir</a></div>
+  </header>
+  <p class="msg" id="msg" hidden></p>
+  <div class="tiles" id="tiles"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../alpha/alpha.js" charset="utf-8" defer></script>
+<script src="avisos.js" charset="utf-8" defer></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const C = window.CASYCO_CFG || {}, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function pinta(rol, k) {
+  const T = [
+    ["📥", "Requisiciones", "Lo que suben los residentes", "ordenes.html#req", [[k.reqN, "nuevas", 1], [k.reqC, "en compras"]], k.reqN],
+    ["⚖️", "Comparativos", "Precios de hasta 3 proveedores", "ordenes.html#cmp", [[k.cmp, "abiertos"]], 0],
+    ["🧾", "Órdenes de compra", "P · SE · OC-obra · VEH", "ordenes.html#lista", [[k.ocB, "por enviar"], [k.ocC, "regresadas", 1]], k.ocC],
+    ["✅", "Filtro de autorización", "Autorizar, liberar y pagar", "index.html#filtro", [[k.aut, "por autorizar"], [k.lib, "sin liberar"], [k.pag, "por pagar"]], rol === "direccion" ? k.aut : rol === "contabilidad" ? k.pag : 0],
+    rol === "compras" ? null : ["📈", "Finanzas", "Estado financiero · resumen semanal · depósitos y saldos", null, [], 0, [["Estado financiero", "index.html#finanzas"], ["Resumen semanal", "index.html#semana"], ["Depósitos y saldos", "index.html#depositos"]]],
+    rol === "compras" ? null : ["🏦", "Cuentas", "Santander · Banorte · cuentas personales (Manuel y Jesús)", null, [], 0, [["Cuenta Santander", "index.html#santander"], ["Cuentas personales", "index.html#personal"], ["Cuenta Banorte", "index.html#banorte"]]],
+    ["📅", "Calendario de compras", "Entregas, tiempos y lo que se está quedando rezagado", "ordenes.html#cal", [[k.sinRec, "pagadas sin confirmar llegada", 1]], 0],
+    ["📦", "Materialización", "Expediente completo de cada compra: cotización, OC, pago y factura", "ordenes.html#mat", [[k.sinFact, "sin factura", 1]], 0],
+    ["📊", "Reportes", "Por proveedor y por producto", "ordenes.html#rep", [], 0],
+    ["📇", "Catálogos", "Proveedores y solicitantes", "index.html#catalogos", [], 0]].filter(Boolean);
+  $("#tiles").innerHTML = T.map(([i, t, d, url, chips, bd, opts]) => {
+    const sg = (n, t) => n === 1 ? t.replace(/^nuevas/, "nueva").replace(/^abiertos/, "abierto").replace(/^regresadas/, "regresada").replace(/^pagadas/, "pagada") : t;
+    const sub = chips.filter(c => c[0]).map(c => '<span class="' + (c[2] ? "r" : "") + '">' + c[0] + " " + esc(sg(c[0], c[1])) + "</span>").join("");
+    const body = '<span class="ic">' + i + "</span><h2>" + esc(t) + "</h2><p>" + esc(d) + "</p>" + (opts ? '<span class="opts">' + opts.map(o => '<a href="' + o[1] + '">' + esc(o[0]) + "</a>").join("") + "</span>" : "") + '<span class="sub">' + sub + "</span>" + (bd ? '<span class="bd">' + bd + "</span>" : "");
+    return opts ? '<div class="tile menu" tabindex="0" role="button" aria-label="' + esc(t) + '">' + body + "</div>" : '<a class="tile" href="' + url + '">' + body + "</a>"; }).join("");
+  document.querySelectorAll(".tile.menu").forEach(el => { const tg = () => el.classList.toggle("abierto"); el.addEventListener("click", e => { if (!e.target.closest("a")) tg(); }); el.addEventListener("keydown", e => { if (e.key === "Enter") tg(); }); });
+}
+(async () => {
+  const { data } = await sb.auth.getSession(); const ses = data.session;
+  if (!ses) { location.replace("index.html"); return; }
+  const rr = await sb.rpc("mi_rol"), rol = (rr && rr.data) || "";
+  if (!["direccion", "compras", "contabilidad"].includes(rol)) { location.replace("index.html"); return; }
+  const { data: u } = await sb.from("app_usuarios").select("nombre,email").eq("user_id", ses.user.id).maybeSingle();
+  $("#who").textContent = ((u && (u.nombre || u.email)) || ses.user.email) + " · " + rol;
+  const k = { reqN: 0, reqC: 0, cmp: 0, ocB: 0, ocC: 0, aut: 0, lib: 0, pag: 0, sinRec: 0, sinFact: 0 };
+  pinta(rol, k);
+  try {
+    const r = await sb.rpc("req_lista"); const L = (!r.error && r.data && r.data.requisiciones) || [];
+    k.reqN = L.filter(x => x.estado === "NUEVA" && !(x.ocs || []).length).length; k.reqC = L.filter(x => x.estado === "EN_COMPRAS").length;
+    let all = [], desde = 0;
+    for (;;) { const q = await sb.from("docs").select("coleccion,id,data").in("coleccion", ["ordenes", "ocs", "comparativos", "recepciones", "expediente"]).range(desde, desde + 999); if (q.error) break; all = all.concat(q.data || []); if ((q.data || []).length < 1000) break; desde += 1000; }
+    const ocs = {}, rec = {}, exp = {}; all.forEach(d => { if (d.coleccion === "ocs") ocs[d.id] = d.data; if (d.coleccion === "recepciones") rec[d.id] = d.data; if (d.coleccion === "expediente") exp[d.id] = d.data; });
+    all.forEach(d => { const x = d.data || {}; if (d.coleccion === "ordenes" && x.estado === "FILTRO" && ["P", "SUB"].includes(x.tipo || "P") && ocs[d.id] && ocs[d.id].fechaPago && !(ocs[d.id].pagoPor === "ESTRATEGIA" || Number(ocs[d.id].comision) > 0)) { const a = ((exp[d.id] || {}).archivos) || {}; if (!a.facturaPdf || !a.facturaXml) k.sinFact++; } });
+    all.forEach(d => { const x = d.data || {};
+      if (d.coleccion === "comparativos" && x.estado === "ABIERTO") k.cmp++;
+      if (d.coleccion === "ordenes" && ["BORRADOR", "COTIZACION"].includes(x.estado)) k.ocB++;
+      if (d.coleccion === "ordenes" && x.estado === "FILTRO" && x.tipo !== "SE" && !/^SE-/.test(d.id) && ocs[d.id] && ocs[d.id].fechaPago && !(rec[d.id] && (rec[d.id].cerrada || rec[d.id].completa))) k.sinRec++;
+      if (d.coleccion === "ocs") { if (x.corregir && !x.corregir.hecha && !x.fechaPago) k.ocC++; if (!x.fechaPago && ["PENDIENTE", "REVISION", "SIN_PAGO_CLIENTE"].includes(x.estatus) && !(x.corregir && !x.corregir.hecha)) k.aut++;
+        if (!x.fechaPago && x.estatus === "VALIDADO") k.lib++; if (!x.fechaPago && x.estatus === "AUTORIZADO") k.pag++; } });
+  } catch (e) { $("#msg").hidden = false; $("#msg").textContent = "No se pudieron leer los contadores; las secciones sí funcionan."; }
+  pinta(rol, k);
+})();
+$("#salir").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); location.replace("../"); });
+</script>
+</body>
+</html>

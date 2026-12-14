@@ -1,23 +1,16 @@
 {
- "name": "Filtro de compras CASYCO",
- "short_name": "Compras CASYCO",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "background_color": "#F3F2EE",
- "theme_color": "#15171C",
- "lang": "es",
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any maskable"
-  }
- ]
+  "name": "App CASYCO",
+  "short_name": "CASYCO",
+  "description": "Desarrollo e Ingeniería CASYCO · Compras, RH, Administración de obra, Vehículos y Centro de costos",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

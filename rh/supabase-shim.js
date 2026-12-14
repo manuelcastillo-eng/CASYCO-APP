@@ -34,9 +34,13 @@ function watch(col,fn){let c=chans[col];
   if(!c){c=chans[col]={fns:new Set(),t:null};
     c.ch=sb.channel("rh:"+col).on("postgres_changes",{event:"*",schema:"public",table:"rh_docs",filter:"col=eq."+col},()=>{clearTimeout(c.t);c.t=setTimeout(()=>c.fns.forEach(f=>f()),120);}).subscribe();}
   c.fns.add(fn);return()=>{c.fns.delete(fn);};}
-function query(col,filt,lim){let q=sb.from("rh_docs").select("id,data").eq("col",col);
-  filt.forEach(([f,op,v])=>{const k="data->>"+f;if(op==="=="||op==="eq")q=q.eq(k,String(v));else if(op==="in")q=q.in(k,(v||[]).map(String));else if(op==="!=")q=q.neq(k,String(v));});
-  return q.limit(lim||5000);}
+/* Supabase entrega máximo 1000 renglones por consulta: se lee por páginas hasta "lim" */
+async function query(col,filt,lim){const max=lim||100000;let out=[];
+  for(let desde=0;desde<max;desde+=1000){let q=sb.from("rh_docs").select("id,data").eq("col",col);
+    filt.forEach(([f,op,v])=>{const k="data->>"+f;if(op==="=="||op==="eq")q=q.eq(k,String(v));else if(op==="in")q=q.in(k,(v||[]).map(String));else if(op==="!=")q=q.neq(k,String(v));});
+    const hasta=Math.min(desde+999,max-1);const {data,error}=await q.order("id").range(desde,hasta);
+    if(error)return{data:null,error};out=out.concat(data||[]);if(!data||data.length<hasta-desde+1)break;}
+  return{data:out,error:null};}
 function colRef(col,filt,lim){filt=filt||[];return{
   where:(f,op,v)=>colRef(col,filt.concat([[f,op,v]]),lim),
   limit:n=>colRef(col,filt,n),orderBy:()=>colRef(col,filt,lim),
@@ -68,5 +72,5 @@ const user={
 /* ---------------- Descargas ---------------- */
 const downloads={save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement("a");a.href=url;a.download=filename||"archivo";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return true;}};
 
-window.claude={use:async n=>{if(n==="db"){await ready;return db;}if(n==="user"){await ready;return user;}if(n==="downloads")return downloads;return null;}};
+window.CASYCO_API={use:async n=>{if(n==="db"){await ready;return db;}if(n==="user"){await ready;return user;}if(n==="downloads")return downloads;return null;}};
 })();

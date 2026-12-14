@@ -1,0 +1,52 @@
+/* CASYCO · Comprobante de pago de una OC (solo PDF, máx. 5 MB) en el bucket privado «pagos» de Supabase.
+   - CyPago.dialogo({ oc, proveedor, monto, fecha, banco, requerido }) → Promise<{ archivo } | { sinArchivo: true } | null>
+   - CyPago.subir(sb, oc, file) → { path, nombre, tipo, tam }
+   - CyPago.abrir(sb, meta) abre/descarga el comprobante; CyPago.blob(sb, meta) lo regresa como Blob (para el expediente). */
+(function () {
+"use strict";
+const MAX = 5 * 1024 * 1024, TIPOS = ["application/pdf"];
+const el = (t, st, tx) => { const e = document.createElement(t); if (st) e.setAttribute("style", st); if (tx != null) e.textContent = tx; return e; };
+const BTN = "min-height:42px;padding:0 16px;border-radius:7px;border:1px solid #111;font:inherit;font-weight:700;cursor:pointer;";
+function dialogo(o) {
+  return new Promise(res => {
+    const d = el("dialog", "border:0;border-radius:14px;padding:22px;max-width:520px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:'Source Sans 3',Arial,sans-serif;color:#151515");
+    const t = el("h3", "margin:0 0 4px;font:700 19px Archivo,Arial,sans-serif", "Registrar pago · " + o.oc);
+    const sub = el("p", "margin:0 0 14px;color:#5F5F5C;font-size:14px", [o.proveedor, o.monto, o.fecha ? "pagada el " + o.fecha : "", o.banco].filter(Boolean).join(" · "));
+    const zona = el("label", "display:grid;place-items:center;gap:6px;border:2px dashed #8A8A86;border-radius:10px;padding:22px;cursor:pointer;text-align:center;background:#F8F8F7");
+    const ico = el("div", "font-size:30px;line-height:1", "🧾"), txt = el("div", "font-weight:700", "Sube el comprobante de pago en PDF"), ayu = el("div", "font-size:12.5px;color:#5F5F5C", "Solo PDF (el que descargas del banco), hasta 5 MB · Compras lo descarga para mandarlo al proveedor");
+    const inp = el("input"); inp.type = "file"; inp.accept = ".pdf,application/pdf"; inp.hidden = true;
+    zona.append(ico, txt, ayu, inp);
+    const err = el("p", "margin:10px 0 0;color:#A12A1F;font-weight:600"); err.hidden = true;
+    let archivo = null;
+    const elegir = f => { err.hidden = true; archivo = null; activa(false); if (!f) return;
+      if (!(TIPOS.includes(f.type) || (!f.type && /\.pdf$/i.test(f.name))) || !/\.pdf$/i.test(f.name)) { err.textContent = "El comprobante tiene que ser PDF. Descárgalo del banco en PDF (o guárdalo como PDF) y súbelo."; err.hidden = false; return; }
+      if (f.size > MAX) { err.textContent = "El archivo pesa " + (f.size / 1048576).toFixed(1) + " MB; el máximo es 5 MB."; err.hidden = false; return; }
+      archivo = f; ico.textContent = "📄"; txt.textContent = f.name; ayu.textContent = (f.size / 1024).toFixed(0) + " KB · listo para subir"; zona.style.borderColor = "#1F6B3F"; zona.style.background = "#E0EEE5"; activa(true); };
+    inp.addEventListener("change", () => elegir(inp.files[0]));
+    ["dragenter", "dragover"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.style.borderColor = "#111"; }));
+    zona.addEventListener("drop", e => { e.preventDefault(); elegir(e.dataTransfer.files[0]); });
+    const bx = el("div", "display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px");
+    const no = el("button", BTN + "background:#fff;color:#111", "Cancelar"), sin = el("button", BTN + "background:#fff;color:#111", "Registrar sin comprobante"), ok = el("button", BTN + "background:#1F6B3F;border-color:#1F6B3F;color:#fff", o.soloArchivo ? "Subir comprobante" : "Registrar pago");
+    [no, sin, ok].forEach(b => b.type = "button"); const activa = v => { ok.disabled = !v; ok.style.opacity = v ? "1" : ".4"; ok.style.cursor = v ? "pointer" : "not-allowed"; }; activa(false);
+    const fin = v => { d.close(); d.remove(); res(v); };
+    no.onclick = () => fin(null); ok.onclick = () => fin({ archivo }); sin.onclick = () => fin({ sinArchivo: true });
+    d.addEventListener("cancel", e => { e.preventDefault(); fin(null); });
+    const der = el("span", "display:flex;gap:8px;flex-wrap:wrap"); if (!o.soloArchivo && !o.requerido) der.append(sin); der.append(ok);
+    bx.append(no, der); d.append(t, sub, zona, err, bx); document.body.append(d); d.showModal();
+  });
+}
+async function subir(sb, oc, f) {
+  if (!/\.pdf$/i.test(f.name)) throw new Error("El comprobante tiene que ser PDF."); const ext = "pdf";
+  const path = oc.replace(/[^A-Za-z0-9-]/g, "_") + "/pago-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + ext;
+  const r = await sb.storage.from("pagos").upload(path, f, { contentType: "application/pdf", upsert: false });
+  if (r.error) throw new Error(/bucket|not found/i.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase (bucket de pagos)." : r.error.message);
+  return { path, nombre: f.name, tipo: f.type || "", tam: f.size };
+}
+async function abrir(sb, m) {
+  const r = await sb.storage.from("pagos").createSignedUrl(m.path, 600, { download: m.nombre || true });
+  if (r.error || !r.data) throw new Error((r.error && r.error.message) || "No se pudo abrir el comprobante.");
+  const a = document.createElement("a"); a.href = r.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; a.download = m.nombre || ""; document.body.append(a); a.click(); a.remove();
+}
+async function blob(sb, m) { const r = await sb.storage.from("pagos").download(m.path); if (r.error) throw new Error(r.error.message); return r.data; }
+window.CyPago = { dialogo, subir, abrir, blob };
+})();

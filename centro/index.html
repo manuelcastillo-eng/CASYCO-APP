@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CASYCO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Centro de costos · CASYCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F3F2;--surface:#FFFFFF;--sunk:#F8F8F7;--ink:#151515;--muted:#5F5F5C;--line:#D6D6D3;--ok:#1F6B3F;--ok-soft:#E0EEE5;--warn:#8A5A10;--warn-soft:#F5EAD5;--bad:#A12A1F;--bad-soft:#F6DFDC;color-scheme:light;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;--f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px 48px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sub{color:var(--muted);font-size:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 0 12px;border-bottom:3px solid #111;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}.brand .lg{background:#111;padding:6px 8px;border-radius:4px}.brand .lg img{height:34px;display:block;filter:invert(1)}
+.ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:7px;background:#111;color:#fff}
+.brand h1{font-size:19px}
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:7px;font-weight:700;cursor:pointer;color:#151515}.tab:hover{background:#E6E6E3}
+.tab[aria-selected=true]{background:#111;color:#fff}
+.who{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}.who a{color:var(--ink)}
+.btn{min-height:36px;padding:0 14px;border:1.5px solid #111;border-radius:7px;background:#111;color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#333}.btn.sm{min-height:30px;padding:0 10px;font-size:13px}.btn.light{background:#fff;color:#111}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.head h2{font-size:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 10px;background:#fff}
+.band{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-bottom:16px}
+.band>div{padding:12px 14px;border-right:1px solid var(--line)}.band>div:last-child{border-right:0}
+.band span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.band b{display:block;font-family:var(--f-mono);font-size:19px;margin-top:2px}.band i{font-style:normal;font-size:12px;color:var(--muted)}
+.band .pos b{color:var(--ok)}.band .neg b{color:var(--bad)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--sunk);white-space:nowrap}
+td.r,th.r{text-align:right}tbody tr:hover{background:var(--sunk)}tr.tot td{font-weight:700;background:#F3F3F2;border-top:2px solid #111}tr.grp td{font-weight:800;background:#E6E6E3;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+td.neg{color:var(--bad)}td.pos{color:var(--ok)}
+.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden;display:flex;min-width:110px}.bar i{display:block;height:100%}
+section{margin-bottom:22px}section>h3{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;background:#E6E6E3;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:#fff;color:#151515}
+dialog::backdrop{background:rgba(17,17,17,.45)}dialog form{padding:20px;display:grid;gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 12px}
+.fgrid label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}.fgrid label input,.fgrid label select{font-weight:400;color:var(--ink);width:100%}
+.full{grid-column:1/-1}.msg{color:var(--bad);min-height:18px;font-size:13px}
+.toast{position:fixed;right:16px;bottom:16px;background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-weight:600;z-index:50}
+.rep-h{display:none}
+.nota{font-size:12px;color:var(--muted);margin:8px 0 0;max-width:980px}
+@media print{body{background:#fff}.top,.tabs,.noprint,.toast,#demo-pill{display:none!important}.wrap{padding:0;max-width:none}
+  .rep-h{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #151515;padding-bottom:8px;margin-bottom:12px}
+  .rep-h img{height:40px}.box{border:0}th{background:#fff}.band{break-inside:avoid}tr{break-inside:avoid}}
+@page{size:letter landscape;margin:10mm}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cy-top">
+    <div class="cy-brand"><a class="cy-logo" href="../" title="Inicio"><img id="logo" src="../logo-dic.png" alt="DIC"></a><span class="cy-ico" data-ico="centro" data-px="24"></span>
+      <div><h1>Centro de costos</h1><div class="cy-sub">Estado financiero de cada obra · Módulo 5</div></div></div>
+    <div class="cy-who"><span id="who"></span><a href="../">Inicio</a><a href="#" id="salir">Salir</a></div>
+    <nav class="tabs cy-tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" data-t="todas" aria-selected="true">Todas las obras</button>
+      <button class="tab" role="tab" data-t="obra" aria-selected="false">Estado de la obra</button>
+      <button class="tab" role="tab" data-t="ind" aria-selected="false">Indirectos</button>
+      <button class="tab" role="tab" data-t="socios" aria-selected="false" hidden>Socios y reglas</button>
+    </nav>
+  </header>
+  <div class="rep-h"><img id="logo2" alt="DIC"><div style="text-align:center"><b id="rep-t" style="font-size:16px"></b><div class="sub" id="rep-s"></div></div><div class="sub" id="rep-f"></div></div>
+  <main id="main"><p class="empty">Cargando…</p></main>
+</div>
+<dialog id="dlg"><form method="dialog" id="F"></form></dialog>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../alpha/alpha.js" charset="utf-8" defer></script>
+<script src="../globos.js" charset="utf-8" defer></script>
+<script src="../compras/avisos.js" charset="utf-8" defer></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+function h(t, a, ...k) { const e = document.createElement(t); for (const [x, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (x === "class") e.className = v; else if (x === "text") e.textContent = v; else if (x.startsWith("on")) e.addEventListener(x.slice(2), v); else if (x === "value") e.value = v; else e.setAttribute(x, v === true ? "" : v); } k.flat().forEach(c => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(String(c)))); return e; }
+const MXN = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+const M = v => v == null || !isFinite(v) ? "—" : MXN.format(v), P = v => v == null || !isFinite(v) ? "—" : (v * 100).toFixed(1) + "%";
+const n = v => { const x = parseFloat(String(v ?? "").replace(/[$,\s]/g, "")); return isFinite(x) ? x : 0; };
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtD = s => s ? String(s).slice(8, 10) + "/" + String(s).slice(5, 7) + "/" + String(s).slice(0, 4) : "";
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim();
+function toast(t) { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3000); }
+
+/* Partidas del centro de costos (como en el presupuesto de Odoo) */
+const PARTIDAS = [
+  { k: "mo", n: "Mano de obra", t: "D", src: "Nómina autorizada en RH" },
+  { k: "mat", n: "Materiales", t: "D", src: "OCs de Compras" },
+  { k: "he", n: "Herramienta y equipo", t: "D", src: "OCs clasificadas y movimientos" },
+  { k: "sh", n: "Seguridad e higiene", t: "D", src: "OCs clasificadas y movimientos" },
+  { k: "aux", n: "Auxiliares", t: "D", src: "OCs clasificadas y movimientos" },
+  { k: "sub", n: "Subcontratos", t: "D", src: "OCs clasificadas y movimientos" },
+  { k: "com", n: "Comisión de obra", t: "I", src: "Movimientos" },
+  { k: "ofc", n: "Oficina central", t: "I", src: "Renta, administración, teléfono y demás gastos de oficina, repartidos según lo cobrado en el mes" },
+  { k: "ofp", n: "Indirecto de campo", t: "I", src: "Residentes, caja chica de campo, gasolina, TAG y servicios de Vehículos" },
+  { k: "reg", n: "Regalías", t: "I", src: "% del subtotal cobrado (sin IVA) y comisión de los retiros por SE" },
+  { k: "pre", n: "Préstamo interno", t: "I", src: "Movimientos" },
+  { k: "uti", n: "Utilidad retirada", t: "U", src: "Solicitudes por estrategia (SE) a utilidad" }];
+const PN = Object.fromEntries(PARTIDAS.map(p => [p.k, p]));
+const IVA = 1.16;
+
+const CFG = window.CASYCO_CFG || {}, sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+const S = { tab: "todas", obra: "", corte: hoy(), ver: "activas", D: null, pres: {}, movs: [], clasif: {}, cfg: { socios: [], ofcPct: 0 }, pct: { util: 15, ofc: 10, campo: 10 }, dueno: false, reg: {}, regDef: 5, flujoCfg: {} };
+const regPct = ob => { const v = S.reg[ob]; return v != null && v !== "" && isFinite(Number(v)) ? Number(v) : S.regDef; };
+
+async function leer() {
+  const r = await sb.rpc("cc_datos"); if (r.error) throw r.error; S.D = r.data || {};
+  const q = await sb.from("cc_docs").select("col,id,data"); if (q.error) throw q.error;
+  S.pres = {}; S.movs = []; S.clasif = {};
+  for (const x of q.data || []) {
+    if (x.col === "presupuestos") S.pres[x.id] = x.data; else if (x.col === "movs") S.movs.push(Object.assign({ id: x.id }, x.data));
+    else if (x.col === "clasif") S.clasif[x.id] = x.data.partida; else if (x.col === "config" && x.id === "general") S.cfg = Object.assign({ socios: [], ofcPct: 0 }, x.data);
+  }
+  /* % que se descuentan de cada depósito con IVA (se definen en Compras › Depósitos y saldos) */
+  try { const f = await sb.from("docs").select("data").eq("coleccion", "config").eq("id", "flujo").maybeSingle(); const d = (f.data && f.data.data) || {};
+    const v = (k, x) => d[k] != null && d[k] !== "" ? n(d[k]) : x; S.pct = { util: v("pctUtilidad", 15), ofc: v("pctOfc", 10), campo: v("pctCampo", 10) }; S.flujoCfg = d;
+    S.reg = d.regalias && typeof d.regalias === "object" ? d.regalias : {}; S.regDef = v("regDef", 5); } catch (e) {}
+  S._ofc = {};
+}
+async function guardar(col, id, data) { const { error } = await sb.from("cc_docs").upsert({ col, id, data, updated_at: new Date().toISOString() }, { onConflict: "col,id" }); if (error) { toast("No se guardó: " + error.message); throw error; } }
+async function borrar(col, id) { const { error } = await sb.from("cc_docs").delete().eq("col", col).eq("id", id); if (error) toast("No se borró: " + error.message); }
+
+/* ---------- cálculo del estado financiero de una obra: todo CON IVA (la nómina no lleva IVA; por estrategia = monto + 5 %).
+   Los presupuestos se capturan sin IVA y se les suma el IVA para compararlos (salvo mano de obra). ---------- */
+const ocKey = o => o.oc + (o.parte ? "@" + o.obra : "");
+function partidaOC(o) { return S.clasif[o.oc] || (PN[o.categoria] ? o.categoria : null) || (o.origen === "VEHICULOS" ? "ofp" : "mat"); }
+/* Oficina central real (gabinete de la nómina quincenal, renta, teléfono y demás gastos de oficina) repartida entre obras cada mes,
+   en proporción a lo cobrado (con IVA) a cada obra en ese mes; si en el mes no hubo cobros, según su costo directo (nómina y OCs pagadas). */
+const mesDe = f => String(f || "").slice(0, 7);
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const mesTxt = k => MESES[Number(k.slice(5, 7)) - 1] + " " + k.slice(0, 4);
+function ofcReparto(corte) {
+  if (S._ofc[corte]) return S._ofc[corte];
+  const D = S.D, en = f => f && String(f).slice(0, 10) <= corte, pool = {}, cob = {}, dir = {}, out = {}, sin = {};
+  (D.rh || []).filter(r => (r.tipo === "quincenal_admin" || r.tipo === "oficina") && en(r.fecha)).forEach(r => { const k = mesDe(r.fecha); pool[k] = (pool[k] || 0) + n(r.monto); });
+  (D.pagos || []).filter(p => en(p.fecha)).forEach(p => { const k = mesDe(p.fecha); (cob[k] = cob[k] || {})[p.obra] = (cob[k][p.obra] || 0) + n(p.monto); });
+  (D.rh || []).filter(r => r.tipo === "nomina" && r.obra && en(r.fecha)).forEach(r => { const k = mesDe(r.fecha); (dir[k] = dir[k] || {})[r.obra] = (dir[k][r.obra] || 0) + n(r.monto); });
+  (D.ocs || []).filter(o => o.fechaPago && en(o.fechaPago) && o.obra).forEach(o => { const k = mesDe(o.fechaPago); (dir[k] = dir[k] || {})[o.obra] = (dir[k][o.obra] || 0) + n(o.monto) / IVA; });
+  /* 50 % a Hotelería y 50 % a Industrial; cada mitad entre las obras de su división (las obras sin división cuentan como Hotelería).
+     Si una división no tuvo cobros ni costo en el mes, su mitad pasa a la otra. */
+  const divDe = ob => /INDUSTRIAL/i.test(((D.obras || []).find(o => o.nombre === ob) || {}).division || "") ? "IND" : "HOT";
+  const baseDiv = (k, dv) => { const f = X => X ? Object.fromEntries(Object.entries(X).filter(([ob, v]) => v > 0 && divDe(ob) === dv)) : {};
+    const c = f(cob[k]); if (Object.keys(c).length) return [c, "por lo cobrado"]; const d = f(dir[k]); return Object.keys(d).length ? [d, "por costo directo"] : null; };
+  Object.entries(pool).forEach(([k, p]) => { const B = { HOT: baseDiv(k, "HOT"), IND: baseDiv(k, "IND") };
+    const partes = B.HOT && B.IND ? [["HOT", p / 2], ["IND", p / 2]] : B.HOT ? [["HOT", p]] : B.IND ? [["IND", p]] : [];
+    if (!partes.length) { sin[k] = p; return; }
+    partes.forEach(([dv, pp]) => { const [base, txt] = B[dv], t = Object.values(base).reduce((a, v) => a + v, 0);
+      Object.entries(base).forEach(([ob, v]) => (out[ob] = out[ob] || []).push({ f: k + "-28", mes: mesTxt(k), m: pp * v / t, pct: v / t, pool: pp, base: (dv === "HOT" ? "Hotelería " : "Industrial ") + txt })); }); });
+  out.__pool = pool; out.__sin = sin; S._ofc[corte] = out; return out;
+}
+function calc(nombre, corte) {
+  const D = S.D, o = (D.obras || []).find(x => x.nombre === nombre) || { nombre };
+  const en = f => !f || String(f).slice(0, 10) <= corte;
+  const tasa = (n(o.ivaTasa) || 16) / 100;
+  const est = (D.estimaciones || []).filter(e => e.obra === nombre && en(e.fecha) && e.tipoReg !== "concepto");
+  /* contrato: lo capturado en la ficha de la obra; si falta, el importe de la última carátula de cada contrato */
+  const porImp = {}; (D.estimaciones || []).filter(e => e.obra === nombre && e.contrato && e.contrato.importe != null).forEach(e => { const k = Math.round(n(e.contrato.importe)); if (!porImp[k] || String(e.fecha) > String(porImp[k].fecha)) porImp[k] = e; });
+  const contratoCar = Object.values(porImp).reduce((a, e) => a + n(e.contrato.importe), 0);
+  /* contrato y estimado se capturan sin IVA: aquí se muestran con IVA para compararlos con lo cobrado y lo gastado */
+  const contrato = (o.contrato != null && o.contrato !== "" ? n(o.contrato) + n(o.ordenesCambio) : contratoCar) * (1 + tasa);
+  const estimado = Math.max(est.reduce((a, e) => a + n(e.monto), 0), Object.values(porImp).reduce((a, e) => a + n(e.contrato.acumMonto), 0)) * (1 + tasa);
+  const pagos = (D.pagos || []).filter(p => p.obra === nombre && en(p.fecha));
+  const cobradoIVA = pagos.reduce((a, p) => a + n(p.monto), 0), cobradoSin = pagos.reduce((a, p) => a + n(p.monto) / (1 + (p.forma === "Efectivo" ? 0 : n(p.ivaTasa ?? 16)) / 100), 0), cobrado = cobradoIVA;
+  const facturado = (D.estimaciones || []).filter(e => e.obra === nombre && en(e.fecha)).reduce((a, e) => a + n(e.total), 0);
+  const L = {}; PARTIDAS.forEach(p => L[p.k] = { ej: 0, comp: 0, por: 0, det: [] });
+  /* RH: nómina → mano de obra; residentes y caja chica de campo → indirecto de campo; caja chica con otra partida → esa partida.
+     Gabinete (quincenal_admin) y gastos de oficina se reparten aparte entre las obras (ofcReparto) */
+  (D.rh || []).filter(r => r.obra === nombre && en(r.fecha) && r.tipo !== "quincenal_admin" && r.tipo !== "oficina").forEach(r => { const cp = /^caja_/.test(r.tipo) ? r.tipo.slice(5) : null;
+    const k = r.tipo === "nomina" ? "mo" : cp && PN[cp] ? cp : "ofp"; L[k].ej += n(r.monto); L[k].det.push({ f: r.fecha, c: (r.tipo === "nomina" ? "Nómina " : r.tipo === "quincenal" ? "Nómina quincenal · " : /^caja/.test(r.tipo) ? "Caja chica / otros pagos · " : "") + (r.detalle || ""), m: n(r.monto), src: "RH" }); });
+  (ofcReparto(corte)[nombre] || []).forEach(x => { L.ofc.ej += x.m; L.ofc.det.push({ f: x.f, c: "Oficina central " + x.mes + " · " + (x.pct * 100).toFixed(1) + "% de " + M(x.pool) + " (" + x.base + ")", m: x.m, src: "Reparto" }); });
+  const ocs = (D.ocs || []).filter(x => x.obra === nombre);
+  /* OCs de Órdenes de compra traen el subtotal por partida: se reparten; si Dirección la clasificó a mano, manda la clasificación */
+  const repartoOC = x => { const pp = x.partidas && typeof x.partidas === "object" && !S.clasif[x.oc] ? Object.entries(x.partidas).filter(([k, v]) => PN[k] && n(v) > 0) : [];
+    const t = pp.reduce((a, [, v]) => a + n(v), 0); return t ? pp.map(([k, v]) => [k, n(v) / t]) : [[partidaOC(x), 1]]; };
+  /* sin IVA: si la OC trae su IVA (Órdenes de compra) se resta tal cual; en SE el 5 % de comisión sí es costo. Las demás, ÷ 1.16 */
+  /* Por estrategia (SE, o subcontrato pagado por estrategia) no hay IVA que recuperar: entra al costo lo que realmente se paga, comisión del 5 % incluida */
+  const estrategia = x => x.tipo === "SE" || x.pagoPor === "ESTRATEGIA" || n(x.comision) > 0 || /^SE-/i.test(String(x.oc || ""));
+  const sinIva = x => n(x.monto);   /* con IVA: lo que realmente se paga (por estrategia, monto + comisión) */
+  ocs.forEach(x => repartoOC(x).forEach(([k, f]) => { let m = sinIva(x) * f;
+    /* retiro de regalías por SE: el monto ya está apartado; a la obra solo se le carga la comisión del retiro */
+    if (k === "reg") { const sub = n(x.subtotal) || Math.max(0, n(x.monto) - n(x.comision) - n(x.iva)); m = Math.max(0, m - sub * f); if (!m) return; }
+    if (x.fechaPago && en(x.fechaPago)) { L[k].ej += m; L[k].det.push({ f: x.fechaPago, c: x.oc + " · " + (x.proveedor || ""), m, src: "Compras" }); }
+    else if (["VALIDADO", "AUTORIZADO"].includes(x.estatus)) L[k].comp += m;
+    else L[k].por += m; }));
+  S.movs.filter(m => m.obra === nombre && en(m.fecha)).forEach(m => { if (!L[m.partida]) return; L[m.partida].ej += n(m.monto); L[m.partida].det.push({ f: m.fecha, c: m.concepto, m: n(m.monto), src: "Manual" }); });
+  const pr = S.pres[nombre] || {}, ofcPct = S.pct.ofc, rp = regPct(nombre);
+  { const ap = cobradoSin * rp / 100; if (ap) { L.reg.ej += ap; L.reg.det.push({ f: corte, c: "Regalías apartadas: " + rp + "% del subtotal cobrado (" + M(cobradoSin) + " sin IVA)", m: ap, src: "Regla" }); } }
+  const fIva = 1 + tasa; PARTIDAS.forEach(p => { const x = L[p.k]; x.pres = n(pr[p.k]) * (p.k === "mo" ? 1 : fIva); x.porEj = Math.max(0, x.pres - x.ej - x.comp); x.proy = Math.max(x.pres, x.ej + x.comp); });
+  const sum = (t, f) => PARTIDAS.filter(p => t ? p.t === t : p.t !== "U").reduce((a, p) => a + L[p.k][f], 0);
+  const directo = sum("D", "ej"), indirecto = sum("I", "ej"), costo = directo + indirecto;
+  const presCosto = sum("", "pres"), proyCosto = sum("", "proy");
+  return { o, nombre, cobradoSin, regPct: rp, contrato, estimado, porEstimar: Math.max(0, contrato - estimado), cobrado, cobradoIVA, porCobrarIVA: Math.max(0, facturado - cobradoIVA), L, directo, indirecto, costo, comp: sum("", "comp"), porAut: sum("", "por"),
+    presCosto, utilMeta: n(pr.utilidad) * (1 + tasa) || (contrato && presCosto ? contrato - presCosto : null), utilReal: cobrado - costo, margen: cobrado ? (cobrado - costo) / cobrado : null,
+    utilProy: contrato ? contrato - proyCosto : null, avance: contrato ? estimado / contrato : null, ocs, ofcPct, nEst: est.length };
+}
+const obrasLista = () => (S.D.obras || []).filter(o => S.ver === "todas" || (o.estado || "activa") === "activa").map(o => o.nombre)
+  .filter(nm => S.ver === "todas" || (S.D.estimaciones || []).some(e => e.obra === nm) || (S.D.ocs || []).some(x => x.obra === nm) || (S.D.rh || []).some(r => r.obra === nm));
+
+/* ---------- pantallas ---------- */
+function render() {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
+  const m = $("#main"); m.replaceChildren(); ({ todas: vTodas, obra: vObra, ind: vInd, socios: vSocios })[S.tab](m);
+}
+const band = items => h("div", { class: "band" }, ...items.map(([a, b, c, cls]) => h("div", { class: cls || null }, h("span", { text: a }), h("b", { text: b }), c ? h("i", { text: c }) : null)));
+const td = (t, cls) => h("td", { class: cls || null }, t == null ? "" : t);
+const barra = (v, max, color) => h("div", { class: "bar" }, h("i", { style: `width:${max > 0 ? Math.max(0, Math.min(100, v / max * 100)) : 0}%;background:${color || "#151515"}` }));
+function repHead(t, s) { $("#rep-t").textContent = t; $("#rep-s").textContent = s; $("#rep-f").textContent = "Corte " + fmtD(S.corte); }
+const corteInp = () => h("input", { type: "date", value: S.corte, onchange: e => { S.corte = e.target.value || hoy(); render(); }, title: "Fecha de corte" });
+
+function vTodas(m) {
+  const R = obrasLista().map(nm => calc(nm, S.corte)).sort((a, b) => b.contrato - a.contrato);
+  repHead("ESTADO FINANCIERO DE TODAS LAS OBRAS", "Centro de costos · importes con IVA (nómina sin IVA)");
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Centro de costos · importes con IVA (nómina sin IVA)" }), h("h2", { text: "Estado financiero de todas las obras" })),
+    h("div", { class: "actions noprint" }, h("select", { onchange: e => { S.ver = e.target.value; render(); } }, h("option", { value: "activas", selected: S.ver === "activas" }, "Obras activas con movimientos"), h("option", { value: "todas", selected: S.ver === "todas" }, "Todas las obras")),
+      corteInp(), h("button", { class: "btn", onclick: () => print() }, "Imprimir / PDF"))));
+  const T = k => R.reduce((a, r) => a + (n(r[k]) || 0), 0);
+  m.append(band([["Contratado", M(T("contrato")), R.length + " obras"], ["Estimado", M(T("estimado")), P(T("contrato") ? T("estimado") / T("contrato") : null) + " del contratado"], ["Cobrado", M(T("cobrado")), "con IVA"],
+    ["Costo ejercido", M(T("costo")), "directo " + M(T("directo"))], ["Utilidad a la fecha", M(T("utilReal")), P(T("cobrado") ? T("utilReal") / T("cobrado") : null) + " de lo cobrado", T("utilReal") >= 0 ? "pos" : "neg"], ["Utilidad proyectada", M(T("utilProy")), "al cierre, con presupuesto"]]));
+  const mx = Math.max(...R.map(r => r.cobrado), 1);
+  m.append(h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Obra", "Contrato", "Estimado", "Avance", "Cobrado", "Por cobrar (c/IVA)", "Costo directo", "Indirectos", "Utilidad a la fecha", "Margen", "Utilidad proyectada", "Cobrado vs costo", ""].map((x, i) => h("th", { class: i && i < 11 ? "r" : null, text: x })))),
+    h("tbody", {}, ...R.map(r => h("tr", {}, td(h("div", {}, h("b", { text: r.nombre }), h("div", { class: "sub", text: [r.o.cliente, r.o.estado !== "activa" ? r.o.estado : ""].filter(Boolean).join(" · ") }))),
+      td(M(r.contrato), "r num"), td(M(r.estimado), "r num"), td(P(r.avance), "r num"), td(M(r.cobrado), "r num"), td(M(r.porCobrarIVA), "r num"), td(M(r.directo), "r num"), td(M(r.indirecto), "r num"),
+      td(M(r.utilReal), "r num " + (r.utilReal < 0 ? "neg" : "pos")), td(P(r.margen), "r num"), td(M(r.utilProy), "r num"),
+      td(h("div", { style: "display:grid;gap:3px" }, barra(r.cobrado, mx, "#151515"), barra(r.costo, mx, "#A9A9A5"))),
+      td(h("button", { class: "btn sm noprint", onclick: () => { S.obra = r.nombre; S.tab = "obra"; render(); } }, "Ver")))),
+      h("tr", { class: "tot" }, td("TOTAL"), ...["contrato", "estimado"].map(k => td(M(T(k)), "r num")), td(P(T("contrato") ? T("estimado") / T("contrato") : null), "r num"), ...["cobrado", "porCobrarIVA", "directo", "indirecto", "utilReal"].map(k => td(M(T(k)), "r num")),
+        td(P(T("cobrado") ? T("utilReal") / T("cobrado") : null), "r num"), td(M(T("utilProy")), "r num"), td(""), td(""))))));
+  m.append(h("p", { class: "nota", text: "Barra negra = cobrado; gris = costo ejercido. Utilidad a la fecha = cobrado − costos ejercidos (pagados). Utilidad proyectada = contrato − costo esperado por partida (el mayor entre su presupuesto y lo ejercido + comprometido). Importes sin IVA: las OCs se toman ÷ 1.16 y los cobros sin su IVA." }));
+}
+
+function vObra(m) {
+  const lista = obrasLista(); if (!S.obra || !(S.D.obras || []).some(o => o.nombre === S.obra)) S.obra = lista[0] || "";
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Centro de costos · importes con IVA (nómina sin IVA)" }), h("h2", { text: "Estado financiero de la obra" })),
+    h("div", { class: "actions noprint" }, h("select", { onchange: e => { S.obra = e.target.value; render(); } }, ...(S.D.obras || []).map(o => h("option", { value: o.nombre, selected: o.nombre === S.obra }, o.nombre))), corteInp(),
+      S.dueno ? h("button", { class: "btn light", onclick: () => dlgPres(S.obra) }, "Presupuesto y regalías") : null, h("button", { class: "btn light", onclick: () => dlgMov(S.obra) }, "+ Movimiento"), h("button", { class: "btn", onclick: () => print() }, "Imprimir / PDF"))));
+  if (!S.obra) { m.append(h("p", { class: "empty", text: "No hay obras." })); return; }
+  const r = calc(S.obra, S.corte);
+  repHead("ESTADO FINANCIERO DE OBRA · CENTRO DE COSTOS", (r.o.nombreLargo || r.nombre).toUpperCase() + (r.o.cliente ? " · " + r.o.cliente : ""));
+  m.append(h("div", { class: "sub", style: "margin:-6px 0 10px", text: [r.o.nombreLargo, r.o.cliente, r.o.division].filter(Boolean).join(" · ") }));
+  m.append(band([["Contrato", M(r.contrato), r.contrato ? (r.o.contrato != null && r.o.contrato !== "" ? "ficha de la obra + órdenes de cambio" : "de la última carátula") : "falta capturar en Administración de obra"], ["Estimado", M(r.estimado), P(r.avance) + " · por estimar " + M(r.porEstimar)], ["Cobrado", M(r.cobrado), "con IVA " + M(r.cobradoIVA)],
+    ["Costo ejercido", M(r.costo), "comprometido " + M(r.comp)], ["Utilidad a la fecha", M(r.utilReal), P(r.margen) + " de lo cobrado", r.utilReal >= 0 ? "pos" : "neg"], ["Utilidad proyectada", M(r.utilProy), r.utilMeta != null ? "meta " + M(r.utilMeta) : "captura el presupuesto"]]));
+  const fila = p => { const x = r.L[p.k]; return h("tr", {}, td(h("div", {}, h("b", { text: p.n }), h("div", { class: "sub", text: p.src }))), td(M(x.pres), "r num"), td(M(x.comp), "r num"), td(M(x.ej), "r num"), td(M(x.porEj), "r num"),
+    td(x.pres ? P(x.ej / x.pres) : "—", "r num" + (x.pres && x.ej + x.comp > x.pres ? " neg" : "")), td(barra(x.ej + x.comp, Math.max(x.pres, x.ej + x.comp, 1), x.pres && x.ej + x.comp > x.pres ? "#A12A1F" : "#151515"))); };
+  const sub = (t, tipo) => { const s = f => PARTIDAS.filter(p => tipo ? p.t === tipo : p.t !== "U").reduce((a, p) => a + r.L[p.k][f], 0); return h("tr", { class: "tot" }, td(t), td(M(s("pres")), "r num"), td(M(s("comp")), "r num"), td(M(s("ej")), "r num"), td(M(s("porEj")), "r num"), td(s("pres") ? P(s("ej") / s("pres")) : "—", "r num"), td("")); };
+  m.append(h("section", {}, h("h3", { text: "Partidas del centro de costos" }), h("div", { class: "box" }, h("table", {},
+    h("thead", {}, h("tr", {}, ...["Partida", "Presupuesto", "Comprometido", "Ejercido", "Por ejercer", "% ejercido", ""].map((x, i) => h("th", { class: i && i < 6 ? "r" : null, text: x })))),
+    h("tbody", {}, h("tr", { class: "grp" }, h("td", { colspan: 7, text: "Costo directo" })), ...PARTIDAS.filter(p => p.t === "D").map(fila), sub("Subtotal costo directo", "D"),
+      h("tr", { class: "grp" }, h("td", { colspan: 7, text: "Costo indirecto" })), ...PARTIDAS.filter(p => p.t === "I").map(fila), sub("Subtotal indirectos", "I"), sub("COSTO TOTAL", ""),
+      ...(r.L.uti && (r.L.uti.ej || r.L.uti.comp || r.L.uti.pres) ? [h("tr", { class: "grp" }, h("td", { colspan: 7, text: "Fuera del costo" })), fila(PN.uti)] : []),
+      h("tr", { class: "tot" }, td("Ingreso cobrado (con IVA)"), td(M(r.contrato), "r num"), td(""), td(M(r.cobrado), "r num"), td(""), td(""), td("")),
+      h("tr", { class: "tot" }, td("UTILIDAD"), td(M(r.utilMeta), "r num"), td(""), td(M(r.utilReal), "r num " + (r.utilReal < 0 ? "neg" : "pos")), td(""), td(P(r.margen), "r num"), td(""))))),
+    h("p", { class: "nota", text: "Presupuesto = lo capturado por partida (columna «Utilidad» = contrato − presupuesto, o la meta capturada). Comprometido = OCs autorizadas o liberadas sin pagar. Ejercido = pagado al corte: nómina autorizada en RH, caja chica, OCs pagadas y movimientos manuales." })));
+  /* reparto a socios */
+  const soc = (S.cfg.socios || []).filter(x => x.nombre);
+  if (soc.length) m.append(h("section", {}, h("h3", { text: "Utilidad por socio" }), h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Socio", "%", "Utilidad a la fecha", "Utilidad proyectada"].map((x, i) => h("th", { class: i ? "r" : null, text: x })))),
+    h("tbody", {}, ...soc.map(s => h("tr", {}, td(h("b", { text: s.nombre })), td(n(s.pct).toFixed(1) + "%", "r num"), td(M(r.utilReal * n(s.pct) / 100), "r num"), td(M(r.utilProy != null ? r.utilProy * n(s.pct) / 100 : null), "r num"))))))));
+  /* OCs y su partida */
+  const ocs = r.ocs.slice().sort((a, b) => String(b.fechaPago || b.fechaCaptura || "").localeCompare(String(a.fechaPago || a.fechaCaptura || "")));
+  m.append(h("div", { class: "grid2" },
+    h("section", {}, h("h3", { text: "Compras de la obra y su partida" }), ocs.length ? h("div", { class: "box", style: "max-height:520px;overflow:auto" }, h("table", {}, h("thead", {}, h("tr", {}, ...["OC", "Proveedor", "Sin IVA", "Estado", "Partida"].map((x, i) => h("th", { class: i === 2 ? "r" : null, text: x })))),
+      h("tbody", {}, ...ocs.map(x => h("tr", {}, td(h("b", { class: "num", text: x.oc })), td(h("div", {}, x.proveedor || "", x.parte ? h("div", { class: "sub", text: "parte de una OC repartida" }) : null)), td(M(n(x.monto) / IVA), "r num"),
+        td(h("span", { class: "chip " + (x.fechaPago ? "ok" : ["VALIDADO", "AUTORIZADO"].includes(x.estatus) ? "warn" : ""), text: x.fechaPago ? "Pagada " + fmtD(x.fechaPago) : ["VALIDADO", "AUTORIZADO"].includes(x.estatus) ? "Comprometida" : "Por autorizar" })),
+        td(h("select", { class: "noprint", "aria-label": "Partida de " + x.oc, onchange: async e => { const v = e.target.value; await guardar("clasif", x.oc, { partida: v }); S.clasif[x.oc] = v; render(); } }, ...PARTIDAS.map(p => h("option", { value: p.k, selected: partidaOC(x) === p.k }, p.n))))))))) : h("p", { class: "empty box", text: "Sin compras." })),
+    h("section", {}, h("h3", { text: "Movimientos manuales" }), (() => { const L = S.movs.filter(x => x.obra === S.obra).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+      return L.length ? h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Fecha", "Partida", "Concepto", "Monto", ""].map((x, i) => h("th", { class: i === 3 ? "r" : null, text: x })))),
+        h("tbody", {}, ...L.map(x => h("tr", {}, td(fmtD(x.fecha), "num"), td(PN[x.partida]?.n || x.partida), td(x.concepto), td(M(n(x.monto)), "r num"), td(h("button", { class: "btn sm light noprint", onclick: async () => { if (!confirm("¿Borrar el movimiento?")) return; await borrar("movs", x.id); S.movs = S.movs.filter(y => y.id !== x.id); render(); } }, "Borrar"))))))) :
+        h("p", { class: "empty box", text: "Sin movimientos. Úsalos para subcontratos, comisiones, préstamos internos o gastos que no pasan por Compras ni RH." }); })())));
+}
+
+/* ---------- Indirectos: lo que cobramos (% de cada depósito con IVA) contra lo que realmente gastamos ---------- */
+function vInd(m) {
+  const anio = S.corte.slice(0, 4), pc = S.pct.campo / 100, po = S.pct.ofc / 100, enA = f => String(f || "").startsWith(anio) && String(f).slice(0, 10) <= S.corte;
+  repHead("INDIRECTOS DE CAMPO Y DE OFICINA CENTRAL · " + anio, "Lo cobrado al cliente (" + S.pct.campo + "% campo + " + S.pct.ofc + "% oficina) contra lo gastado");
+  const R = obrasLista().map(nm => calc(nm, S.corte)), M2 = {}, ms = k => M2[k] = M2[k] || { cob: 0, campo: 0, ofc: 0, reg: 0 };
+  const subP = p => n(p.monto) / (1 + (p.forma === "Efectivo" ? 0 : n(p.ivaTasa ?? 16)) / 100);
+  const filas = R.map(r => { const cob = (S.D.pagos || []).filter(p => p.obra === r.nombre && enA(p.fecha)).reduce((a, p) => a + n(p.monto), 0);
+    let reg = 0; (S.D.pagos || []).filter(p => p.obra === r.nombre && enA(p.fecha)).forEach(p => { const x = ms(mesDe(p.fecha)), rg = subP(p) * r.regPct / 100; x.cob += n(p.monto); x.reg += rg; reg += rg; });
+    const sumY = k => r.L[k].det.filter(d => enA(d.f)).reduce((a, d) => { ms(mesDe(d.f))[k === "ofp" ? "campo" : "ofc"] += d.m; return a + d.m; }, 0);
+    const campo = sumY("ofp"), ofc = sumY("ofc"); return { nombre: r.nombre, cob, campo, ofc, campoC: cob * pc, ofcC: cob * po, reg, regP: r.regPct + "%" }; }).filter(x => x.cob || x.campo || x.ofc).sort((a, b) => b.cob - a.cob);
+  const T = k => filas.reduce((a, x) => a + x[k], 0), pr = (v, b) => b ? (v / b * 100).toFixed(1) + "%" : "—";
+  const cobT = T("cob"), indC = T("campoC") + T("ofcC"), indR = T("campo") + T("ofc"), dif = indC - indR;
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Centro de costos · " + anio + " a la fecha de corte" }), h("h2", { text: "📊 ¿Nos alcanza el indirecto?" })),
+    h("div", { class: "actions noprint" }, h("select", { onchange: e => { S.ver = e.target.value; render(); } }, h("option", { value: "activas", selected: S.ver === "activas" }, "Obras activas con movimientos"), h("option", { value: "todas", selected: S.ver === "todas" }, "Todas las obras")), corteInp(), h("button", { class: "btn", onclick: () => print() }, "Imprimir / PDF"))));
+  m.append(band([["Cobrado " + anio, M(cobT), "depósitos con IVA"], ["Indirecto de campo", pr(T("campo"), cobT), "real · se cobra " + S.pct.campo + "%", T("campo") > T("campoC") ? "neg" : "pos"],
+    ["Oficina central", pr(T("ofc"), cobT), "real · se cobra " + S.pct.ofc + "%", T("ofc") > T("ofcC") ? "neg" : "pos"], ["Indirectos cobrados", M(indC), (S.pct.campo + S.pct.ofc) + "% de lo cobrado"], ["Indirectos reales", M(indR), pr(indR, cobT) + " de lo cobrado"],
+    [dif >= 0 ? "Sí alcanza" : "No alcanza", M(Math.abs(dif)), dif >= 0 ? "sobra del indirecto cobrado" : "se está tomando de la utilidad", dif >= 0 ? "pos" : "neg"], ["👑 Regalías apartadas", M(T("reg")), "% de cada obra sobre el subtotal sin IVA"]]));
+  const fila = (x, cls) => h("tr", { class: cls || null }, td(cls ? x.nombre : h("b", { text: x.nombre })), td(M(x.cob), "r num"), td(M(x.campoC), "r num"), td(M(x.campo), "r num"), td(pr(x.campo, x.cob), "r num " + (x.campo > x.campoC ? "neg" : "")),
+    td(M(x.ofcC), "r num"), td(M(x.ofc), "r num"), td(pr(x.ofc, x.cob), "r num " + (x.ofc > x.ofcC ? "neg" : "")), td(M(x.campoC + x.ofcC - x.campo - x.ofc), "r num " + (x.campoC + x.ofcC - x.campo - x.ofc < 0 ? "neg" : "")), td(x.regP || "", "r num"), td(M(x.reg), "r num"));
+  const head = t => h("thead", {}, h("tr", {}, ...[t, "Cobrado (c/IVA)", "Campo cobrado " + S.pct.campo + "%", "Campo real", "% real", "Oficina cobrado " + S.pct.ofc + "%", "Oficina real", "% real", "Sobra / falta", "Regalías %", "Regalías apartadas"].map((x, i) => h("th", { class: i ? "r" : null, text: x }))));
+  const tot = { nombre: "TOTAL", cob: cobT, campoC: T("campoC"), campo: T("campo"), ofcC: T("ofcC"), ofc: T("ofc"), reg: T("reg") };
+  m.append(h("div", { class: "box", style: "margin-bottom:16px" }, h("h3", { style: "margin:0 0 8px", text: "Por obra" }), h("table", {}, head("Obra"), h("tbody", {}, ...filas.map(x => fila(x)), fila(tot, "tot")))));
+  const meses = Object.keys(M2).filter(k => k.startsWith(anio)).sort();
+  m.append(h("div", { class: "box", style: "margin-bottom:16px" }, h("h3", { style: "margin:0 0 8px", text: "Por mes (todas las obras)" }), h("table", {}, head("Mes"),
+    h("tbody", {}, ...meses.map(k => { const x = M2[k]; return fila({ nombre: mesTxt(k), cob: x.cob, campoC: x.cob * pc, campo: x.campo, ofcC: x.cob * po, ofc: x.ofc, reg: x.reg }); }), fila(tot, "tot")))));
+  const sin = Object.entries(ofcReparto(S.corte).__sin || {}).filter(([k]) => k.startsWith(anio));
+  m.append(h("p", { class: "sub", text: "Indirecto de campo real = residentes, caja chica de campo, gasolina, TAG y servicios de Vehículos, y lo clasificado como Indirecto de campo. Oficina central real = gabinete (nómina quincenal), renta, teléfono y demás gastos fijos, repartidos 50 % Hotelería y 50 % Industrial y, dentro de cada división, según lo cobrado en el mes. Todo con IVA (la nómina no lleva IVA). Regalías: % de cada obra sobre el subtotal sin IVA de lo cobrado; el % lo cambia Dirección en «Presupuesto y regalías» de cada obra." +
+    (sin.length ? " Sin repartir (meses sin cobros ni costo directo): " + sin.map(([k, v]) => mesTxt(k) + " " + M(v)).join(", ") + "." : "") }));
+}
+/* utilidad que se aparta de cada depósito del cliente (con IVA): acumulado por obra y por mes */
+function utilApartada(soc) {
+  const pc = S.pct.util / 100, P = (S.D.pagos || []).filter(p => p.fecha && String(p.fecha).slice(0, 10) <= S.corte), anio = S.corte.slice(0, 4);
+  const porObra = {}, porMes = {}; P.forEach(p => { const v = n(p.monto) * pc; porObra[p.obra] = porObra[p.obra] || { tot: 0, anio: 0 }; porObra[p.obra].tot += v; if (String(p.fecha).startsWith(anio)) { porObra[p.obra].anio += v; porMes[mesDe(p.fecha)] = (porMes[mesDe(p.fecha)] || 0) + v; } });
+  const ob = Object.entries(porObra).sort((a, b) => b[1].tot - a[1].tot), T = ob.reduce((a, [, x]) => a + x.tot, 0), TA = ob.reduce((a, [, x]) => a + x.anio, 0);
+  const box = h("div", { class: "box", style: "margin-bottom:16px" }, h("h3", { style: "margin:0 0 8px", text: "💰 Utilidad apartada (" + S.pct.util + "% de cada depósito con IVA)" }),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", { text: "Obra" }), h("th", { class: "r", text: "Año " + anio }), h("th", { class: "r", text: "Acumulado" }), ...soc.map(s => h("th", { class: "r", text: s.nombre + " (" + n(s.pct) + "%)" })))),
+      h("tbody", {}, ...ob.map(([o, x]) => h("tr", {}, td(h("b", { text: o })), td(M(x.anio), "r num"), td(M(x.tot), "r num"), ...soc.map(s => td(M(x.tot * n(s.pct) / 100), "r num")))),
+        h("tr", { class: "tot" }, td("TOTAL"), td(M(TA), "r num"), td(M(T), "r num"), ...soc.map(s => td(M(T * n(s.pct) / 100), "r num"))))));
+  const meses = Object.keys(porMes).sort(); if (meses.length) box.append(h("p", { class: "sub", style: "margin-top:8px", text: "Por mes " + anio + ": " + meses.map(k => mesTxt(k) + " " + M(porMes[k])).join(" · ") }));
+  return box;
+}
+function vSocios(m) {
+  if (!S.dueno) { m.append(h("p", { class: "empty box", text: "Esta sección solo la ve Dirección (Manuel)." })); return; }
+  repHead("UTILIDAD POR SOCIO", "Centro de costos · importes con IVA (nómina sin IVA)");
+  const soc = (S.cfg.socios || []).filter(x => x.nombre), R = obrasLista().map(nm => calc(nm, S.corte));
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Reparto de utilidades y reglas generales" }), h("h2", { text: "Socios y reglas" })),
+    h("div", { class: "actions noprint" }, corteInp(), h("button", { class: "btn light", onclick: dlgReglas }, "Editar socios y reglas"), h("button", { class: "btn", onclick: () => print() }, "Imprimir / PDF"))));
+  m.append(band([["Socios", String(soc.length), soc.map(s => s.nombre + " " + n(s.pct) + "%").join(" · ") || "sin capturar"], ["Suma de %", n(soc.reduce((a, s) => a + n(s.pct), 0)).toFixed(1) + "%", "debe ser 100%"], ["Utilidad que se aparta", S.pct.util + "%", "de cada depósito del cliente con IVA"]]));
+  m.append(utilApartada(soc));
+  if (!soc.length) { m.append(h("p", { class: "empty box", text: "Captura los socios y su porcentaje en «Editar socios y reglas»." })); return; }
+  m.append(h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", { text: "Obra" }), h("th", { class: "r", text: "Utilidad a la fecha" }), ...soc.map(s => h("th", { class: "r", text: s.nombre + " (" + n(s.pct) + "%)" })))),
+    h("tbody", {}, ...R.map(r => h("tr", {}, td(h("b", { text: r.nombre })), td(M(r.utilReal), "r num " + (r.utilReal < 0 ? "neg" : "")), ...soc.map(s => td(M(r.utilReal * n(s.pct) / 100), "r num")))),
+      h("tr", { class: "tot" }, td("TOTAL"), td(M(R.reduce((a, r) => a + r.utilReal, 0)), "r num"), ...soc.map(s => td(M(R.reduce((a, r) => a + r.utilReal, 0) * n(s.pct) / 100), "r num")))))));
+}
+
+/* ---------- diálogos ---------- */
+function abrir(titulo, cuerpo, ok) {
+  const F = $("#F"); F.replaceChildren(h("h3", { text: titulo }), cuerpo, h("p", { class: "msg", id: "dmsg" }), h("div", { class: "actions", style: "justify-content:flex-end" }, h("button", { class: "btn light", value: "cancel", formnovalidate: true }, "Cancelar"), h("button", { class: "btn", value: "ok" }, "Guardar")));
+  F.onsubmit = async e => { if (e.submitter && e.submitter.value === "cancel") return; e.preventDefault(); const err = await ok(new FormData(F)); if (err) { $("#dmsg").textContent = err; return; } $("#dlg").close(); render(); };
+  $("#dlg").showModal();
+}
+function dlgPres(obra) {
+  const pr = S.pres[obra] || {}, r = calc(obra, S.corte);
+  abrir("Presupuesto por partida · " + obra, h("div", { class: "fgrid" }, h("p", { class: "sub full", text: "Captura los importes SIN IVA (como el contrato). Para compararlos con lo gastado la app les suma el IVA, salvo a mano de obra. Contrato a la fecha con IVA: " + M(r.contrato) + ". Lo que no se capture queda en cero." }),
+    ...PARTIDAS.map(p => h("label", {}, (p.t === "D" ? "Directo · " : p.t === "U" ? "Utilidad · " : "Indirecto · ") + p.n, h("input", { name: p.k, inputmode: "decimal", value: pr[p.k] ?? "" }))),
+    h("label", {}, "Utilidad (meta, sin IVA)", h("input", { name: "utilidad", inputmode: "decimal", value: pr.utilidad ?? "", placeholder: "contrato − presupuesto" })),
+    h("label", {}, "Regalías · % del subtotal cobrado", h("input", { name: "__reg", inputmode: "decimal", value: S.reg[obra] ?? "", placeholder: "general: " + S.regDef + "%" }))),
+    async fd => { const d = {}; for (const [k, v] of fd) if (k !== "__reg") d[k] = v === "" ? "" : n(v); await guardar("presupuestos", obra, d); S.pres[obra] = d;
+      const rv = String(fd.get("__reg") || "").trim(); if ((S.reg[obra] ?? "") !== (rv === "" ? "" : n(rv))) { const reg = Object.assign({}, S.reg); if (rv === "") delete reg[obra]; else reg[obra] = n(rv);
+        const data = Object.assign({}, S.flujoCfg, { regalias: reg }); const { error } = await sb.from("docs").upsert({ coleccion: "config", id: "flujo", data }, { onConflict: "coleccion,id" }); if (error) { toast("No se guardaron las regalías: " + error.message); return; } S.reg = reg; S.flujoCfg = data; }
+      S._ofc = {}; toast("Presupuesto guardado."); });
+}
+function dlgMov(obra) {
+  abrir("Movimiento manual · " + obra, h("div", { class: "fgrid" },
+    h("label", {}, "Fecha", h("input", { name: "fecha", type: "date", value: hoy(), required: true })), h("label", {}, "Partida", h("select", { name: "partida" }, ...PARTIDAS.map(p => h("option", { value: p.k }, p.n)))),
+    h("label", { class: "full" }, "Concepto", h("input", { name: "concepto", required: true, placeholder: "Ej. Subcontrato cancelería, comisión de obra, préstamo interno" })),
+    h("label", {}, "Monto con IVA (nómina sin IVA)", h("input", { name: "monto", inputmode: "decimal", required: true }))),
+    async fd => { const d = Object.fromEntries(fd); if (!n(d.monto)) return "Falta el monto."; const id = "m" + Date.now().toString(36); const row = { obra, fecha: d.fecha, partida: d.partida, concepto: d.concepto.trim(), monto: n(d.monto) };
+      await guardar("movs", id, row); S.movs.push(Object.assign({ id }, row)); toast("Movimiento guardado."); });
+}
+function dlgReglas() {
+  const soc = (S.cfg.socios || []).concat([{}, {}, {}]).slice(0, Math.max(4, (S.cfg.socios || []).length + 1));
+  abrir("Socios y reglas", h("div", { class: "fgrid" }, h("p", { class: "sub full", text: "La utilidad de cada obra se reparte con estos porcentajes (deben sumar 100%)." }),
+    ...soc.flatMap((s, i) => [h("label", {}, "Socio " + (i + 1), h("input", { name: "sn" + i, value: s.nombre || "" })), h("label", {}, "% de utilidad", h("input", { name: "sp" + i, inputmode: "decimal", value: s.pct ?? "" }))]),
+    h("p", { class: "sub full", text: "Los % de utilidad (" + S.pct.util + "%), oficina central (" + S.pct.ofc + "%) e indirecto de campo (" + S.pct.campo + "%) se cambian en Compras › Depósitos y saldos." })),
+    async fd => { const socios = soc.map((_, i) => ({ nombre: String(fd.get("sn" + i) || "").trim(), pct: n(fd.get("sp" + i)) })).filter(s => s.nombre);
+      const tot = socios.reduce((a, s) => a + s.pct, 0); if (socios.length && Math.abs(tot - 100) > 0.01) return `Los porcentajes suman ${tot.toFixed(1)}%; deben sumar 100%.`;
+      S.cfg = { socios, ofcPct: S.cfg.ofcPct || 0 }; await guardar("config", "general", S.cfg); toast("Guardado."); });
+}
+
+/* ---------- arranque ---------- */
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.t; render(); }));
+$("#salir").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); location.replace("../"); });
+$("#logo2").src = $("#logo").src;
+(async () => {
+  const { data } = await sb.auth.getSession(); const ses = data.session; if (!ses) { location.replace("../?m=centro"); return; }
+  const { data: u } = await sb.from("app_usuarios").select("nombre,email,modulos,rol_rh").eq("user_id", ses.user.id).maybeSingle();
+  if (!u || !(u.modulos || []).includes("centro")) { location.replace("../?sin=centro"); return; }
+  $("#who").textContent = u.nombre || u.email || "";
+  S.dueno = u.rol_rh === "dueno"; const ts = document.querySelector('.tab[data-t="socios"]'); if (S.dueno) ts.hidden = false; else ts.remove();
+  try { await leer(); } catch (e) { $("#main").replaceChildren(h("p", { class: "empty", text: /cc_/.test(e.message || "") ? "Falta correr el SQL 13 (Centro de costos) en Supabase." : "No se pudieron leer los datos: " + (e.message || e) })); return; }
+  render();
+})();
+</script>
+</body>
+</html>

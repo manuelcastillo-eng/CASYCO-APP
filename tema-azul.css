@@ -1,0 +1,84 @@
+/* CASYCO · Diseño azul (prueba). Se activa por persona con el botón «🎨 Probar diseño azul» y se regresa con «↩ Diseño clásico».
+   Solo cambia la PANTALLA: lo impreso, los PDF y los reportes formales de DIC no cambian (todo va dentro de @media screen
+   y nunca en la vista de impresión). */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap");
+@media screen {
+html[data-tema="azul"]:not(.cy-prev) {
+  --az-navy:#24476B;--az-navy-2:#2F5C88;--az-azul:#2F6FA8;--az-claro:#8CC4EE;--az-cielo:#DCE9F5;--az-fondo:#EEF2F7;--az-gris:#F4F7FA;--az-linea:#E2E7EE;--az-tinta:#16202B;--az-texto2:#5A6573;
+  --cy-negro:#24476B;--cy-fondo:#EEF2F7;--cy-tinta:#16202B;--cy-gris:#5A6573;--cy-linea:#E2E7EE;
+  --bg:#EEF2F7;--ink:#16202B;--muted:#5A6573;--line:#E2E7EE;--line-2:#D3DAE3;--surface:#FFFFFF;--surface-2:#F4F7FA;--sunk:#F4F7FA;--soft:#F4F7FA;--paper:#FFFFFF;
+  --band:#24476B;--band-ink:#FFFFFF;--band-muted:#C5D6E6;
+  --accent:#24476B;--accent-soft:#DCE9F5;--accent-ink:#FFFFFF;--info:#2F6FA8;--info-soft:#DCE9F5;
+  --f-body:"Plus Jakarta Sans","Source Sans 3",system-ui,sans-serif;--f-display:"Plus Jakarta Sans","Archivo",system-ui,sans-serif;
+  color-scheme: light;
+}
+html[data-tema="azul"]:not(.cy-prev) body{background:linear-gradient(170deg,#E3ECF6 0%,#F1F4F8 45%,#F4F5F7 100%) fixed!important;color:var(--az-tinta);font-family:"Plus Jakarta Sans","Source Sans 3",system-ui,sans-serif}
+html[data-tema="azul"]:not(.cy-prev) :is(h1,h2,h3,h4){font-family:"Plus Jakarta Sans","Archivo",system-ui,sans-serif!important;letter-spacing:-.01em}
+
+/* encabezado común */
+html[data-tema="azul"]:not(.cy-prev) .cy-top{font-family:"Plus Jakarta Sans","Source Sans 3",system-ui,sans-serif}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-ico{background:#DCE9F5!important;color:#24476B!important;border-radius:12px}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-sub{color:#C5D6E6}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-who{color:#DCE7F2}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-who button{border-color:rgba(255,255,255,.35)!important;border-radius:999px}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>*{border-radius:14px 14px 0 0!important;color:#DCE7F2!important}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>*:hover,html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>.cy-dd>button:hover,html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>.cy-dd.open>button{background:rgba(255,255,255,.12)!important;color:#fff!important}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>[aria-selected="true"],html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>.on,html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs>.cy-dd>button[aria-selected="true"]{background:#EEF2F7!important;color:#24476B!important}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs .count,html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-tabs .n{background:#F3A273;color:#3A1A08}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-menu{border-radius:16px;border-color:#E2E7EE}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-menu a i{background:#DCE9F5;color:#24476B;border-radius:10px}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-menu a:hover,html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-menu a.on{background:#EEF2F7!important}
+html[data-tema="azul"]:not(.cy-prev) .cy-top .cy-cal{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+.cy-tema-btn{white-space:nowrap}
+html[data-tema="azul"]:not(.cy-prev) .cy-avisos{background:#24476B!important}
+
+/* botones: azul, en forma de píldora */
+html[data-tema="azul"]:not(.cy-prev) .btn{border-radius:999px!important}
+html[data-tema="azul"]:not(.cy-prev) .btn:not(.ghost):not(.light):not(.danger):not(.bad):not(.ok){background:#24476B;border-color:#24476B;color:#fff}
+html[data-tema="azul"]:not(.cy-prev) .btn:not(.ghost):not(.light):not(.danger):not(.bad):not(.ok):hover{background:#2F5C88;border-color:#2F5C88}
+html[data-tema="azul"]:not(.cy-prev) .btn.ghost,html[data-tema="azul"]:not(.cy-prev) .btn.light{background:#fff;color:#24476B;border-color:#C9D3DF}
+html[data-tema="azul"]:not(.cy-prev) .btn.ghost:hover,html[data-tema="azul"]:not(.cy-prev) .btn.light:hover{background:#EEF2F7}
+
+/* tarjetas, avisos, ventanas y tablas: esquinas redondeadas y líneas suaves */
+html[data-tema="azul"]:not(.cy-prev) :is(.card,.panel,.box,.kpi,.notice,.cal,.mod,.tscroll,.ficha,.res){border-radius:20px;border-color:#E2E7EE}
+html[data-tema="azul"]:not(.cy-prev) .card{box-shadow:0 4px 18px rgba(36,71,107,.06)}
+html[data-tema="azul"]:not(.cy-prev) dialog{border-radius:22px!important}
+html[data-tema="azul"]:not(.cy-prev) :is(input,select,textarea){border-radius:12px;border-color:#C9D3DF}
+html[data-tema="azul"]:not(.cy-prev) :is(input,select,textarea):focus{outline:2px solid #8CC4EE;outline-offset:1px}
+
+/* íconos de los menús «¿Qué quieres hacer?», tarjetas de cifras y encabezados oscuros */
+html[data-tema="azul"]:not(.cy-prev) :is(.cy-globos .ic,.tile .ic,.qg .g .i){background:#DCE9F5!important}
+html[data-tema="azul"]:not(.cy-prev) :is(.cy-globos .tile,.tile){border-radius:22px}
+html[data-tema="azul"]:not(.cy-prev) .qg .g{border-radius:20px;border-color:#E2E7EE}
+html[data-tema="azul"]:not(.cy-prev) .qg .g.fuerte{background:#24476B;color:#fff}
+html[data-tema="azul"]:not(.cy-prev) :is(.drop .ico,.brand .lg){background:#24476B}
+html[data-tema="azul"]:not(.cy-prev) :is(.cmpt th,.chip.dark,.steps span.d,.ev.pag,.toast){background:#24476B;border-color:#24476B;color:#fff}
+
+/* ---------- Portal (menú principal) ---------- */
+html[data-tema="azul"]:not(.cy-prev) body>header{background:#24476B;border-radius:0 0 26px 26px}
+html[data-tema="azul"]:not(.cy-prev) .brand b{font-family:"Plus Jakarta Sans",sans-serif}
+html[data-tema="azul"]:not(.cy-prev) #usr button.ghost{border-color:rgba(255,255,255,.35);border-radius:999px;color:#fff}
+html[data-tema="azul"]:not(.cy-prev) .hero .emp{color:#5A6573}
+html[data-tema="azul"]:not(.cy-prev) .hero h1{font-family:"Plus Jakarta Sans",sans-serif!important;font-weight:700}
+html[data-tema="azul"]:not(.cy-prev) .hero h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;color:#2F6FA8;font-size:1.12em}
+html[data-tema="azul"]:not(.cy-prev) .rule{background:#8CC4EE}
+html[data-tema="azul"]:not(.cy-prev) .mod{border:0;border-radius:24px;box-shadow:0 4px 18px rgba(36,71,107,.07)}
+html[data-tema="azul"]:not(.cy-prev) .mod:hover,html[data-tema="azul"]:not(.cy-prev) .mod:focus-visible{border-color:transparent;box-shadow:0 12px 28px rgba(36,71,107,.16)}
+html[data-tema="azul"]:not(.cy-prev) .mod .ico{background:#DCE9F5;color:#24476B;box-shadow:none;border-radius:24px}
+html[data-tema="azul"]:not(.cy-prev) .mod[data-m="rh"] .ico{background:#E4E9F0}
+html[data-tema="azul"]:not(.cy-prev) .mod[data-m="estimaciones"] .ico{background:#DCE6F2}
+html[data-tema="azul"]:not(.cy-prev) .mod[data-m="vehiculos"] .ico{background:#E6EBF1}
+html[data-tema="azul"]:not(.cy-prev) .mod[data-m="centro"] .ico{background:#D9E2EC}
+html[data-tema="azul"]:not(.cy-prev) .mod b{font-family:"Plus Jakarta Sans",sans-serif}
+html[data-tema="azul"]:not(.cy-prev) .cal{border:0;border-radius:24px;box-shadow:0 4px 18px rgba(36,71,107,.06)}
+html[data-tema="azul"]:not(.cy-prev) .cal-h .t i{background:#DCE9F5;color:#24476B;border-radius:12px}
+html[data-tema="azul"]:not(.cy-prev) .cal-h h2,html[data-tema="azul"]:not(.cy-prev) .cal-nav b{font-family:"Plus Jakarta Sans",sans-serif}
+html[data-tema="azul"]:not(.cy-prev) .cal-nav button{border-radius:999px;border-color:#C9D3DF;color:#24476B}
+html[data-tema="azul"]:not(.cy-prev) .cg>div{background:#F4F7FA;border-radius:14px}
+html[data-tema="azul"]:not(.cy-prev) .cg .dow,html[data-tema="azul"]:not(.cy-prev) .cg .fuera{background:none}
+html[data-tema="azul"]:not(.cy-prev) .cg .hoy{background:#fff;box-shadow:inset 0 0 0 1.5px #24476B}
+html[data-tema="azul"]:not(.cy-prev) .cg .hoy .num{background:#24476B}
+html[data-tema="azul"]:not(.cy-prev) .cg .clic:hover{background:#E6EDF5}
+html[data-tema="azul"]:not(.cy-prev) :is(#login,#nueva) button:not(.ghost),html[data-tema="azul"]:not(.cy-prev) .cal-dlg button:not(.l){background:#24476B;border-radius:999px}
+html[data-tema="azul"]:not(.cy-prev) footer{border-top-color:#E2E7EE}
+}

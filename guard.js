@@ -1,6 +1,6 @@
 /* CASYCO · candado del módulo de Compras.
    Agrégalo en compras/index.html, justo antes del script principal de Compras:
-     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>   (si Compras ya lo carga, no lo repitas)
+     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>   (si Compras ya lo carga, no lo repitas)
      <script src="../config.js"></script>
      <script src="../guard.js" data-modulo="compras"></script>
    Si el usuario no ha entrado o no tiene "compras" en sus módulos, lo regresa al inicio. */

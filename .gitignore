@@ -1,0 +1,5 @@
+migracion/
+*.zip
+.DS_Store
+supabase/02_rh_datos_*.sql
+supabase/05_estimaciones_datos.sql

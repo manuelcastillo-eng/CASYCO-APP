@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CASYCO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Vehículos CASYCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F3F2;--surface:#FFFFFF;--sunk:#F8F8F7;--ink:#151515;--muted:#5F5F5C;--line:#D6D6D3;--accent:#111111;--soft:#E6E6E3;
+  --ok:#1F6B3F;--ok-soft:#E0EEE5;--warn:#8A5A10;--warn-soft:#F5EAD5;--bad:#A12A1F;--bad-soft:#F6DFDC;color-scheme:light;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;--f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px 48px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sub{color:var(--muted);font-size:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 0 12px;border-bottom:3px solid #111;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}.brand img{height:34px;display:block}
+.brand h1{font-size:19px}.who{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}.who a{color:var(--ink)}
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:7px;font-weight:700;cursor:pointer;color:#151515}.tab:hover{background:#E6E6E3}
+.tab[aria-selected=true]{background:#111;color:#fff}
+a{color:#151515}
+.btn{min-height:36px;padding:0 14px;border:1.5px solid #111;border-radius:7px;background:#111;color:#FFFFFF;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover,.btn.primary:hover{background:#333;border-color:#333}.btn.primary{background:#111;color:#fff;border-color:#111}.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.head h2{font-size:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.band{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-bottom:16px}
+.band>div{padding:12px 14px;border-right:1px solid var(--line)}.band>div:last-child{border-right:0}
+.band span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.band b{display:block;font-family:var(--f-mono);font-size:20px;margin-top:2px}.band i{font-style:normal;font-size:12px;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--sunk);white-space:nowrap}
+td.r,th.r{text-align:right}tbody tr:hover{background:var(--sunk)}tfoot td{font-weight:700;border-top:2px solid #111}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--soft);white-space:nowrap}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.dark{background:#111;color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+section{margin-bottom:22px}section>h3{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select,form input,form select,form textarea{min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:6px 10px;background:#fff}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:#fff;color:#151515;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(17,17,17,.45)}
+dialog form{padding:20px;display:grid;gap:14px}dialog h3{font-size:18px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px}
+.fgrid label,.fl{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.fgrid label input,.fgrid label select,.fgrid label textarea{font-weight:400;color:var(--ink);width:100%}
+.full{grid-column:1/-1}.fgrid label input[type=checkbox]{width:18px!important;height:18px;flex:none}.dlg-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.msg{font-size:13px;min-height:18px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.ficha-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:6px solid #111;border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.ficha-h h2{font-size:24px}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;margin-top:10px}
+.kv div span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.rec{display:grid;gap:6px}.rec-i{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.rec-i.bad{border-left:5px solid var(--bad)}.rec-i.warn{border-left:5px solid #C58A2B}.rec-i.ok{border-left:5px solid #A9A9A5}
+.bar{height:12px;background:var(--soft);border-radius:2px;overflow:hidden;display:flex}.bar>i{display:block;height:100%}
+.toast{position:fixed;right:84px;bottom:16px;background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-weight:600;z-index:50;max-width:min(460px,calc(100vw - 32px))}
+.print-only{display:none}
+.rep-h{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:3px solid #151515;padding-bottom:10px;margin-bottom:14px;background:#fff}
+.rep-h .emp{text-align:right;line-height:1.45;font-size:11.5px;color:#151515}.rep-h .emp img{height:42px;display:block;margin:0 0 4px auto}
+.rep-pie{margin-top:26px;border-top:1px solid #151515;padding-top:6px;text-align:center;font-size:11px;color:#333}
+.rep-doc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+.firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:46px;text-align:center;font-size:12px}.firmas div{border-top:1px solid #151515;padding-top:6px}
+.rep-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:8px;align-items:center}
+.disp td input{width:120px;text-align:right}
+@media print{body{background:#fff}.rep-doc{border:0;padding:0}.top,.tabs,.noprint,.toast,#demo-pill{display:none!important}.print-only{display:block}.box{border:0}.wrap{padding:0}th{background:#fff}}
+@media (max-width:640px){.wrap{padding:0 16px 40px}.band b{font-size:17px}}
+@page{size:letter landscape;margin:10mm}
+/* calendario de vehículos */
+.cal-v{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start}
+.cgv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cgv>div{min-height:92px;padding:4px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11px;overflow:hidden;min-width:0}
+.cgv .dow{min-height:0;background:none;border:0;text-align:center;font-weight:700;color:var(--muted);text-transform:uppercase;font-size:10.5px;padding:2px 0}
+.cgv .fuera{background:none;border:0}.cgv .hoy{box-shadow:inset 0 0 0 2px #111}.cgv .dd{font-family:var(--f-mono);font-weight:600;font-size:12px}
+.ev{display:block;margin-top:2px;padding:1px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0;border-left:3px solid;font:inherit;font-size:11px;text-align:left;width:100%}
+.k-ver{background:#FBEBD0;color:#7A4A06;border-color:#E8A33D!important}.k-seg{background:#DDE8F3;color:#1F4E79;border-color:#1F4E79!important}.k-ser{background:#E7F0E2;color:#2F5A1B;border-color:#3F7D20!important}
+.k-inc{background:#F8DCD8;color:#8F1D13;border-color:#C4281C!important}.k-doc{background:#EEE2F5;color:#5B2C78;border-color:#7A3E9D!important}.k-ok{background:#ECECE8;color:#5F5F5C;border-color:#A9A9A5!important}
+.ley-v{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:0 0 10px}.ley-v span{display:inline-flex;gap:6px;align-items:center}.ley-v i{width:12px;height:12px;border-radius:3px;border-left:3px solid;display:inline-block}
+.agv{display:grid;gap:4px}.agv button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;padding:7px 10px;border-radius:7px;border:0;border-left:4px solid;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.agv b{font-family:var(--f-mono);font-size:12px}
+/* incidencias */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.fotos a{display:block}.fotos img{width:100%;height:150px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--sunk)}
+.txtb{white-space:pre-wrap;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.ocx{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ocx .btn{min-height:28px;padding:0 9px;font-size:12px}
+.btn.light{background:#fff;color:#151515;border-color:#8A8A86}.btn.light:hover{background:var(--sunk)}
+@media (max-width:820px){.cal-v{grid-template-columns:1fr}.cgv>div{min-height:64px}.ev{font-size:0;height:6px;padding:0}}
+@media print{.cy-avisos,#cy-chat-oc,#veh-bell,#veh-bell-p{display:none!important}.fotos img{height:180px}}
+/* seguimiento de compras (línea de tiempo, igual que los residentes) */
+.ocard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:10px 14px;align-items:center}
+.ocard .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.ocard .t b{font-family:var(--f-mono);font-size:15px}.ocard .m{font-family:var(--f-mono);font-weight:700;font-size:16px}.ocard .ocx{grid-column:1/-1;margin-top:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.step{text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:24px}
+.step::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:3px;background:var(--line)}.step:first-child::before{display:none}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1}
+.step.done{color:var(--ink);font-weight:700}.step.done i{background:#111;border-color:#111}.step.done::before{background:#111}
+.step.now i{border-color:#C58A2B;background:#F5EAD5}.step.now{color:var(--warn);font-weight:700}
+.step.paid i{background:var(--ok);border-color:var(--ok)}.step.paid{color:var(--ok)}
+.step small{display:block;font-weight:400;font-family:var(--f-mono);font-size:11px}
+@media (max-width:760px){.ocard{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cy-top">
+    <div class="cy-brand"><a class="cy-logo" href="../" title="Inicio"><img src="../logo-dic.png" alt="DIC"></a><span class="cy-ico" data-ico="vehiculos" data-px="24"></span>
+      <div><h1>Vehículos</h1><div class="cy-sub">Flotilla, bitácora, combustible y TAG · Módulo 4</div></div></div>
+    <div class="cy-who"><span id="who"></span><a href="../">Inicio</a><a href="#" id="salir">Salir</a></div>
+    <nav class="tabs cy-tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" data-t="resumen" aria-selected="true">Resumen</button>
+      <button class="tab" role="tab" data-t="vehiculos" aria-selected="false">Vehículos</button>
+      <button class="tab" role="tab" data-t="calendario" aria-selected="false">Calendario</button>
+      <button class="tab" role="tab" data-t="incidencias" aria-selected="false">Incidencias <span id="n-inc"></span></button>
+      <button class="tab" role="tab" data-t="combustible" aria-selected="false">Combustible y TAG</button>
+      <button class="tab" role="tab" data-t="tag" aria-selected="false">TAG</button>
+      <button class="tab" role="tab" data-t="solicitudes" aria-selected="false">Solicitudes a Compras <span id="n-sol"></span></button>
+      <button class="tab" role="tab" data-t="reportes" aria-selected="false">Reportes</button>
+    </nav>
+  </header>
+  <main id="main"><p class="empty">Cargando…</p></main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../alpha/alpha.js" charset="utf-8" defer></script>
+<script src="../globos.js" charset="utf-8" defer></script>
+<script src="../compras/chat-oc.js" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v; else if (k === "value") el.value = v; else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const MXN = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const money = v => v ? MXN.format(v) : "—";
+const n = v => { const x = parseFloat(String(v ?? "").replace(/[$,\s]/g, "")); return isFinite(x) ? x : 0; };
+const KM = v => v ? new Intl.NumberFormat("es-MX").format(Math.round(v)) + " km" : "—";
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtD = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "—";
+const addDays = (s, k) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + k); return d.toISOString().slice(0, 10); };
+const addMonths = (s, k) => { const d = new Date(s + "T12:00:00"); d.setMonth(d.getMonth() + k); return d.toISOString().slice(0, 10); };
+const lunes = s => { const d = new Date((s || hoy()) + "T12:00:00"); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d.toISOString().slice(0, 10); };
+const dias = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+const rid = p => (p || "x") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim();
+async function generarOC(id) {
+  const r = await sb.rpc("veh_generar_oc", { p_id: id });
+  if (r.error) { toast("No se generó la OC: " + (r.error.message || "error")); await leer(); return null; }
+  await leer(); return r.data || [];
+}
+const provOk = nom => S.provs.find(p => norm(p.nombre) === norm(nom));
+function toast(t) { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3500); }
+
+/* ============ datos (Supabase · tabla veh_docs) ============ */
+const CFG = window.CASYCO_CFG || {};
+const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+const S = { tab: "resumen", me: null, uid: null, vehiculos: [], bitacora: [], tarjetas: [], cargas: [], dispersiones: [], consumos: [], solicitudes: [], obras: [], provs: [], ocs: [], ficha: null, fPer: "",
+  semana: lunes(), mes: hoy().slice(0, 7), fVeh: "", fEdo: "activos", fSol: "abiertas", incidencias: [], fInc: "abiertas", fIncVeh: "", incVer: null, calMes: hoy().slice(0, 7), rol: "", siVale: [], tagcortes: [], svVer: null, svDesde: "", svHasta: "" };
+const COLS = ["vehiculos", "bitacora", "tarjetas", "cargas", "dispersiones", "solicitudes", "consumos", "incidencias", "siVale", "tagcortes"];
+async function leer() {
+  let rows = [];
+  for (let desde = 0; desde < 200000; desde += 1000) {
+    const { data, error } = await sb.from("veh_docs").select("col,id,data").order("col").order("id").range(desde, desde + 999);
+    if (error) throw error; rows = rows.concat(data || []); if (!data || data.length < 1000) break;
+  }
+  for (const c of COLS) S[c] = rows.filter(r => r.col === c).map(r => Object.assign({ id: r.id }, r.data));
+  const ob = await sb.rpc("veh_obras"); S.obras = ob.error ? [] : (ob.data || []).map(o => o.nombre);
+  const oc = await sb.rpc("veh_estado_ocs"); S.ocs = oc.error ? [] : (oc.data || []);
+  const pv = await sb.rpc("veh_proveedores"); S.provs = pv.error ? [] : (pv.data || []);
+  await leerChat();
+}
+/* chat por OC (SQL 22 y 23): Dirección pregunta sobre una OC de Vehículos y Carla contesta */
+async function leerChat() { if (!window.CyChat) return; try { const c = await sb.rpc("veh_chat"); if (!c.error) window.CyChat.setDatos((c.data || []).map(r => Object.assign({ id: r.id }, r.data))); } catch (e) {} }
+async function guardar(col, obj) {
+  const id = obj.id || rid(col.slice(0, 1)); const data = Object.assign({}, obj); delete data.id;
+  data.mod = new Date().toISOString(); data.modPor = S.me?.nombre || "";
+  const { error } = await sb.from("veh_docs").upsert({ col, id, data, updated_at: new Date().toISOString() }, { onConflict: "col,id" });
+  if (error) { toast("No se guardó: " + (error.message || "error")); throw error; }
+  const arr = S[col], i = arr.findIndex(x => x.id === id), row = Object.assign({ id }, data);
+  if (i >= 0) arr[i] = row; else arr.push(row);
+  return row;
+}
+async function borrar(col, id) {
+  const { error } = await sb.from("veh_docs").delete().eq("col", col).eq("id", id);
+  if (error) { toast("No se borró: " + error.message); return; }
+  S[col] = S[col].filter(x => x.id !== id);
+}
+
+/* ============ catálogos ============ */
+const COBERTURAS = ["Amplia", "Limitada (reducida)", "Responsabilidad civil"];
+const TIPOS_VEH = ["Camioneta", "Pick-up", "Automóvil", "Camión", "Motocicleta", "Maquinaria", "Remolque"];
+const TIPOS_BIT = ["Kilometraje", "Servicio", "Reparación", "Llantas", "Avería", "Incidencia / siniestro", "Multa", "Verificación", "Tenencia y derechos", "Seguro", "Placas", "Lavado", "Otro"];
+const CONCEPTOS = ["Combustible", "TAG", "Consumibles", "Llantas", "Aceites y lubricantes", "Refacciones", "Servicio / taller", "Verificación", "Tenencia y derechos", "Seguro", "Otro"];
+const BIT_A_CONCEPTO = { "Servicio": "Servicio / taller", "Reparación": "Servicio / taller", "Avería": "Servicio / taller", "Llantas": "Llantas", "Verificación": "Verificación", "Tenencia y derechos": "Tenencia y derechos", "Seguro": "Seguro" };
+const OC_EST = { PENDIENTE: "Por autorizar", REVISION: "En revisión", SIN_PAGO_CLIENTE: "Sin pago del cliente", VALIDADO: "Autorizada · sin liberar", AUTORIZADO: "Liberada · por pagar", PAGADO: "Pagada", CANCELADO: "Cancelada" };
+/* Calendario de verificación CDMX / Edomex por terminación de placa (semestre 1 · semestre 2) */
+const VERIF = { 5: [1, 2], 6: [1, 2], 7: [2, 3], 8: [2, 3], 3: [3, 4], 4: [3, 4], 1: [4, 5], 2: [4, 5], 9: [5, 6], 0: [5, 6] };
+const MESES = ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const verifSugerida = placas => { const m = String(placas || "").match(/(\d)\D*$/); if (!m) return ""; const [a, b] = VERIF[m[1]]; return `${MESES[a]}–${MESES[b]} y ${MESES[a + 6]}–${MESES[b + 6]}`; };
+const verifDe = (v, y) => ((v && v.verif) || {})[y] || {};
+const vehNombre = v => v ? [v.eco, v.placas, [v.marca, v.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : "—";
+const vehDe = id => S.vehiculos.find(v => v.id === id);
+const tarDe = id => S.tarjetas.find(t => t.id === id);
+
+/* ============ recordatorios ============ */
+function recordatorios(v) {
+  const t = hoy(), out = [];
+  const porFecha = (tipo, f, extra) => { if (!f) return; const d = dias(t, f); out.push({ v, tipo, fecha: f, d, nivel: d < 0 ? "bad" : d <= 30 ? "warn" : "ok", txt: (d < 0 ? `Venció hace ${-d} días` : d === 0 ? "Vence hoy" : `Faltan ${d} días`) + (extra ? " · " + extra : "") }); };
+  /* verificación: dos fechas de aplicación al año (1er y 2º semestre) que Carla captura en «Verificaciones» */
+  const anioV = t.slice(0, 4), V = verifDe(v, anioV), sug = verifSugerida(v.placas) ? "le toca " + verifSugerida(v.placas) : "";
+  if (V.s1 || V.s2 || V.s1ok || V.s2ok) [["s1", "1er semestre"], ["s2", "2º semestre"]].forEach(([k, sem]) => {
+    if (V[k + "ok"]) out.push({ v, tipo: "Verificación " + sem, fecha: V[k + "ok"], d: 9990, nivel: "ok", txt: "Verificada el " + fmtD(V[k + "ok"]) });
+    else if (V[k]) porFecha("Verificación " + sem, V[k], sug);
+    else out.push({ v, tipo: "Verificación " + sem, fecha: "", d: 9997, nivel: "warn", txt: "Sin fecha de " + anioV + " capturada" + (sug ? " · " + sug : "") }); });
+  else if (v.verifVence) porFecha("Verificación", v.verifVence, sug);
+  else if (v.placas && v.estado !== "Baja") out.push({ v, tipo: "Verificación", fecha: "", d: 9999, nivel: "warn", txt: "Sin fechas de " + anioV + " capturadas" + (sug ? " · " + sug : "") });
+  if (!v.polizaArchivo && v.estado !== "Baja") out.push({ v, tipo: "Póliza de seguro", fecha: "", d: 9996, nivel: "warn", txt: "Falta subir la primera hoja de la póliza" });
+  porFecha("Seguro", v.vigSeguro, v.aseguradora || "");
+  porFecha("Tarjeta de circulación", v.circVence);
+  const anio = +t.slice(0, 4);
+  if (v.estado !== "Baja" && v.tenenciaPagada !== undefined && v.tenenciaPagada !== "") { if (+v.tenenciaPagada < anio) porFecha("Tenencia y derechos " + anio, anio + "-03-31", "pagada hasta " + v.tenenciaPagada); }
+  else if (v.estado !== "Baja") out.push({ v, tipo: "Tenencia y derechos", fecha: "", d: 9998, nivel: "warn", txt: "Sin año pagado capturado" });
+  const cada = n(v.servicioCadaKm), ult = n(v.ultServicioKm), km = n(v.kmActual);
+  if (cada && km) { const prox = (ult || 0) + cada, falta = prox - km; out.push({ v, tipo: "Servicio por km", fecha: "", d: falta < 0 ? -1 : falta <= 1000 ? 10 : 999, nivel: falta < 0 ? "bad" : falta <= 1000 ? "warn" : "ok", txt: falta < 0 ? `Pasado por ${KM(-falta)} (tocaba a ${KM(prox)})` : `Faltan ${KM(falta)} · próximo a ${KM(prox)}` }); }
+  if (v.ultServicioFecha) porFecha("Servicio por tiempo", addMonths(v.ultServicioFecha, n(v.servicioCadaMeses) || 6), "último " + fmtD(v.ultServicioFecha));
+  return out;
+}
+const todosRec = () => S.vehiculos.filter(v => v.estado !== "Baja").flatMap(recordatorios).sort((a, b) => a.d - b.d);
+
+/* ============ estado de solicitudes (lo que dice Compras) ============ */
+function edoSol(s) {
+  const ocs = S.ocs.filter(o => o.solicitud === s.id);
+  if (ocs.length) {
+    const vivas = ocs.filter(o => o.estatus !== "CANCELADO"), pag = vivas.filter(o => o.fecha_pago);
+    const det = ocs.map(o => `${o.oc} ${o.obra || ""}: ${o.estatus === "CANCELADO" ? "Cancelada" : o.fecha_pago ? "Pagada " + fmtD(o.fecha_pago) : OC_EST[o.estatus] || o.estatus}`).join(" · ");
+    if (!vivas.length) return { txt: "Cancelada", det, cls: "", ocs, abierta: false };
+    if (pag.length === vivas.length) return { txt: "Pagada", det, cls: "ok", ocs, abierta: false };
+    const pend = vivas.every(o => o.estatus === "PENDIENTE" && !o.fecha_pago);
+    return { txt: pend ? "OC por autorizar" : pag.length ? "Pagada en parte" : "En proceso en Compras", det, cls: "warn", ocs, abierta: true, cancelable: pend };
+  }
+  if (s.estado === "Cancelada") return { txt: "Cancelada", det: "", cls: "", abierta: false };
+  return { txt: "Sin OC", det: "No se generó la OC; usa «Generar OC»", cls: "bad", abierta: true, sinOC: true };
+}
+/* ============ pintar ============ */
+function render() {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
+  const ab = S.solicitudes.filter(s => edoSol(s).abierta).length; $("#n-sol").textContent = ab ? `(${ab})` : "";
+  const m = $("#main"); m.replaceChildren();
+  const ia = S.incidencias.filter(i => i.estado !== "Cerrada").length; $("#n-inc").textContent = ia ? `(${ia})` : "";
+  ({ resumen: vResumen, vehiculos: S.ficha ? vFicha : vVehiculos, calendario: vCalendario, incidencias: S.incVer ? vIncReporte : vIncidencias, combustible: S.svVer === "comb" ? vSiVale : S.svVer === "tag" ? vTag : vCombustible, tag: S.svVer === "tag" ? vTag : vTagTab, solicitudes: vSolicitudes, reportes: vReportes })[S.tab](m);
+  pintaCampana();
+}
+const band = items => h("div", { class: "band" }, ...items.map(([a, b, c]) => h("div", {}, h("span", { text: a }), h("b", { text: b }), c ? h("i", { text: c }) : null)));
+const tabla = (cols, filas, pie) => h("div", { class: "box" }, filas.length ? h("table", {}, h("thead", {}, h("tr", {}, ...cols.map(c => h("th", { class: /^[$#]|^(Km|Monto|Costo|Litros|Total|Combustible|TAG|Bitácora)/.test(c) ? "r" : null, text: c.replace(/^[$#]/, "") })))), h("tbody", {}, ...filas), pie ? h("tfoot", {}, pie) : null) : h("p", { class: "empty", text: "Sin registros." }));
+const td = (t, r) => h("td", { class: r ? "r num" : null }, t == null ? "" : t);
+
+function vResumen(m) {
+  const act = S.vehiculos.filter(v => v.estado !== "Baja"), rec = todosRec(), venc = rec.filter(r => r.nivel === "bad"), pronto = rec.filter(r => r.nivel === "warn");
+  const sem = S.semana, fin = addDays(sem, 6), cs = S.cargas.filter(c => c.fecha >= sem && c.fecha <= fin);
+  const tot = t => cs.filter(c => c.tipo === t).reduce((a, c) => a + n(c.monto), 0);
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Flotilla CASYCO · hoy " + fmtD(hoy()) }), h("h2", { text: "Resumen" })),
+    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgCarga() }, "+ Carga combustible / TAG"), h("button", { class: "btn", onclick: () => dlgBit() }, "+ Bitácora"), h("button", { class: "btn", onclick: () => dlgInc() }, "⚠️ + Incidencia"), h("button", { class: "btn primary", onclick: () => dlgSol() }, "+ Solicitud a Compras"))));
+  m.append(band([["Vehículos activos", String(act.length), S.vehiculos.length - act.length ? `${S.vehiculos.length - act.length} de baja` : ""], ["Vencidos", String(venc.length), "recordatorios"], ["Por vencer", String(pronto.length), "30 días o 1,000 km"],
+    ["Combustible semana", MXN.format(tot("combustible")), "del " + fmtD(sem)], ["TAG semana", MXN.format(tot("tag")), "casetas"], ["Solicitudes abiertas", String(S.solicitudes.filter(s => edoSol(s).abierta).length), "en Compras"],
+    ["Incidencias abiertas", String(S.incidencias.filter(i => i.estado !== "Cerrada").length), "choques, ponchaduras, fallas"], ["Pagadas sin factura", String(sinFactura().length), "sube la factura"]]));
+  const lista = [...venc, ...pronto];
+  m.append(h("div", { class: "grid2" },
+    h("section", {}, h("h3", { text: "Recordatorios" }), lista.length ? h("div", { class: "rec" }, ...lista.slice(0, 40).map(r => h("div", { class: "rec-i " + r.nivel },
+      h("div", {}, h("b", { text: r.tipo }), " · ", h("a", { href: "#", onclick: e => { e.preventDefault(); abrirFicha(r.v.id); } }, vehNombre(r.v)), h("div", { class: "sub", text: (r.fecha ? fmtD(r.fecha) + " · " : "") + r.txt })),
+      h("button", { class: "btn sm noprint", onclick: () => /Póliza/.test(r.tipo) ? dlgDocs(r.v) : dlgBit(r.v.id, /Servicio/.test(r.tipo) ? "Servicio" : /Tenencia/.test(r.tipo) ? "Tenencia y derechos" : /Verific/.test(r.tipo) ? "Verificación" : /Seguro/.test(r.tipo) ? "Seguro" : "Otro") }, "Registrar")))) : h("p", { class: "empty box", text: "Todo al corriente." })),
+    h("section", {}, h("h3", { text: "Últimos movimientos de bitácora" }), tabla(["Fecha", "Vehículo", "Tipo", "Descripción", "$Costo"],
+      S.bitacora.slice().sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).slice(0, 12).map(b => h("tr", {}, td(fmtD(b.fecha)), td(vehNombre(vehDe(b.vehiculo))), td(b.tipo), td(b.descripcion), td(money(n(b.costo)), 1)))))));
+}
+
+function vVehiculos(m) {
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Padrón de la flotilla" }), h("h2", { text: "Vehículos" })),
+    h("div", { class: "actions" }, h("input", { type: "search", placeholder: "Buscar placas, económico, responsable…", value: S.fVeh, style: "min-height:36px;border:1px solid var(--line);border-radius:7px;padding:0 10px;min-width:240px", oninput: e => { S.fVeh = e.target.value; const p = e.target.selectionStart; render(); const i = $("#main input[type=search]"); i.focus(); i.setSelectionRange(p, p); } }),
+      h("select", { onchange: e => { S.fEdo = e.target.value; render(); }, style: "min-height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px" }, ...[["activos", "Activos y en taller"], ["todos", "Todos"], ["baja", "De baja"]].map(([v, t]) => h("option", { value: v, selected: S.fEdo === v }, t))),
+      h("button", { class: "btn", onclick: () => dlgVerif() }, "🗓️ Verificaciones"), h("button", { class: "btn primary", onclick: () => dlgVeh() }, "+ Vehículo"))));
+  const q = norm(S.fVeh);
+  const vs = S.vehiculos.filter(v => (S.fEdo === "todos" || (S.fEdo === "baja" ? v.estado === "Baja" : v.estado !== "Baja")) && (!q || norm([v.eco, v.placas, v.marca, v.modelo, v.responsable].join(" ")).includes(q)))
+    .sort((a, b) => String(a.eco || a.placas).localeCompare(String(b.eco || b.placas), "es", { numeric: true }));
+  const chipRec = (v, re) => { const r = recordatorios(v).filter(x => re.test(x.tipo)).sort((a, b) => a.d - b.d)[0]; return r ? h("span", { class: "chip " + r.nivel, title: r.txt }, r.fecha ? fmtD(r.fecha) : r.txt.split(" · ")[0]) : "—"; };
+  m.append(tabla(["Eco.", "Placas", "Vehículo", "Responsable", "Km actual", "Servicio", "Verificación", "Seguro", "Tenencia", "Estado", ""],
+    vs.map(v => h("tr", {}, td(h("b", { text: v.eco || "—" })), td(v.placas || "—"), td(h("div", {}, [v.marca, v.modelo, v.anio].filter(Boolean).join(" "), h("div", { class: "sub", text: v.tipo || "" }))), td(v.responsable || "—"),
+      td(h("div", {}, KM(n(v.kmActual)), h("div", { class: "sub", text: v.kmFecha ? fmtD(v.kmFecha) : "" })), 1), td(chipRec(v, /Servicio/)), td(chipRec(v, /Verific/)), td(h("div", {}, chipRec(v, /^Seguro/), v.polizaArchivo ? null : h("div", { class: "sub", style: "color:var(--bad);font-weight:700", text: "⚠ falta póliza" }))), td(chipRec(v, /Tenencia/)),
+      td(h("span", { class: "chip " + (v.estado === "Baja" ? "" : v.estado === "En taller" ? "warn" : "ok"), text: v.estado || "Activo" })),
+      td(h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => dlgKm(v.id) }, "Km"), h("button", { class: "btn sm primary", onclick: () => abrirFicha(v.id) }, "Ficha")))))));
+}
+function abrirFicha(id) { S.tab = "vehiculos"; S.ficha = id; render(); window.scrollTo(0, 0); }
+
+function vFicha(m) {
+  const v = vehDe(S.ficha); if (!v) { S.ficha = null; return vVehiculos(m); }
+  const bit = S.bitacora.filter(b => b.vehiculo === v.id).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const car = S.cargas.filter(c => c.vehiculo === v.id), sols = S.solicitudes.filter(s => s.vehiculo === v.id);
+  const g = t => car.filter(c => c.tipo === t).reduce((a, c) => a + n(c.monto), 0), gb = bit.reduce((a, b) => a + n(b.costo), 0);
+  const tar = S.tarjetas.filter(t => t.vehiculo === v.id && t.activa !== false);
+  m.append(h("div", { class: "head noprint" }, h("button", { class: "btn", onclick: () => { S.ficha = null; render(); } }, "← Vehículos"),
+    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgKm(v.id) }, "Actualizar km"), h("button", { class: "btn", onclick: () => dlgBit(v.id) }, "+ Bitácora"), h("button", { class: "btn", onclick: () => dlgInc(null, v.id) }, "⚠️ + Incidencia"), h("button", { class: "btn", onclick: () => dlgDocs(v) }, "Seguro y verificación"), h("button", { class: "btn", onclick: () => dlgVeh(v) }, "Editar todo"), h("button", { class: "btn primary", onclick: () => print() }, "Imprimir"))));
+  const kv = (a, b) => h("div", {}, h("span", { text: a }), b || "—");
+  m.append(h("div", { class: "ficha-h" }, h("div", { style: "flex:1;min-width:280px" }, h("div", { class: "eyebrow", text: "Ficha del vehículo · " + (v.tipo || "") }), h("h2", { text: [v.eco, v.placas].filter(Boolean).join(" · ") || "Vehículo" }),
+    h("div", { style: "font-weight:600", text: [v.marca, v.modelo, v.anio, v.color].filter(Boolean).join(" · ") }),
+    h("div", { class: "kv" }, kv("Resguardo", v.responsable), kv("Último conductor", ultimoConductor(v.id)), kv("Póliza (1a hoja)", v.polizaArchivo ? h("a", { href: "#", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.polizaArchivo); } }, "📄 Ver póliza") : h("span", { class: "chip warn", text: "Falta subirla" })), kv("Km actual", KM(n(v.kmActual)) + (v.kmFecha ? " · " + fmtD(v.kmFecha) : "")), kv("No. de serie", v.serie), kv("Motor", v.motor),
+      kv("Seguro", [v.aseguradora, v.poliza, v.cobertura].filter(Boolean).join(" · ")), kv("Tel. aseguradora", v.telSeguro ? h("a", { href: "tel:" + v.telSeguro, text: v.telSeguro }) : "—"), kv("Verificación " + hoy().slice(0, 4), (V => [V.s1 || V.s1ok ? "1er sem. " + (V.s1ok ? "✅ " + fmtD(V.s1ok) : fmtD(V.s1)) : "", V.s2 || V.s2ok ? "2º sem. " + (V.s2ok ? "✅ " + fmtD(V.s2ok) : fmtD(V.s2)) : ""].filter(Boolean).join(" · ") || (v.verifVence ? fmtD(v.verifVence) : "—"))(verifDe(v, hoy().slice(0, 4)))), kv("Seguro vence", fmtD(v.vigSeguro)), kv("Tarjetas", tar.map(t => (t.tipo === "tag" ? "TAG " : "Comb. ") + (t.numero || "")).join(", ")), kv("Estado", v.estado || "Activo"))),
+    h("div", { style: "min-width:220px" }, band([["Combustible", MXN.format(g("combustible"))], ["TAG", MXN.format(g("tag"))], ["Bitácora", MXN.format(gb)]]))));
+  m.append(h("div", { class: "grid2" }, h("section", {}, h("h3", { text: "Recordatorios" }), h("div", { class: "rec" }, ...recordatorios(v).map(r => h("div", { class: "rec-i " + r.nivel }, h("div", {}, h("b", { text: r.tipo }), h("div", { class: "sub", text: (r.fecha ? fmtD(r.fecha) + " · " : "") + r.txt })))))),
+    h("section", {}, h("h3", { text: "Solicitudes a Compras" }), tabla(["Fecha", "Concepto", "$Monto", "Estado"], sols.map(s => { const e = edoSol(s); return h("tr", {}, td(fmtD(s.fecha)), td(s.concepto), td(money(n(s.monto)), 1), td(h("span", { class: "chip " + e.cls, text: e.txt }))); })))));
+  const incs = S.incidencias.filter(i => i.vehiculo === v.id).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  if (incs.length) m.append(h("section", {}, h("h3", { text: "⚠️ Incidencias" }), tabla(["Folio", "Fecha", "Tipo", "Conductor", "Qué pasó", "$Gasto", "Estado", ""],
+    incs.map(i => h("tr", {}, td(h("b", { text: i.folio })), td(fmtD(i.fecha)), td(i.tipo), td(i.conductor), td(String(i.que || "").slice(0, 90)), td(MXN.format(gastoInc(i)), 1), td(chipInc(i.estado)),
+      td(h("button", { class: "btn sm noprint", onclick: () => { S.tab = "incidencias"; S.incVer = i.id; S.ficha = null; render(); } }, "Ver reporte")))))));
+  m.append(h("section", {}, h("h3", { text: "Bitácora" }), tabla(["Fecha", "Tipo", "Km", "Conductor", "Descripción", "Proveedor", "Obra", "$Costo", ""],
+    bit.map(b => h("tr", {}, td(fmtD(b.fecha)), td(b.tipo), td(n(b.km) ? KM(n(b.km)) : "", 1), td(b.conductor || ""), td(b.descripcion), td(b.proveedor), td(b.obra), td(money(n(b.costo)), 1), td(h("button", { class: "btn sm noprint", onclick: () => dlgBit(v.id, null, b) }, "Editar")))),
+    bit.length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(""), td(""), td(""), td(MXN.format(gb), 1), td("")) : null)));
+  m.append(h("section", {}, h("h3", { text: "Cargas de combustible y TAG" }), tabla(["Fecha", "Tipo", "Tarjeta", "Persona", "Obra", "Litros", "$Monto"],
+    car.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).slice(0, 60).map(c => h("tr", {}, td(fmtD(c.fecha)), td(c.tipo === "tag" ? "TAG" : "Combustible"), td(tarDe(c.tarjeta)?.numero || ""), td(c.persona), td(c.obra), td(n(c.litros) ? n(c.litros).toFixed(1) : "", 1), td(money(n(c.monto)), 1))))));
+}
+
+function vCombustible(m) {
+  const sem = S.semana, fin = addDays(sem, 6), cs = S.cargas.filter(c => c.fecha >= sem && c.fecha <= fin).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Control semanal de Carla" }), h("h2", { text: "Combustible y TAG" })),
+    h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => { S.semana = addDays(sem, -7); render(); } }, "‹"), h("b", { text: `Semana ${fmtD(sem)} – ${fmtD(fin)}` }), h("button", { class: "btn sm", onclick: () => { S.semana = addDays(sem, 7); render(); } }, "›"),
+      h("button", { class: "btn", onclick: svSubir }, "⬆️ Estado de cuenta Sí Vale"), h("button", { class: "btn", onclick: () => { S.svVer = "comb"; render(); } }, "📄 Resumen de combustible"), h("button", { class: "btn", onclick: () => { S.svVer = "tag"; render(); } }, "📄 Control de TAG"),
+      h("button", { class: "btn", onclick: () => dlgTarjeta() }, "+ Tarjeta"), h("button", { class: "btn", onclick: () => dlgCarga() }, "+ Movimiento suelto"),
+      h("button", { class: "btn primary", onclick: () => dlgDispersion("tag") }, "Saldo a TAGs"), h("button", { class: "btn primary", onclick: () => dlgDispersion("combustible") }, "Compra y reparto de combustible"))));
+  const ds = S.dispersiones.filter(d => d.fecha >= sem && d.fecha <= fin).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+  m.append(h("section", {}, h("h3", { text: "Compras de saldo repartidas a tarjetas" }), tabla(["Fecha", "Tipo", "Proveedor", "Tarjetas", "$Total", "OC en Compras", ""],
+    ds.map(d => { const so = S.solicitudes.find(x => x.id === d.solicitud), e = so ? edoSol(so) : null;
+      return h("tr", {}, td(fmtD(d.fecha)), td(d.tipo === "tag" ? "TAG" : "Combustible"), td(d.proveedor), td((d.lineas || []).map(l => `${tarDe(l.tarjeta)?.numero || ""} ${l.persona || ""} ${MXN.format(n(l.monto))}`).join(" · ")), td(MXN.format(n(d.total)), 1),
+        td(e ? h("div", {}, h("span", { class: "chip " + e.cls, text: e.txt }), h("div", { class: "sub", text: e.det })) : "Sin OC"),
+        td(h("button", { class: "btn sm danger", onclick: () => borrarDispersion(d) }, "Borrar"))); }))));
+  const tot = t => cs.filter(c => c.tipo === t).reduce((a, c) => a + n(c.monto), 0), lit = cs.filter(c => c.tipo === "combustible").reduce((a, c) => a + n(c.litros), 0);
+  m.append(band([["Combustible", MXN.format(tot("combustible")), lit ? lit.toFixed(0) + " litros" : ""], ["TAG", MXN.format(tot("tag")), "casetas"], ["Total semana", MXN.format(tot("combustible") + tot("tag")), cs.length + " cargas"], ["Tarjetas activas", String(S.tarjetas.filter(t => t.activa !== false).length), ""]]));
+  /* reparto por obra */
+  const porObra = {}; cs.forEach(c => { const k = c.obra || "SIN OBRA"; porObra[k] = porObra[k] || { combustible: 0, tag: 0 }; porObra[k][c.tipo] += n(c.monto); });
+  const T = tot("combustible") + tot("tag");
+  const filasObra = Object.entries(porObra).sort((a, b) => (b[1].combustible + b[1].tag) - (a[1].combustible + a[1].tag)).map(([o, x]) => h("tr", {}, td(h("b", { text: o })), td(MXN.format(x.combustible), 1), td(MXN.format(x.tag), 1), td(MXN.format(x.combustible + x.tag), 1), td(T ? ((x.combustible + x.tag) / T * 100).toFixed(1) + "%" : "", 1),
+    td(h("div", { class: "bar", style: "min-width:120px" }, h("i", { style: `width:${T ? (x.combustible + x.tag) / T * 100 : 0}%;background:#151515` })))));
+  const porPer = {}; cs.forEach(c => { const k = c.persona || "SIN PERSONA"; porPer[k] = porPer[k] || { combustible: 0, tag: 0, obras: new Set() }; porPer[k][c.tipo] += n(c.monto); if (c.obra) porPer[k].obras.add(c.obra); });
+  m.append(h("div", { class: "grid2" },
+    h("section", {}, h("h3", { text: "Reparto por obra (costo indirecto)" }), tabla(["Obra", "Combustible", "TAG", "Total", "%", ""], filasObra),
+      null),
+    h("section", {}, h("h3", { text: "Por persona" }), tabla(["Persona", "Obras", "Combustible", "TAG", "Total"], Object.entries(porPer).sort().map(([p, x]) => h("tr", {}, td(h("b", { text: p })), td([...x.obras].join(", ")), td(MXN.format(x.combustible), 1), td(MXN.format(x.tag), 1), td(MXN.format(x.combustible + x.tag), 1)))))));
+  m.append(h("section", {}, h("h3", { text: "Saldo asignado a cada tarjeta en la semana" }), tabla(["Fecha", "Tipo", "Tarjeta", "Persona", "Vehículo", "Obra", "Km", "Litros", "$Monto", ""],
+    cs.map(c => h("tr", {}, td(fmtD(c.fecha)), td(c.tipo === "tag" ? "TAG" : "Combustible"), td(tarDe(c.tarjeta)?.numero || ""), td(c.persona), td(vehNombre(vehDe(c.vehiculo))), td(c.obra), td(n(c.km) ? KM(n(c.km)) : "", 1), td(n(c.litros) ? n(c.litros).toFixed(1) : "", 1), td(MXN.format(n(c.monto)), 1),
+      td(h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => dlgCarga(c) }, "Editar"))))),
+    cs.length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(""), td(""), td(""), td(lit ? lit.toFixed(1) : "", 1), td(MXN.format(T), 1), td("")) : null)));
+  m.append(h("section", {}, h("h3", { text: "Tarjetas de combustible y TAG" }), tabla(["Tipo", "Número", "Proveedor", "Persona", "Vehículo", "Obra", "Centro de costo", "Estado", ""],
+    S.tarjetas.slice().sort((a, b) => (a.tipo + a.persona).localeCompare(b.tipo + b.persona)).map(t => h("tr", {}, td(t.tipo === "tag" ? "TAG" + (t.tagTipo ? " · " + t.tagTipo.toLowerCase() : "") : "Combustible"), td(h("div", {}, h("b", { class: "num", text: t.numero || "" }), t.svNombre ? h("div", { class: "sub", text: t.svNombre }) : null)), td(t.proveedor), td(t.persona), td(vehNombre(vehDe(t.vehiculo))), td(t.obra), td(CC_TXT[t.division || "HOTELERIA"]), td(h("span", { class: "chip " + (t.activa === false ? "" : "ok"), text: t.activa === false ? "Inactiva" : "Activa" })),
+      td(h("button", { class: "btn sm", onclick: () => dlgTarjeta(t) }, "Editar")))))));
+}
+
+async function borrarDispersion(d) {
+  if (!confirm("¿Borrar este reparto? También se cancelan sus OCs si Dirección aún no las revisa.")) return;
+  const so = S.solicitudes.find(x => x.id === d.solicitud);
+  if (so && edoSol(so).ocs) { const r = await sb.rpc("veh_cancelar_oc", { p_id: so.id }); if (r.error) { toast(r.error.message); return; } }
+  if (so) await guardar("solicitudes", Object.assign({}, so, { estado: "Cancelada" }));
+  for (const c of S.cargas.filter(c => c.dispersion === d.id)) await borrar("cargas", c.id);
+  await borrar("dispersiones", d.id); await leer(); render(); toast("Reparto borrado.");
+}
+function dlgDispersion(tipo) {
+  const tars = S.tarjetas.filter(t => t.tipo === tipo && t.activa !== false).sort((a, b) => (a.persona || "").localeCompare(b.persona || ""));
+  if (!tars.length) { toast("Primero da de alta las tarjetas" + (tipo === "tag" ? " TAG." : " de combustible.")); return; }
+  const tot = h("b", { class: "num", text: "$0.00" });
+  const suma = () => { tot.textContent = MXN.format([...F.querySelectorAll("input[data-t]")].reduce((a, i) => a + n(i.value), 0)); };
+  const provDef = (tars.find(t => t.proveedor) || {}).proveedor || "";
+  const tabla2 = h("div", { class: "box full" }, h("table", { class: "disp" }, h("thead", {}, h("tr", {}, ...["Tarjeta", "Persona", "Vehículo", "Obra", "Monto"].map(x => h("th", { text: x })))),
+    h("tbody", {}, ...tars.map(t => h("tr", {}, td(h("b", { text: t.numero })), td(t.persona), td(vehSel(t.vehiculo || "", "v-" + t.id)), td(obrasSel(t.obra || vehDe(t.vehiculo)?.obra || "", "o-" + t.id)),
+      td(h("input", { "data-t": t.id, inputmode: "decimal", placeholder: "0.00", oninput: suma })))))));
+  abrir(tipo === "tag" ? "Saldo a TAGs" : "Compra y reparto de combustible", h("div", { class: "fgrid" },
+    campo("Fecha", inp("fecha", hoy(), { type: "date", required: true })), campo("Proveedor", provCampo(provDef)),
+    h("label", { class: "full", style: "display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)" }, h("input", { type: "checkbox", name: "genoc", value: "1", checked: true }), "Generar OC en Compras (una sola, repartida entre las obras)"),
+    tabla2, h("div", { class: "full", style: "text-align:right;font-size:15px" }, "Total ", tot)),
+    async fd => {
+      const lineas = tars.map(t => ({ tarjeta: t.id, persona: t.persona || "", vehiculo: F.querySelector(`[name="v-${t.id}"]`).value || "", obra: F.querySelector(`[name="o-${t.id}"]`).value || "GASTOS GENERALES CASYCO", monto: Math.round(n(F.querySelector(`[data-t="${t.id}"]`).value) * 100) / 100 })).filter(l => l.monto > 0);
+      if (!lineas.length) return "Captura cuánto va a cada tarjeta.";
+      const p = provOk(fd.proveedor); if (fd.genoc && !p) return "Ese proveedor no está en Compras. Pide a Compras que lo dé de alta.";
+      const total = Math.round(lineas.reduce((a, l) => a + l.monto, 0) * 100) / 100;
+      const d = await guardar("dispersiones", { tipo, fecha: fd.fecha, proveedor: p ? p.nombre : fd.proveedor, total, lineas, semana: lunes(fd.fecha) });
+      for (const l of lineas) await guardar("cargas", { tipo, fecha: fd.fecha, tarjeta: l.tarjeta, persona: l.persona, vehiculo: l.vehiculo, obra: l.obra, monto: l.monto, semana: lunes(fd.fecha), dispersion: d.id, notas: "Reparto " + fmtD(fd.fecha) });
+      if (fd.genoc) {
+        const porObra = {}; lineas.forEach(l => porObra[l.obra] = Math.round(((porObra[l.obra] || 0) + l.monto) * 100) / 100);
+        const so = await guardar("solicitudes", { fecha: fd.fecha, concepto: tipo === "tag" ? "TAG" : "Combustible", proveedor: p.nombre, reparto: Object.entries(porObra).map(([obra, monto]) => ({ obra, monto, pct: Math.round(monto / total * 10000) / 100 })), obra: lineas[0].obra, monto: total, descripcion: `${tipo === "tag" ? "Saldo TAG" : "Combustible"} repartido a ${lineas.length} tarjeta${lineas.length === 1 ? "" : "s"}`, estado: "Enviada", solicita: "CARLA", dispersion: d.id, porId: S.uid });
+        await guardar("dispersiones", Object.assign({}, d, { solicitud: so.id }));
+        const ocs = await generarOC(so.id); toast(ocs ? `Repartido · OC ${ocs.join(", ")} en Compras.` : "Repartido, pero no se generó la OC.");
+      } else toast("Reparto guardado.");
+    });
+  $("#d-ok").textContent = "Guardar reparto";
+}
+function vSolicitudes(m) {
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Cada solicitud genera sola su OC en Compras (folio VEH); si va a varias obras se reparte en proporción" }), h("h2", { text: "Solicitudes a Compras" })),
+    h("div", { class: "actions" }, h("select", { onchange: e => { S.fSol = e.target.value; render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }, ...[["abiertas", "Abiertas"], ["todas", "Todas"]].map(([v, t]) => h("option", { value: v, selected: S.fSol === v }, t))),
+      h("button", { class: "btn primary", onclick: () => dlgSol() }, "+ Solicitud"))));
+  const vista = S.solVista || "seg";
+  m.append(h("div", { class: "tabs", style: "display:inline-flex;margin-bottom:12px" }, ...[["seg", "📍 Seguimiento de compras"], ["lista", "📋 Lista de solicitudes"]].map(([k, t]) => h("button", { class: "tab", "aria-selected": String(vista === k), onclick: () => { S.solVista = k; render(); } }, t))));
+  if (vista === "seg") return seguimiento(m);
+  const ss = S.solicitudes.filter(s => S.fSol === "todas" || edoSol(s).abierta).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || (b.mod || "").localeCompare(a.mod || ""));
+  const reparto = s => (s.reparto && s.reparto.length ? s.reparto : [{ obra: s.obra, monto: s.monto }]).map(r => `${r.obra || "GASTOS GENERALES"} ${r.pct ? n(r.pct).toFixed(0) + "% · " : ""}${MXN.format(n(r.monto))}`).join(" / ");
+  m.append(tabla(["Fecha", "Concepto", "Vehículo", "Proveedor", "Obras", "Descripción", "$Monto", "Estado en Compras · pago y factura", ""],
+    ss.map(s => { const e = edoSol(s); return h("tr", {}, td(fmtD(s.fecha)), td(h("b", { text: s.concepto })), td(s.vehiculo ? (vehDe(s.vehiculo)?.eco || vehDe(s.vehiculo)?.placas || "") : h("span", { class: "sub", text: "Flotilla" })), td(s.proveedor), td(reparto(s)), td(s.descripcion), td(MXN.format(n(s.monto)), 1),
+      td(h("div", { style: "min-width:220px" }, h("span", { class: "chip " + e.cls, text: e.txt }), h("div", { class: "sub", text: e.det }), ...(e.ocs || []).filter(o => o.estatus !== "CANCELADO").map(ocExtras))),
+      td(h("div", { class: "actions" }, e.sinOC ? h("button", { class: "btn sm primary", onclick: async () => { await generarOC(s.id); render(); } }, "Generar OC") : null,
+        e.sinOC || e.cancelable ? h("button", { class: "btn sm", onclick: () => dlgSol(s) }, "Editar") : (e.abierta ? h("span", { class: "sub", title: "Solo Dirección puede regresarla a «por autorizar» en Compras", text: "🔒 Autorizada" }) : null),
+        e.sinOC || e.cancelable ? h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Cancelar la solicitud y sus OCs?")) return;
+          if (e.cancelable) { const r = await sb.rpc("veh_cancelar_oc", { p_id: s.id }); if (r.error) { toast(r.error.message); return; } }
+          await guardar("solicitudes", Object.assign({}, s, { estado: "Cancelada" })); await leer(); render(); } }, "Cancelar") : null))); }),
+    ss.length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(""), td(""), td(MXN.format(ss.reduce((a, s) => a + n(s.monto), 0)), 1), td(""), td("")) : null));
+  m.append(h("p", { class: "sub", text: "Los proveedores se dan de alta con sus cuentas solo en Compras › Catálogos; aquí aparecen para elegirlos. La OC entra a «Por autorizar» de Dirección y aquí se ve si ya se liberó o se pagó." }));
+}
+function rendimientos(desde, hasta) {
+  return S.vehiculos.filter(v => v.estado !== "Baja").map(v => {
+    const lect = [...S.bitacora.filter(b => b.vehiculo === v.id && n(b.km)).map(b => ({ f: b.fecha, km: n(b.km) })), ...S.consumos.filter(c => c.vehiculo === v.id && n(c.km)).map(c => ({ f: c.fecha, km: n(c.km) })), ...S.cargas.filter(c => c.vehiculo === v.id && n(c.km)).map(c => ({ f: c.fecha, km: n(c.km) }))]
+      .filter(x => x.f >= desde && x.f <= hasta).sort((a, b) => a.km - b.km);
+    const tk = S.consumos.filter(c => c.vehiculo === v.id && c.fecha >= desde && c.fecha <= hasta);
+    const cs = S.cargas.filter(c => c.vehiculo === v.id && c.tipo === "combustible" && c.fecha >= desde && c.fecha <= hasta);
+    const km = lect.length > 1 ? lect[lect.length - 1].km - lect[0].km : 0, litros = tk.reduce((a, c) => a + n(c.litros), 0) || cs.reduce((a, c) => a + n(c.litros), 0);
+    const monto = tk.length ? tk.reduce((a, c) => a + n(c.monto), 0) : cs.reduce((a, c) => a + n(c.monto), 0);
+    return { v, ini: lect[0]?.km || 0, fin: lect[lect.length - 1]?.km || 0, km, litros, monto, kml: km && litros ? km / litros : null, pkm: km && monto ? monto / km : null, n: lect.length };
+  });
+}
+function vRendimientos(m) {
+  const mes = S.mes, desde = mes + "-01", hasta = mes + "-31";
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Kilómetros recorridos contra combustible del mes" }), h("h2", { text: "Rendimientos" })),
+    h("div", { class: "actions noprint" }, h("input", { type: "month", value: mes, onchange: e => { S.mes = e.target.value || hoy().slice(0, 7); render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }),
+      h("button", { class: "btn", onclick: () => dlgTicket() }, "+ Ticket de carga (litros y km)"))));
+  const R = rendimientos(desde, hasta), conKml = R.filter(r => r.kml), prom = conKml.length ? conKml.reduce((a, r) => a + r.kml, 0) / conKml.length : null;
+  m.append(band([["Km recorridos", new Intl.NumberFormat("es-MX").format(R.reduce((a, r) => a + r.km, 0))], ["Combustible", MXN.format(R.reduce((a, r) => a + r.monto, 0))], ["Rendimiento promedio", prom ? prom.toFixed(2) + " km/l" : "—"], ["Costo por km", (() => { const k = R.reduce((a, r) => a + r.km, 0), mo = R.reduce((a, r) => a + r.monto, 0); return k ? MXN.format(mo / k) : "—"; })()]]));
+  const max = Math.max(...R.map(r => r.kml || 0), 1);
+  m.append(tabla(["Vehículo", "Km inicial", "Km final", "Km recorridos", "Litros", "$Combustible", "Km/l", "$ por km", ""],
+    R.map(r => h("tr", {}, td(h("b", { text: vehNombre(r.v) })), td(r.ini ? KM(r.ini) : "—", 1), td(r.fin ? KM(r.fin) : "—", 1), td(r.km ? KM(r.km) : "—", 1), td(r.litros ? r.litros.toFixed(1) : "—", 1), td(MXN.format(r.monto), 1),
+      td(r.kml ? r.kml.toFixed(2) : "—", 1), td(r.pkm ? MXN.format(r.pkm) : "—", 1),
+      td(r.kml ? h("div", { class: "bar", style: "min-width:120px" }, h("i", { style: `width:${r.kml / max * 100}%;background:${prom && r.kml < prom * 0.8 ? "#A12A1F" : "#151515"}` })) : h("span", { class: "sub", text: r.n < 2 ? "faltan lecturas de km" : "faltan litros" }))))));
+  m.append(h("p", { class: "sub", text: "Para medir el rendimiento: registra el kilometraje (botón Km o en cada ticket) y los litros de cada carga. Km recorridos = lectura mayor − menor del mes; km/l = km recorridos ÷ litros. En rojo, vehículos 20% abajo del promedio." }));
+}
+function vReportes(m) {
+  const mes = S.mes, en = f => (f || "").slice(0, 7) === mes, per = S.fPer;
+  const mesTxt = new Date(mes + "-15T12:00:00").toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+  const respDe = id => (vehDe(id) || {}).responsable || "", quienB = b => b.conductor || respDe(b.vehiculo);
+  const todasPer = [...new Set([...S.cargas.filter(c => en(c.fecha)).map(c => c.persona), ...S.bitacora.filter(b => en(b.fecha) && n(b.costo)).map(quienB), ...personas()].filter(Boolean))].sort();
+  m.append(h("div", { class: "head noprint" }, h("div", {}, h("div", { class: "eyebrow", text: "Gasto de la flotilla en formato DIC" }), h("h2", { text: "Reportes" })),
+    h("div", { class: "actions" }, h("input", { type: "month", value: mes, onchange: e => { S.mes = e.target.value || hoy().slice(0, 7); render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }),
+      h("select", { onchange: e => { S.fPer = e.target.value; render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }, h("option", { value: "" }, "Toda la flotilla"), ...todasPer.map(p => h("option", { value: p, selected: p === per }, "Solo " + p))),
+      h("button", { class: "btn primary", onclick: () => print() }, "Imprimir / guardar PDF"))));
+  const cs = S.cargas.filter(c => en(c.fecha) && (!per || c.persona === per));
+  const bs = S.bitacora.filter(b => en(b.fecha) && n(b.costo) && (!per || quienB(b) === per));
+  const add = (o, k, campo, v) => { o[k] = o[k] || { combustible: 0, tag: 0, bit: 0, extra: new Set() }; o[k][campo] += v; return o[k]; };
+  const porObra = {}, porVeh = {}, porPer = {}, porTar = {};
+  cs.forEach(c => { add(porObra, c.obra || "SIN OBRA", c.tipo, n(c.monto)); add(porVeh, c.vehiculo || "—", c.tipo, n(c.monto)); const p = add(porPer, c.persona || "SIN PERSONA", c.tipo, n(c.monto)); if (c.obra) p.extra.add(c.obra);
+    const t = add(porTar, (c.persona || "—") + "|" + (c.tarjeta || ""), c.tipo, n(c.monto)); if (c.obra) t.extra.add(c.obra); });
+  bs.forEach(b => { add(porObra, b.obra || vehDe(b.vehiculo)?.obra || "SIN OBRA", "bit", n(b.costo)); add(porVeh, b.vehiculo || "—", "bit", n(b.costo)); add(porPer, quienB(b) || "SIN CONDUCTOR", "bit", n(b.costo)); });
+  const sum = o => Object.values(o).reduce((a, x) => ({ combustible: a.combustible + x.combustible, tag: a.tag + x.tag, bit: a.bit + x.bit }), { combustible: 0, tag: 0, bit: 0 });
+  const t = sum(porObra), T = t.combustible + t.tag + t.bit;
+  const doc = h("div", { class: "rep-doc" });
+  doc.append(repCab("REPORTE DE VEHÍCULOS" + (per ? " · " + per : ""), "Combustible, TAG y bitácora · " + mesTxt));
+  doc.append(band([["Combustible", MXN.format(t.combustible)], ["TAG", MXN.format(t.tag)], ["Servicios, reparaciones y otros", MXN.format(t.bit)], ["Total del mes", MXN.format(T)]]));
+  const ord = o => Object.entries(o).sort((a, b) => (b[1].combustible + b[1].tag + b[1].bit) - (a[1].combustible + a[1].tag + a[1].bit));
+  const barra = v => h("div", { class: "bar", style: "min-width:90px" }, h("i", { style: `width:${T ? v / T * 100 : 0}%;background:#151515` }));
+  const filas = (o, nom, extra) => ord(o).map(([k, x]) => { const s = x.combustible + x.tag + x.bit;
+    return h("tr", {}, td(h("b", { text: nom(k) })), extra ? td([...x.extra].join(", ")) : null, td(MXN.format(x.combustible), 1), td(MXN.format(x.tag), 1), td(MXN.format(x.bit), 1), td(MXN.format(s), 1), td(T ? (s / T * 100).toFixed(1) + "%" : "", 1), td(barra(s))); });
+  const pie = (o, extra) => { const x = sum(o); return h("tr", {}, td("Total"), extra ? td("") : null, td(MXN.format(x.combustible), 1), td(MXN.format(x.tag), 1), td(MXN.format(x.bit), 1), td(MXN.format(x.combustible + x.tag + x.bit), 1), td("100%", 1), td("")); };
+  const sec = (tit, cols, o, nom, extra) => h("section", {}, h("h3", { text: tit }), tabla(cols, filas(o, nom, extra), Object.keys(o).length ? pie(o, extra) : null));
+  doc.append(sec("Por persona", ["Persona", "Obras", "Combustible", "TAG", "Bitácora", "Total", "%", ""], porPer, k => k, true));
+  doc.append(h("section", {}, h("h3", { text: "Detalle por tarjeta y TAG" }), tabla(["Persona", "Tarjeta", "Vehículo", "Obras", "Combustible", "TAG", "Total"],
+    ord(porTar).map(([k, x]) => { const [p, tid] = k.split("|"), tj = tarDe(tid); return h("tr", {}, td(h("b", { text: p })), td(tj ? (tj.tipo === "tag" ? "TAG " : "Comb. ") + tj.numero : "Sin tarjeta"), td(vehNombre(vehDe(tj?.vehiculo))), td([...x.extra].join(", ")), td(MXN.format(x.combustible), 1), td(MXN.format(x.tag), 1), td(MXN.format(x.combustible + x.tag), 1)); }))));
+  doc.append(sec("Por obra (costo indirecto)", ["Obra", "Combustible", "TAG", "Bitácora", "Total", "%", ""], porObra, k => k));
+  doc.append(sec("Por vehículo", ["Vehículo", "Combustible", "TAG", "Bitácora", "Total", "%", ""], porVeh, k => vehNombre(vehDe(k))));
+  const RR = rendimientos(mes + "-01", mes + "-31").filter(r => r.km || r.monto);
+  if (false && RR.length) doc.append(h("section", {}, h("h3", { text: "Rendimientos" }), tabla(["Vehículo", "Km recorridos", "Litros", "$Combustible", "Km/l", "$ por km"],
+    RR.map(r => h("tr", {}, td(h("b", { text: vehNombre(r.v) })), td(r.km ? KM(r.km) : "—", 1), td(r.litros ? r.litros.toFixed(1) : "—", 1), td(MXN.format(r.monto), 1), td(r.kml ? r.kml.toFixed(2) : "—", 1), td(r.pkm ? MXN.format(r.pkm) : "—", 1))))));
+  doc.append(h("p", { class: "sub", text: "Combustible y TAG = saldo repartido a cada tarjeta en el mes (se carga a la obra indicada en el reparto). Bitácora = servicios, reparaciones, llantas, averías, multas, verificación, tenencia y seguro con costo; por persona se cuenta en el conductor registrado (si no hay, en el resguardo del vehículo)." }));
+  doc.append(h("div", { class: "firmas" }, h("div", { text: "Elaboró · Vehículos" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })), repPie());
+  m.append(doc);
+}
+/* ============ diálogos ============ */
+const dlg = $("#dlg"), F = $("#dlg-form");
+const campo = (lab, el, cls) => h("label", { class: cls || null }, lab, el);
+const inp = (name, val, attrs) => h("input", Object.assign({ name, value: val ?? "" }, attrs || {}));
+const sel = (name, opts, val, vacio) => h("select", { name }, vacio !== undefined ? h("option", { value: "", text: vacio }) : null, ...opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h("option", { value: v, selected: String(val ?? "") === String(v) }, t); }));
+const obrasSel = (val, name) => sel(name || "obra", [...new Set([...S.obras, ...(val ? [val] : [])])], val, "— Sin obra —");
+const vehSel = (val, name) => sel(name || "vehiculo", S.vehiculos.filter(v => v.estado !== "Baja" || v.id === val).map(v => [v.id, vehNombre(v)]), val, "— Ninguno —");
+const conductorCampo = val => h("span", {}, inp("conductor", val, { list: "dl-cond", placeholder: "Quién manejaba" }), h("datalist", { id: "dl-cond" }, ...personas().map(p => h("option", { value: p }))));
+const ultimoConductor = id => { const b = S.bitacora.filter(x => x.vehiculo === id && x.conductor).sort((a, c) => (c.fecha || "").localeCompare(a.fecha || ""))[0]; const c = S.cargas.filter(x => x.vehiculo === id && x.persona).sort((a, d) => (d.fecha || "").localeCompare(a.fecha || ""))[0];
+  return [b && { f: b.fecha, p: b.conductor }, c && { f: c.fecha, p: c.persona }].filter(Boolean).sort((a, d) => (d.f || "").localeCompare(a.f || ""))[0]?.p || ""; };
+const personas = () => [...new Set([...S.vehiculos.map(v => v.responsable), ...S.tarjetas.map(t => t.persona), ...S.bitacora.map(b => b.conductor)].filter(Boolean))].sort();
+function abrir(titulo, cuerpo, onOk, extra) {
+  dlg.style.width = "";
+  F.replaceChildren(h("h3", { text: titulo }), cuerpo, h("p", { class: "msg", id: "dmsg" }),
+    h("div", { class: "dlg-foot" }, extra || null, h("button", { class: "btn", value: "cancel", formnovalidate: true }, "Cancelar"), h("button", { class: "btn primary", value: "ok", id: "d-ok" }, "Guardar")));
+  F.onsubmit = async e => { if (e.submitter && e.submitter.value === "cancel") return; e.preventDefault();
+    const fd = Object.fromEntries(new FormData(F)); const err = await onOk(fd); if (err) { $("#dmsg").className = "msg err"; $("#dmsg").textContent = err; return; } dlg.close(); render(); };
+  dlg.showModal();
+}
+function dlgVeh(v) {
+  v = v || { estado: "Activo", tipo: "Camioneta" }; const Y = hoy().slice(0, 4), V0 = verifDe(v, Y);
+  abrir(v.id ? "Editar vehículo" : "Alta de vehículo", h("div", {},
+    h("div", { class: "eyebrow", style: "margin:2px 0 6px", text: "Identificación" }),
+    h("div", { class: "fgrid" }, campo("No. económico", inp("eco", v.eco, { placeholder: "V-01" })), campo("Placas actuales", inp("placas", v.placas, { required: true, style: "text-transform:uppercase" })), campo("Tipo", sel("tipo", TIPOS_VEH, v.tipo)),
+      campo("Marca", inp("marca", v.marca)), campo("Modelo", inp("modelo", v.modelo)), campo("Año", inp("anio", v.anio, { inputmode: "numeric" })), campo("Color", inp("color", v.color)), campo("No. de serie (VIN)", inp("serie", v.serie)), campo("No. de motor", inp("motor", v.motor))),
+    h("div", { class: "eyebrow", style: "margin:14px 0 6px", text: "Asignación y kilometraje" }),
+    h("div", { class: "fgrid" }, campo("Resguardo (responsable)", h("span", {}, inp("responsable", v.responsable, { list: "dl-per" }), h("datalist", { id: "dl-per" }, ...personas().map(p => h("option", { value: p }))))),
+      campo("Km actual", inp("kmActual", v.kmActual, { inputmode: "numeric" })), campo("Estado", sel("estado", ["Activo", "En taller", "Baja"], v.estado))),
+    h("div", { class: "eyebrow", style: "margin:14px 0 6px", text: "Documentos y recordatorios" }),
+    h("div", { class: "fgrid" }, campo("Verificación 1er semestre " + Y + " (fecha)", inp("verifS1", V0.s1, { type: "date" })), campo("Verificación 2º semestre " + Y + " (fecha)", inp("verifS2", V0.s2, { type: "date" })),
+      campo("Tenencia pagada hasta (año)", inp("tenenciaPagada", v.tenenciaPagada, { inputmode: "numeric", placeholder: String(new Date().getFullYear()) })),
+      campo("Tarjeta de circulación vence", inp("circVence", v.circVence, { type: "date" })), campo("Aseguradora", inp("aseguradora", v.aseguradora)), campo("Póliza", inp("poliza", v.poliza)), campo("Cobertura", sel("cobertura", COBERTURAS, v.cobertura, "—")), campo("Tel. de la aseguradora (siniestros)", inp("telSeguro", v.telSeguro, { inputmode: "tel" })), campo("Seguro vence", inp("vigSeguro", v.vigSeguro, { type: "date" })),
+      campo("Servicio cada (km)", inp("servicioCadaKm", v.servicioCadaKm ?? 10000, { inputmode: "numeric" })), campo("o cada (meses)", inp("servicioCadaMeses", v.servicioCadaMeses ?? 6, { inputmode: "numeric" })), campo("Último servicio (km)", inp("ultServicioKm", v.ultServicioKm, { inputmode: "numeric" })), campo("Último servicio (fecha)", inp("ultServicioFecha", v.ultServicioFecha, { type: "date" })),
+      polizaCampo(v), campo("Notas", h("textarea", { name: "notas", rows: 2, text: v.notas || "" }), "full"))),
+    async fd => {
+      const pf = F.querySelector("input[name=polizaFile]").files[0]; delete fd.polizaFile;
+      if (!v.polizaArchivo && !pf) return "Sube la primera hoja de la póliza de seguro (PDF o foto). Es obligatoria.";
+      fd.placas = String(fd.placas || "").toUpperCase().replace(/\s+/g, "").trim(); fd.eco = String(fd.eco || "").toUpperCase().trim();
+      if (!fd.placas) return "Faltan las placas.";
+      if (S.vehiculos.some(x => x.id !== v.id && x.placas === fd.placas)) return "Ya hay un vehículo con esas placas.";
+      if (fd.eco && S.vehiculos.some(x => x.id !== v.id && x.eco === fd.eco)) return "Ya hay un vehículo con ese número económico.";
+      const nuevo = Object.assign({}, v, fd); nuevo.id = v.id || rid("v");
+      delete nuevo.verifS1; delete nuevo.verifS2; nuevo.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, V0, { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
+      if (pf) { try { nuevo.polizaArchivo = await subirVeh(pf, nuevo.id); } catch (e) { return e.message; } }
+      if (n(fd.kmActual) !== n(v.kmActual)) nuevo.kmFecha = hoy();
+      const r = await guardar("vehiculos", nuevo);
+      if (v.id && v.placas && v.placas !== fd.placas) await guardar("bitacora", { vehiculo: r.id, fecha: hoy(), tipo: "Placas", descripcion: `Cambio de placas ${v.placas} → ${fd.placas}`, quien: S.me?.nombre });
+      toast(v.id ? "Vehículo actualizado." : "Vehículo dado de alta.");
+    }, v.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (!confirm("¿Borrar el vehículo? Mejor márcalo «Baja» para conservar su historial.")) return; await borrar("vehiculos", v.id); S.ficha = null; dlg.close(); render(); } }, "Borrar") : null);
+}
+function dlgTicket(vehId, t) {
+  t = t || { fecha: hoy(), vehiculo: vehId || "" };
+  abrir(t.id ? "Editar ticket" : "Ticket de carga de combustible", h("div", { class: "fgrid" },
+    campo("Vehículo", vehSel(t.vehiculo)), campo("Fecha", inp("fecha", t.fecha, { type: "date", required: true })), campo("Conductor", conductorCampo(t.conductor || ultimoConductor(t.vehiculo))),
+    campo("Km del tablero", inp("km", t.km, { inputmode: "numeric", required: true })), campo("Litros", inp("litros", t.litros, { inputmode: "decimal", required: true })), campo("Importe del ticket", inp("monto", t.monto, { inputmode: "decimal" })),
+    campo("Tarjeta", sel("tarjeta", S.tarjetas.filter(x => x.tipo === "combustible").map(x => [x.id, x.numero + " · " + (x.persona || "")]), t.tarjeta, "—")),
+    h("p", { class: "sub full", text: "El ticket sirve para medir rendimiento (km/l); no suma otra vez al gasto, que ya se cuenta en el reparto a tarjetas." })),
+    async fd => { if (!fd.vehiculo) return "Elige el vehículo."; if (!n(fd.km) || !n(fd.litros)) return "Captura km y litros.";
+      await guardar("consumos", Object.assign({}, t, fd, { km: n(fd.km), litros: n(fd.litros), monto: n(fd.monto) || "", conductor: String(fd.conductor || "").toUpperCase().trim() }));
+      const v = vehDe(fd.vehiculo); if (v && n(fd.km) > n(v.kmActual)) await guardar("vehiculos", Object.assign({}, v, { kmActual: n(fd.km), kmFecha: fd.fecha }));
+      toast("Ticket guardado."); });
+}
+function dlgDocs(v) {
+  const Y = hoy().slice(0, 4), V0 = verifDe(v, Y);
+  abrir("Seguro, verificación y documentos · " + vehNombre(v), h("div", { class: "fgrid" },
+    campo("Verificación 1er semestre " + Y, inp("verifS1", V0.s1, { type: "date" })), campo("Verificación 2º semestre " + Y, inp("verifS2", V0.s2, { type: "date" })), campo("Tenencia pagada hasta (año)", inp("tenenciaPagada", v.tenenciaPagada, { inputmode: "numeric" })), campo("Tarjeta de circulación vence", inp("circVence", v.circVence, { type: "date" })),
+    campo("Aseguradora", inp("aseguradora", v.aseguradora)), campo("No. de póliza", inp("poliza", v.poliza)), campo("Cobertura", sel("cobertura", COBERTURAS, v.cobertura, "—")),
+    campo("Tel. de la aseguradora (siniestros)", inp("telSeguro", v.telSeguro, { inputmode: "tel" })), campo("Seguro vence", inp("vigSeguro", v.vigSeguro, { type: "date" })),
+    polizaCampo(v), h("p", { class: "sub full", text: verifSugerida(v.placas) ? "Por terminación de placa le toca verificar " + verifSugerida(v.placas) + "." : "" })),
+    async fd => { const pf = F.querySelector("input[name=polizaFile]").files[0]; delete fd.polizaFile;
+      const up = Object.assign({}, v, fd); delete up.verifS1; delete up.verifS2;
+      up.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, V0, { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
+      if (pf) { try { up.polizaArchivo = await subirVeh(pf, v.id); } catch (e) { return e.message; } }
+      await guardar("vehiculos", up); toast("Datos actualizados."); });
+}
+function dlgKm(id) {
+  const v = vehDe(id);
+  abrir("Kilometraje · " + vehNombre(v), h("div", { class: "fgrid" }, campo("Km del tablero", inp("km", "", { inputmode: "numeric", required: true, placeholder: "actual " + (v.kmActual || 0) })), campo("Fecha", inp("fecha", hoy(), { type: "date" })), campo("Conductor", conductorCampo(ultimoConductor(id) || v.responsable))),
+    async fd => { const km = n(fd.km); if (!km) return "Escribe el kilometraje."; if (km < n(v.kmActual) && !confirm("Es menor al último registrado. ¿Guardar de todos modos?")) return "Revisa el kilometraje.";
+      await guardar("vehiculos", Object.assign({}, v, { kmActual: km, kmFecha: fd.fecha })); await guardar("bitacora", { vehiculo: id, fecha: fd.fecha, tipo: "Kilometraje", km, conductor: String(fd.conductor || "").toUpperCase().trim(), descripcion: "Lectura de kilometraje", quien: S.me?.nombre }); toast("Kilometraje actualizado."); });
+}
+function dlgBit(vehId, tipo, b) {
+  b = b || { vehiculo: vehId || "", tipo: tipo || "Servicio", fecha: hoy() };
+  const v0 = vehDe(b.vehiculo);
+  abrir(b.id ? "Editar bitácora" : "Registro de bitácora", h("div", { class: "fgrid" },
+    campo("Vehículo", vehSel(b.vehiculo)), campo("Tipo", sel("tipo", TIPOS_BIT, b.tipo)), campo("Fecha", inp("fecha", b.fecha, { type: "date", required: true })), campo("Km", inp("km", b.km || (v0 ? v0.kmActual : ""), { inputmode: "numeric" })),
+    campo("Conductor", conductorCampo(b.conductor || ultimoConductor(b.vehiculo) || (v0 ? v0.responsable : ""))),
+    campo("Descripción", h("textarea", { name: "descripcion", rows: 2, text: b.descripcion || "", placeholder: "Qué se hizo, qué pasó, quién manejaba…" }), "full"),
+    campo("Costo", inp("costo", b.costo, { inputmode: "decimal" })), campo("Proveedor / taller", provCampo(b.proveedor)), campo("Obra que absorbe el costo", obrasSel(b.obra || "")),
+    campo("Seguro: nuevo vencimiento", inp("proxVence", "", { type: "date" })), campo("Año pagado (tenencia)", inp("anioPagado", "", { inputmode: "numeric" })),
+    b.id ? null : h("label", { class: "full", style: "display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)" }, h("input", { type: "checkbox", name: "solicitar", value: "1" }), "Generar OC en Compras con este costo")),
+    async fd => {
+      if (!fd.vehiculo) return "Elige el vehículo."; const v = vehDe(fd.vehiculo);
+      const reg = Object.assign({}, b, { vehiculo: fd.vehiculo, tipo: fd.tipo, conductor: String(fd.conductor || "").toUpperCase().trim(), fecha: fd.fecha, km: n(fd.km) || "", descripcion: fd.descripcion, costo: n(fd.costo) || "", proveedor: fd.proveedor, obra: fd.obra, quien: b.quien || S.me?.nombre });
+      if (fd.solicitar && !n(fd.costo)) return "Para generar la OC captura el costo.";
+      if (fd.solicitar && !provOk(fd.proveedor)) return "Para generar la OC el proveedor debe estar dado de alta en Compras.";
+      const r = await guardar("bitacora", reg);
+      const up = Object.assign({}, v); let cambio = false;
+      if (n(fd.km) > n(v.kmActual)) { up.kmActual = n(fd.km); up.kmFecha = fd.fecha; cambio = true; }
+      if (fd.tipo === "Servicio") { up.ultServicioKm = n(fd.km) || up.ultServicioKm; up.ultServicioFecha = fd.fecha; cambio = true; }
+      if (fd.tipo === "Verificación") { const y = fd.fecha.slice(0, 4), k = +fd.fecha.slice(5, 7) <= 6 ? "s1" : "s2"; up.verif = Object.assign({}, v.verif || {}, { [y]: Object.assign({}, verifDe(v, y), { [k + "ok"]: fd.fecha }) }); cambio = true; }
+      if (fd.tipo === "Seguro" && fd.proxVence) { up.vigSeguro = fd.proxVence; cambio = true; }
+      if (fd.tipo === "Tenencia y derechos" && fd.anioPagado) { up.tenenciaPagada = fd.anioPagado; cambio = true; }
+      if (/Reparación|Avería|Incidencia/.test(fd.tipo) && v.estado === "Activo" && confirm("¿Marcar el vehículo «En taller»?")) { up.estado = "En taller"; cambio = true; }
+      if (cambio) await guardar("vehiculos", up);
+      if (fd.solicitar) { const so = await guardar("solicitudes", { fecha: hoy(), concepto: BIT_A_CONCEPTO[fd.tipo] || "Otro", proveedor: provOk(fd.proveedor).nombre, obra: fd.obra || "GASTOS GENERALES CASYCO", reparto: [{ obra: fd.obra || "GASTOS GENERALES CASYCO", monto: n(fd.costo), pct: 100 }], vehiculo: fd.vehiculo, monto: n(fd.costo), descripcion: `${fd.tipo} · ${vehNombre(v)} · ${fd.descripcion || ""}`.trim(), estado: "Enviada", solicita: "CARLA", bitacora: r.id, porId: S.uid });
+        const ocs = await generarOC(so.id); toast(ocs ? "Guardado · OC " + ocs.join(", ") + " en Compras." : "Guardado, pero no se generó la OC."); }
+      else toast("Bitácora guardada.");
+    }, b.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (confirm("¿Borrar el registro?")) { await borrar("bitacora", b.id); dlg.close(); render(); } } }, "Borrar") : null);
+}
+function dlgTarjeta(t) {
+  t = t || { tipo: "combustible", activa: true };
+  abrir(t.id ? "Editar tarjeta" : "Nueva tarjeta", h("div", { class: "fgrid" },
+    campo("Tipo", sel("tipo", [["combustible", "Combustible"], ["tag", "TAG (casetas)"]], t.tipo)), campo("Número (combustible: últimos 4 · TAG: número del TAG)", inp("numero", t.numero, { required: true, maxlength: 20, placeholder: "2188 · IMDM291308562" })), campo("Proveedor (de Compras)", provCampo(t.proveedor)),
+    campo("Persona que trae la tarjeta", h("span", {}, inp("persona", t.persona, { list: "dl-per2" }), h("datalist", { id: "dl-per2" }, ...personas().map(p => h("option", { value: p }))))), campo("Vehículo", vehSel(t.vehiculo)), campo("Obra (cargo por omisión)", obrasSel(t.obra)),
+    campo("Estado", sel("activa", [["1", "Activa"], ["0", "Inactiva"]], t.activa === false ? "0" : "1")),
+    campo("Centro de costo", sel("division", [["HOTELERIA", "Hotelería"], ["INDUSTRIAL", "Estructura / Industrial"]], t.division || "HOTELERIA")),
+    campo("Combustible: nombre en Sí Vale", inp("svNombre", t.svNombre, { placeholder: "DIC_10_NAYRA" })),
+    campo("TAG: tipo", sel("tagTipo", ["PLÁSTICO", "CALCOMANÍA"], t.tagTipo, "—")), campo("TAG: no. en el reporte", inp("item", t.item, { inputmode: "numeric" })),
+    campo("TAG: saldo de arranque", inp("saldoInicial", t.saldoInicial, { inputmode: "decimal" })), campo("TAG: fecha del saldo de arranque", inp("saldoFecha", t.saldoFecha, { type: "date" }))),
+    async fd => { if (!fd.numero) return "Falta el número o alias."; if (fd.tipo !== "tag" && /\d{12,}/.test(fd.numero.replace(/\D/g, ""))) return "Guarda solo los últimos 4 dígitos, no el número completo.";
+      await guardar("tarjetas", Object.assign({}, t, fd, { activa: fd.activa === "1", persona: String(fd.persona || "").toUpperCase().trim(), saldoInicial: fd.saldoInicial === "" ? "" : n(fd.saldoInicial), item: fd.item === "" ? "" : n(fd.item) })); toast("Tarjeta guardada."); });
+}
+function dlgCarga(c) {
+  c = c || { tipo: "combustible", fecha: hoy() };
+  const body = h("div", { class: "fgrid" },
+    campo("Tipo", sel("tipo", [["combustible", "Combustible"], ["tag", "TAG (casetas)"]], c.tipo)), campo("Tarjeta", sel("tarjeta", S.tarjetas.filter(t => t.activa !== false || t.id === c.tarjeta).map(t => [t.id, (t.tipo === "tag" ? "TAG " : "Comb. ") + t.numero + " · " + (t.persona || "")]), c.tarjeta, "— Sin tarjeta / efectivo —")),
+    campo("Fecha", inp("fecha", c.fecha, { type: "date", required: true })), campo("Persona", inp("persona", c.persona, { list: "dl-per3" })), h("datalist", { id: "dl-per3" }, ...personas().map(p => h("option", { value: p }))),
+    campo("Vehículo", vehSel(c.vehiculo)), campo("Obra a la que se carga", obrasSel(c.obra)), campo("Monto", inp("monto", c.monto, { inputmode: "decimal", required: true })), campo("Litros", inp("litros", c.litros, { inputmode: "decimal" })), campo("Km", inp("km", c.km, { inputmode: "numeric" })),
+    campo("Notas", inp("notas", c.notas), "full"));
+  abrir(c.id ? "Editar movimiento" : "Movimiento suelto de saldo", body,
+    async fd => { if (!n(fd.monto)) return "Falta el monto."; const t = tarDe(fd.tarjeta);
+      const reg = Object.assign({}, c, fd, { monto: n(fd.monto), litros: n(fd.litros) || "", km: n(fd.km) || "", persona: String(fd.persona || t?.persona || "").toUpperCase().trim(), vehiculo: fd.vehiculo || t?.vehiculo || "", obra: fd.obra || t?.obra || vehDe(fd.vehiculo || t?.vehiculo)?.obra || "", semana: lunes(fd.fecha) });
+      await guardar("cargas", reg);
+      const v = vehDe(reg.vehiculo); if (v && n(fd.km) > n(v.kmActual)) await guardar("vehiculos", Object.assign({}, v, { kmActual: n(fd.km), kmFecha: fd.fecha }));
+      toast("Carga guardada."); },
+    c.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (confirm("¿Borrar la carga?")) { await borrar("cargas", c.id); dlg.close(); render(); } } }, "Borrar") : null);
+  /* al elegir tarjeta se llenan persona, vehículo y obra */
+  F.tarjeta.addEventListener("change", () => { const t = tarDe(F.tarjeta.value); if (!t) return; F.tipo.value = t.tipo; if (t.persona) F.persona.value = t.persona; if (t.vehiculo) F.vehiculo.value = t.vehiculo; if (t.obra) F.obra.value = t.obra; else if (vehDe(t.vehiculo)?.obra) F.obra.value = vehDe(t.vehiculo).obra; });
+}
+function provCampo(val) {
+  return h("span", {}, inp("proveedor", val, { list: "dl-prov", required: true, placeholder: "Elige un proveedor de Compras", autocomplete: "off" }),
+    h("datalist", { id: "dl-prov" }, ...S.provs.map(p => h("option", { value: p.nombre }))));
+}
+function repartoUI(lista, totalIni) {
+  const box = h("div", { class: "full", style: "display:grid;gap:8px" });
+  const totInp = h("input", { name: "montoTotal", value: totalIni ?? "", inputmode: "decimal", placeholder: "$ 0.00", required: true, style: "font-size:17px;font-weight:700;text-align:right;max-width:240px" });
+  const est = h("b", { class: "num" }), filas = h("div", { style: "display:grid;gap:6px" });
+  const calc = () => { const T = n(totInp.value); let sp = 0;
+    filas.querySelectorAll(".rep-row").forEach(r => { const p = n(r.querySelector("input").value); sp += p; r.querySelector(".m").textContent = MXN.format(Math.round(T * p) / 100); });
+    est.textContent = sp.toFixed(2) + "%"; est.style.color = Math.abs(sp - 100) < 0.01 ? "var(--ok)" : "var(--bad)"; };
+  const fila = r => { const row = h("div", { class: "rep-row", style: "grid-template-columns:minmax(0,1fr) 90px 130px 36px" }, obrasSel(r.obra, "rep-obra"),
+      h("input", { "data-p": "1", value: r.pct ?? "", inputmode: "decimal", placeholder: "%", oninput: calc, style: "text-align:right" }),
+      h("span", { class: "m num", style: "text-align:right" }), h("button", { type: "button", class: "btn sm", title: "Quitar", onclick: () => { row.remove(); calc(); } }, "×")); return row; };
+  totInp.addEventListener("input", calc);
+  (lista.length ? lista : [{ pct: 100 }]).forEach(r => filas.append(fila(r)));
+  box.append(h("label", { class: "fl" }, "Monto total de la compra (con IVA)", totInp),
+    h("div", { class: "fl", text: "Obras a las que se carga, por porcentaje (una sola OC; Compras la reparte en proporción)" }), filas,
+    h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap" },
+      h("div", { class: "actions" }, h("button", { type: "button", class: "btn sm", onclick: () => { filas.append(fila({})); calc(); } }, "+ Otra obra"),
+        h("button", { type: "button", class: "btn sm", onclick: () => { const rs = [...filas.querySelectorAll(".rep-row")]; const k = rs.length; rs.forEach((r, i) => r.querySelector("input").value = i < k - 1 ? (Math.floor(10000 / k) / 100).toFixed(2) : (100 - Math.floor(10000 / k) / 100 * (k - 1)).toFixed(2)); calc(); } }, "Repartir igual")),
+      h("span", {}, "Suma ", est)));
+  setTimeout(calc, 0);
+  box.leer = () => { const T = Math.round(n(totInp.value) * 100) / 100; const L = [...filas.querySelectorAll(".rep-row")].map(r => ({ obra: r.querySelector("select").value || "GASTOS GENERALES CASYCO", pct: n(r.querySelector("input").value) })).filter(r => r.pct > 0);
+    let acum = 0; L.forEach((r, i) => { r.monto = i < L.length - 1 ? Math.round(T * r.pct) / 100 : Math.round((T - acum) * 100) / 100; acum = Math.round((acum + r.monto) * 100) / 100; });
+    return { total: T, suma: L.reduce((a, r) => a + r.pct, 0), L }; };
+  return box;
+}
+function dlgSol(s) {
+  s = s || {}; const base = Object.assign({ fecha: hoy(), concepto: "Combustible" }, s);
+  const T0 = n(base.monto) || "", rp = base.reparto && base.reparto.length ? base.reparto : (base.obra ? [{ obra: base.obra, monto: base.monto }] : []);
+  const rep = repartoUI(rp.map(r => ({ obra: r.obra, pct: r.pct ?? (T0 ? Math.round(n(r.monto) / T0 * 10000) / 100 : "") })), T0);
+  const vehBox = campo("🚚 Vehículo al que va (llantas, aceites, refacciones, servicios…)", vehSel(base.vehiculo), "full");
+  abrir(base.id ? "Editar solicitud" : "Solicitud a Compras", h("div", { class: "fgrid" },
+    campo("Concepto", sel("concepto", CONCEPTOS, base.concepto)), campo("Proveedor", provCampo(base.proveedor)), vehBox,
+    base.incidencia ? h("p", { class: "sub full", text: "⚠️ Gasto de la incidencia " + ((S.incidencias.find(i => i.id === base.incidencia) || {}).folio || "") }) : null,
+    rep, campo("Descripción", h("textarea", { name: "descripcion", rows: 3, text: base.descripcion || "", placeholder: "Qué se compra, cantidades, a quién se entrega…" }), "full"),
+    h("p", { class: "sub full", text: "El combustible y los TAG se reparten entre las obras y luego se asignan a cada tarjeta en «Combustible y TAG › Compra y reparto». Lo demás (llantas, aceites, refacciones, servicios) es de un vehículo en particular, pero lo pagan las obras del reparto." })),
+    async fd => { const p = provOk(fd.proveedor); const deFlotilla = ["Combustible", "TAG"].includes(fd.concepto);
+      if (!deFlotilla && !fd.vehiculo) return "Elige el vehículo al que va esta compra."; if (!p) return "Ese proveedor no está en Compras. Pide a Compras que lo dé de alta con sus cuentas.";
+      const R = rep.leer(); if (!R.total) return "Captura el monto total de la compra."; if (!R.L.length) return "Captura al menos una obra con porcentaje.";
+      if (Math.abs(R.suma - 100) > 0.01) return `Los porcentajes suman ${R.suma.toFixed(2)}%; deben sumar 100%.`;
+      const yaOC = base.id && S.ocs.some(o => o.solicitud === base.id && o.estatus !== "CANCELADO");
+      if (yaOC && !edoSol(base).cancelable) return "La OC ya fue autorizada. Solo Dirección puede regresarla a «por autorizar» en Compras para modificarla.";
+      const d = Object.assign({}, base, fd); delete d.montoTotal; d.vehiculo = deFlotilla ? "" : fd.vehiculo;
+      const vn = d.vehiculo ? vehNombre(vehDe(d.vehiculo)) : ""; if (vn && !String(d.descripcion || "").startsWith(vn)) d.descripcion = vn + (d.descripcion ? " · " + d.descripcion : "");
+      const r = await guardar("solicitudes", Object.assign(d, { proveedor: p.nombre, reparto: R.L, obra: R.L.length > 1 ? "VARIAS OBRAS" : R.L[0].obra, monto: R.total, solicita: "CARLA", porId: base.porId || S.uid, estado: base.estado || "Enviada" }));
+      if (yaOC) { const u = await sb.rpc("veh_actualizar_oc", { p_id: r.id }); await leer(); if (u.error) return u.error.message; toast(`OC ${u.data} actualizada en Compras.`); }
+      else { const ocs = await generarOC(r.id); if (ocs) toast(`OC ${ocs.join(", ")} generada · ya está en Compras por autorizar.`); } });
+  $("#d-ok").textContent = base.id && S.ocs.some(o => o.solicitud === base.id) ? "Guardar cambios en la OC" : "Enviar y generar OC";
+  const tog = () => { vehBox.hidden = ["Combustible", "TAG"].includes(F.concepto.value); }; F.concepto.addEventListener("change", tog); tog();
+}
+/* ============ archivos de Vehículos (bucket «vehiculos», SQL 23) ============ */
+const limpioNom = s => String(s || "archivo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_").slice(-60);
+async function subirVeh(file, carpeta) {
+  if (!file) return null;
+  if (!/^(image\/|application\/pdf)/.test(file.type || "") && !/\.(pdf|jpe?g|png|webp|heic)$/i.test(file.name || "")) throw new Error("Solo PDF o foto (JPG, PNG).");
+  if (file.size > 10 * 1048576) throw new Error("El archivo pesa " + (file.size / 1048576).toFixed(1) + " MB; el máximo es 10 MB.");
+  const path = String(carpeta).replace(/[^\w\-\/]+/g, "_") + "/" + Date.now() + "-" + limpioNom(file.name);
+  const r = await sb.storage.from("vehiculos").upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (r.error) throw new Error(/bucket|not found/i.test(r.error.message || "") ? "Falta correr el SQL 23 en Supabase (archivos de Vehículos)." : "No se subió el archivo: " + r.error.message);
+  return { path, nombre: file.name || "archivo", tipo: file.type || "", tam: file.size, fecha: hoy(), por: S.me?.nombre || "" };
+}
+async function urlArch(bucket, meta, descarga) {
+  const r = await sb.storage.from(bucket).createSignedUrl(meta.path, 600, descarga ? { download: meta.nombre || true } : undefined);
+  if (r.error || !r.data) throw new Error((r.error && r.error.message) || "No se pudo abrir el archivo."); return r.data.signedUrl;
+}
+async function abrirArch(bucket, meta) { const w = window.open("", "_blank"); try { const u = await urlArch(bucket, meta); if (w) w.location = u; else location.assign(u); } catch (e) { if (w) w.close(); toast(e.message); } }
+const polizaCampo = v => h("label", { class: "full" }, "🛡️ Póliza de seguro · primera hoja (PDF o foto)" + (v.polizaArchivo ? " · ya está: " + v.polizaArchivo.nombre + " (sube otra solo para reemplazarla)" : " · OBLIGATORIA"),
+  h("input", { type: "file", name: "polizaFile", accept: "application/pdf,image/*" }));
+
+/* ============ OCs de Vehículos: chat, comprobante de pago y factura ============ */
+const sinFactura = () => S.ocs.filter(o => o.estatus !== "CANCELADO" && o.fecha_pago && !((o.archivos || {}).facturaPdf));
+function ocExtras(o) {
+  const box = h("div", { class: "ocx" }), c = window.CyChat ? window.CyChat.info(o.oc) : null;
+  if (c) { if (c.n) box.append(h("span", { style: c.style, text: c.label }));
+    box.append(h("button", { class: "btn sm light", title: "Chat de la OC " + o.oc + " con Dirección", onclick: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) }, c.n ? c.btn : "💬 Chat " + o.oc)); }
+  if (o.fecha_pago) {
+    const A = o.archivos || {};
+    box.append(o.comprobante && o.comprobante.path ? h("button", { class: "btn sm light", onclick: () => abrirArch("pagos", o.comprobante) }, "🧾 Comprobante de pago") : h("span", { class: "sub", text: "Pagada · sin comprobante todavía" }));
+    box.append(A.facturaPdf ? h("button", { class: "btn sm light", onclick: () => abrirArch("expedientes", A.facturaPdf) }, "📄 Factura ✓") : h("button", { class: "btn sm", onclick: () => subirFactura(o, "facturaPdf") }, "⬆️ Subir factura PDF"));
+    box.append(A.facturaXml ? h("button", { class: "btn sm light", onclick: () => abrirArch("expedientes", A.facturaXml) }, "🗂️ XML ✓") : h("button", { class: "btn sm light", onclick: () => subirFactura(o, "facturaXml") }, "⬆️ XML"));
+  }
+  return box;
+}
+function leerCfdi(txt) { try { const x = new DOMParser().parseFromString(txt, "application/xml"), c = x.getElementsByTagNameNS("*", "Comprobante")[0]; if (!c) return null;
+  const at = (el, k) => el ? (el.getAttribute(k) || "") : "", em = x.getElementsByTagNameNS("*", "Emisor")[0], tf = x.getElementsByTagNameNS("*", "TimbreFiscalDigital")[0];
+  return { uuid: at(tf, "UUID"), total: Number(at(c, "Total")) || 0, fecha: at(c, "Fecha").slice(0, 10), serie: at(c, "Serie"), folio: at(c, "Folio"), rfcEmisor: at(em, "Rfc"), emisor: at(em, "Nombre") }; } catch (e) { return null; } }
+function elegirArchivo(accept) { return new Promise(res => { const i = h("input", { type: "file", accept }); i.addEventListener("change", () => res(i.files[0] || null)); i.click(); }); }
+async function subirFactura(o, k) {
+  const pdf = k === "facturaPdf", f = await elegirArchivo(pdf ? ".pdf,application/pdf" : ".xml,text/xml,application/xml"); if (!f) return;
+  if (!(pdf ? /\.pdf$/i : /\.xml$/i).test(f.name)) { toast("La factura " + (pdf ? "PDF" : "XML") + " debe ser un archivo ." + (pdf ? "pdf" : "xml")); return; }
+  if (f.size > 10 * 1048576) { toast("El archivo pesa más de 10 MB."); return; }
+  let cfdi = null; if (!pdf) { cfdi = leerCfdi(await f.text()); if (!cfdi) { toast("El XML no parece una factura (CFDI). Revisa que sea el XML que mandó el proveedor."); return; } }
+  toast("Subiendo " + f.name + "…");
+  const path = String(o.oc).replace(/[^A-Za-z0-9-]/g, "_") + "/" + k + "-" + new Date().toISOString().replace(/[:.]/g, "-") + (pdf ? ".pdf" : ".xml");
+  const up = await sb.storage.from("expedientes").upload(path, f, { contentType: pdf ? "application/pdf" : "text/xml", upsert: false });
+  if (up.error) { toast("No se subió: " + (up.error.message || "error")); return; }
+  const r = await sb.rpc("veh_factura", { p_oc: o.oc, p_k: k, p_meta: Object.assign({ path, nombre: f.name, tipo: pdf ? "application/pdf" : "text/xml", tam: f.size }, cfdi ? { cfdi } : {}) });
+  if (r.error) { toast(/veh_factura/.test(r.error.message || "") ? "Falta correr el SQL 23 en Supabase." : "No se guardó: " + r.error.message); return; }
+  await leer(); render();
+  toast("Factura " + (pdf ? "PDF" : "XML") + " de " + o.oc + " guardada en Materialización." + (cfdi && n(o.monto) && Math.abs(cfdi.total - n(o.monto)) > Math.max(1, n(o.monto) * 0.01) ? " ⚠ La factura es por " + MXN.format(cfdi.total) + " y la OC por " + MXN.format(n(o.monto)) + "." : ""));
+}
+
+/* ============ campanita de Vehículos ============ */
+function avisosVeh() {
+  const L = [], dir = S.rol === "direccion";
+  S.ocs.filter(o => o.estatus !== "CANCELADO").forEach(o => { const c = window.CyChat ? window.CyChat.info(o.oc) : null; if (!c || !c.n) return;
+    if (!dir && c.estado === "pregunta") L.push({ i: "💬", t: "Dirección preguntó sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) });
+    if (dir && (c.estado === "respondida" || c.estado === "nota")) L.push({ i: "💬", t: "Carla respondió sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) }); });
+  sinFactura().forEach(o => L.push({ i: "📄", t: "Sube la factura de " + o.oc, s: (o.proveedor || "") + " · " + MXN.format(n(o.monto)) + " · pagada " + fmtD(o.fecha_pago), go: () => { S.tab = "solicitudes"; S.fSol = "todas"; S.ficha = null; S.incVer = null; render(); } }));
+  const venc = todosRec().filter(r => r.nivel === "bad"); if (venc.length) L.push({ i: "⏰", t: venc.length + (venc.length === 1 ? " recordatorio vencido" : " recordatorios vencidos"), s: venc.slice(0, 3).map(r => r.tipo + " " + (r.v.eco || r.v.placas)).join(" · "), go: () => { S.tab = "resumen"; S.ficha = null; render(); } });
+  const ia = S.incidencias.filter(i => i.estado !== "Cerrada"); if (ia.length) L.push({ i: "⚠️", t: ia.length + (ia.length === 1 ? " incidencia abierta" : " incidencias abiertas"), s: ia.slice(0, 3).map(i => i.folio + " " + (i.tipo || "")).join(" · "), go: () => { S.tab = "incidencias"; S.incVer = null; S.fInc = "abiertas"; render(); } });
+  return L;
+}
+function pintaCampana() {
+  let b = $("#veh-bell"), p = $("#veh-bell-p");
+  if (!b) { b = h("button", { id: "veh-bell", class: "cy-avisos", type: "button", "aria-label": "Avisos de Vehículos", style: "position:fixed;right:18px;bottom:18px;z-index:2147483000;width:54px;height:54px;border-radius:50%;border:0;background:#111;color:#fff;font-size:24px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.3)" }, "🔔",
+      h("span", { id: "veh-bell-n", style: "position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#C4281C;color:#fff;font:700 12px Arial,sans-serif;display:grid;place-items:center;padding:0 5px" }));
+    p = h("div", { id: "veh-bell-p", class: "cy-avisos", hidden: true, style: "position:fixed;right:18px;bottom:82px;z-index:2147483001;width:min(380px,calc(100vw - 36px));background:#fff;border:1px solid #D6D6D3;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden" });
+    b.onclick = () => { p.hidden = !p.hidden; pintaCampana(); }; document.body.append(b, p); }
+  const L = avisosVeh(); $("#veh-bell-n").textContent = L.length; $("#veh-bell-n").style.display = L.length ? "grid" : "none";
+  if (p.hidden) return;
+  p.replaceChildren(h("div", { style: "display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #D6D6D3" }, h("b", { style: "font:700 15px Archivo,Arial,sans-serif", text: "🔔 Avisos de Vehículos" }), h("button", { type: "button", style: "background:none;border:0;font-size:20px;cursor:pointer", "aria-label": "Cerrar", onclick: () => { p.hidden = true; } }, "×")),
+    h("div", { style: "max-height:60vh;overflow:auto" }, L.length ? L.map(x => h("button", { type: "button", style: "display:flex;gap:10px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #EEE;background:#fff;text-align:left;cursor:pointer;font:inherit", onclick: () => { p.hidden = true; x.go(); } },
+      h("span", { style: "font-size:18px", text: x.i }), h("span", { style: "flex:1;min-width:0" }, h("b", { style: "display:block;font-size:14px", text: x.t }), h("span", { style: "display:block;font-size:12.5px;color:#5F5F5C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap", text: x.s })))) : h("p", { style: "padding:18px;margin:0;color:#5F5F5C", text: "No hay pendientes." })));
+}
+
+/* ============ verificaciones (dos fechas de aplicación al año) ============ */
+function dlgVerif(anio) {
+  const Y = +hoy().slice(0, 4); anio = String(anio || Y);
+  const vs = S.vehiculos.filter(v => v.estado !== "Baja").sort((a, b) => String(a.eco || a.placas).localeCompare(String(b.eco || b.placas), "es", { numeric: true }));
+  const fi = (name, val) => h("input", { type: "date", name, value: val || "", style: "min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:2px 6px" });
+  abrir("🗓️ Verificaciones " + anio, h("div", {},
+    h("div", { class: "actions", style: "margin-bottom:10px" }, h("b", { text: "Año" }), h("select", { onchange: e => { dlg.close(); dlgVerif(e.target.value); } }, ...[Y - 1, Y, Y + 1].map(a => h("option", { value: a, selected: String(a) === anio }, String(a)))),
+      h("span", { class: "sub", text: "Captura a mano la fecha de aplicación de cada semestre. Cuando se registra la verificación en la bitácora queda marcada como hecha." })),
+    vs.length ? h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Vehículo", "Le toca (placa)", "1er sem. · fecha", "1er sem. · verificada", "2º sem. · fecha", "2º sem. · verificada"].map(t => h("th", { text: t })))),
+      h("tbody", {}, ...vs.map(v => { const V = verifDe(v, anio); return h("tr", {}, td(h("b", { text: vehNombre(v) })), td(verifSugerida(v.placas) || "—"), td(fi("s1|" + v.id, V.s1)), td(fi("s1ok|" + v.id, V.s1ok)), td(fi("s2|" + v.id, V.s2)), td(fi("s2ok|" + v.id, V.s2ok))); })))) : h("p", { class: "empty", text: "No hay vehículos activos." })),
+    async fd => { let k = 0;
+      for (const v of vs) { const V = Object.assign({}, verifDe(v, anio)); let cambio = false;
+        for (const c of ["s1", "s1ok", "s2", "s2ok"]) { const val = fd[c + "|" + v.id] || ""; if ((V[c] || "") !== val) { V[c] = val; cambio = true; } }
+        if (cambio) { await guardar("vehiculos", Object.assign({}, v, { verif: Object.assign({}, v.verif || {}, { [anio]: V }) })); k++; } }
+      toast(k ? "Verificaciones guardadas (" + k + " vehículo" + (k === 1 ? "" : "s") + ")." : "Sin cambios."); });
+  dlg.style.width = "min(1100px, calc(100vw - 32px))";
+}
+
+/* ============ incidencias ============ */
+const TIPOS_INC = ["Choque / golpe", "Ponchadura de llanta", "Falla mecánica", "Falla eléctrica", "Robo o vandalismo", "Multa / infracción", "Grúa / corralón", "Otro"];
+const EDO_INC = ["Abierta", "En reparación", "Cerrada"];
+const chipInc = e => h("span", { class: "chip " + (e === "Cerrada" ? "ok" : e === "En reparación" ? "warn" : "bad"), text: e || "Abierta" });
+const gastosInc = i => S.solicitudes.filter(s => s.incidencia === i.id && edoSol(s).txt !== "Cancelada");
+const gastoInc = i => gastosInc(i).reduce((a, s) => a + n(s.monto), 0);
+const incFolio = () => "INC-" + String(Math.max(0, ...S.incidencias.map(i => +((String(i.folio || "").match(/(\d+)$/) || [0, 0])[1]))) + 1).padStart(3, "0");
+function vIncidencias(m) {
+  const sel2 = (val, opts, on) => h("select", { onchange: e => on(e.target.value), style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }, ...opts.map(([v, t]) => h("option", { value: v, selected: val === v }, t)));
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Choques, ponchaduras, fallas… todo lo que le reportan a Carla, con fotos y lo que costó" }), h("h2", { text: "⚠️ Incidencias" })),
+    h("div", { class: "actions" }, sel2(S.fInc, [["abiertas", "Abiertas y en reparación"], ["todas", "Todas"], ["cerradas", "Cerradas"]], v => { S.fInc = v; render(); }),
+      sel2(S.fIncVeh, [["", "Todos los vehículos"], ...S.vehiculos.map(v => [v.id, vehNombre(v)])], v => { S.fIncVeh = v; render(); }),
+      h("button", { class: "btn primary", onclick: () => dlgInc() }, "+ Nueva incidencia"))));
+  const L = S.incidencias.filter(i => (S.fInc === "todas" || (S.fInc === "cerradas" ? i.estado === "Cerrada" : i.estado !== "Cerrada")) && (!S.fIncVeh || i.vehiculo === S.fIncVeh))
+    .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || String(b.folio).localeCompare(String(a.folio)));
+  const mes = hoy().slice(0, 7);
+  m.append(band([["Abiertas", String(S.incidencias.filter(i => (i.estado || "Abierta") === "Abierta").length)], ["En reparación", String(S.incidencias.filter(i => i.estado === "En reparación").length)],
+    ["Este mes", String(S.incidencias.filter(i => (i.fecha || "").slice(0, 7) === mes).length)], ["Gasto de la lista", MXN.format(L.reduce((a, i) => a + gastoInc(i), 0)), "solicitudes ligadas"]]));
+  m.append(tabla(["Folio", "Fecha", "Vehículo", "Tipo", "Conductor", "Qué pasó", "$Gasto", "Estado", ""],
+    L.map(i => h("tr", {}, td(h("b", { text: i.folio })), td(fmtD(i.fecha) + (i.hora ? " " + i.hora : "")), td(vehNombre(vehDe(i.vehiculo))), td(i.tipo), td(i.conductor), td(h("div", { style: "max-width:340px" }, String(i.que || "").slice(0, 140), (i.fotos || []).length ? h("div", { class: "sub", text: "📷 " + i.fotos.length + " foto" + (i.fotos.length === 1 ? "" : "s") }) : null)),
+      td(MXN.format(gastoInc(i)), 1), td(chipInc(i.estado)),
+      td(h("div", { class: "actions" }, h("button", { class: "btn sm primary", onclick: () => { S.incVer = i.id; render(); window.scrollTo(0, 0); } }, "Ver reporte"), h("button", { class: "btn sm", onclick: () => dlgInc(i) }, "Editar")))))));
+  m.append(h("p", { class: "sub", text: "Cada incidencia es un reporte breve de lo que pasó, para tener el soporte y tomar decisiones. Lo que se compre o se pague por ella (llantas, taller, grúa…) se pide con «Solicitud de compra» desde el reporte y queda ligado aquí." }));
+}
+function dlgInc(i, vehId) {
+  i = i || { fecha: hoy(), hora: new Date().toTimeString().slice(0, 5), vehiculo: vehId || "", estado: "Abierta", tipo: "Choque / golpe", lesionados: "No", seguro: "No" };
+  const v0 = vehDe(i.vehiculo);
+  abrir(i.id ? "Editar incidencia " + i.folio : "⚠️ Nueva incidencia", h("div", { class: "fgrid" },
+    campo("Vehículo", vehSel(i.vehiculo)), campo("Tipo", sel("tipo", TIPOS_INC, i.tipo)), campo("Fecha", inp("fecha", i.fecha, { type: "date", required: true })), campo("Hora", inp("hora", i.hora, { type: "time" })),
+    campo("Conductor", conductorCampo(i.conductor || ultimoConductor(i.vehiculo) || (v0 ? v0.responsable : ""))), campo("Quién lo reportó", inp("reporto", i.reporto)), campo("Lugar", inp("lugar", i.lugar, { placeholder: "Calle, carretera, obra…" })),
+    campo("Qué pasó", h("textarea", { name: "que", rows: 3, required: true, text: i.que || "", placeholder: "Explica brevemente qué sucedió" }), "full"),
+    campo("Daños / qué se afectó", h("textarea", { name: "danos", rows: 2, text: i.danos || "" }), "full"),
+    campo("¿Hubo lesionados?", sel("lesionados", ["No", "Sí"], i.lesionados)), campo("¿Se reportó a la aseguradora?", sel("seguro", ["No", "Sí"], i.seguro)), campo("No. de siniestro", inp("siniestro", i.siniestro)), campo("Costo estimado", inp("costoEst", i.costoEst, { inputmode: "decimal" })),
+    campo("Estado", sel("estado", EDO_INC, i.estado)),
+    campo("Acciones y solución", h("textarea", { name: "solucion", rows: 2, text: i.solucion || "", placeholder: "Qué se hizo o qué se va a hacer (taller, llanta nueva, deducible…)" }), "full"),
+    h("label", { class: "full" }, "📷 Fotos o documentos (puedes elegir varias)" + ((i.fotos || []).length ? " · ya hay " + i.fotos.length : ""), h("input", { type: "file", name: "fotosF", accept: "image/*,application/pdf", multiple: true })),
+    i.id ? null : h("label", { class: "full", style: "display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)" }, h("input", { type: "checkbox", name: "taller", value: "1" }), "Poner el vehículo «En taller»")),
+    async fd => {
+      if (!fd.vehiculo) return "Elige el vehículo."; if (!String(fd.que || "").trim()) return "Explica qué pasó.";
+      const files = [...F.querySelector("input[name=fotosF]").files]; delete fd.fotosF; const taller = fd.taller; delete fd.taller;
+      const id = i.id || rid("i"), fotos = (i.fotos || []).slice();
+      for (const f of files) { try { fotos.push(await subirVeh(f, "incidencias/" + id)); } catch (e) { return e.message; } }
+      const reg = await guardar("incidencias", Object.assign({}, i, fd, { id, folio: i.folio || incFolio(), conductor: String(fd.conductor || "").toUpperCase().trim(), costoEst: n(fd.costoEst) || "", fotos, registro: i.registro || S.me?.nombre || "" }));
+      const v = vehDe(fd.vehiculo);
+      if (!i.id) await guardar("bitacora", { vehiculo: fd.vehiculo, fecha: fd.fecha, tipo: "Incidencia / siniestro", conductor: reg.conductor, descripcion: reg.folio + " · " + fd.tipo + " · " + String(fd.que).slice(0, 120), incidencia: id, quien: S.me?.nombre });
+      if (v && taller && v.estado === "Activo") await guardar("vehiculos", Object.assign({}, v, { estado: "En taller" }));
+      if (v && fd.estado === "Cerrada" && i.estado !== "Cerrada" && v.estado === "En taller" && confirm("¿Regresar el vehículo a «Activo»?")) await guardar("vehiculos", Object.assign({}, v, { estado: "Activo" }));
+      toast("Incidencia " + reg.folio + " guardada.");
+    }, i.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (!confirm("¿Borrar la incidencia " + i.folio + "?")) return; await borrar("incidencias", i.id); S.incVer = null; dlg.close(); render(); } }, "Borrar") : null);
+}
+function vIncReporte(m) {
+  const i = S.incidencias.find(x => x.id === S.incVer); if (!i) { S.incVer = null; return vIncidencias(m); }
+  const v = vehDe(i.vehiculo) || {}, G = gastosInc(i);
+  m.append(h("div", { class: "head noprint" }, h("button", { class: "btn", onclick: () => { S.incVer = null; render(); } }, "← Incidencias"),
+    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgInc(i) }, "Editar / agregar fotos"), h("button", { class: "btn", onclick: () => dlgSol({ vehiculo: i.vehiculo, incidencia: i.id, concepto: /Ponchadura/.test(i.tipo) ? "Llantas" : "Servicio / taller", descripcion: "Incidencia " + i.folio + " · " + (i.tipo || "") }) }, "🛒 Solicitud de compra (gasto)"),
+      h("button", { class: "btn primary", onclick: () => print() }, "Imprimir / guardar PDF"))));
+  const kv = (a, b) => h("div", {}, h("span", { text: a }), b || "—");
+  const doc = h("div", { class: "rep-doc" });
+  doc.append(repCab("REPORTE DE INCIDENCIA · " + i.folio, (i.tipo || "") + " · " + vehNombre(v) + (i.registro ? " · registró " + i.registro : "")));
+  doc.append(band([["Fecha y hora", fmtD(i.fecha) + (i.hora ? " · " + i.hora : "")], ["Vehículo", v.eco || v.placas || "—", [v.marca, v.modelo, v.placas].filter(Boolean).join(" ")], ["Estado", i.estado || "Abierta"], ["Gasto ligado", MXN.format(G.reduce((a, s) => a + n(s.monto), 0)), i.costoEst ? "estimado " + MXN.format(n(i.costoEst)) : ""]]));
+  doc.append(h("div", { class: "kv", style: "margin-bottom:14px" }, kv("Conductor", i.conductor), kv("Quién lo reportó", i.reporto), kv("Lugar", i.lugar), kv("Lesionados", i.lesionados), kv("Reportado a la aseguradora", i.seguro + (i.siniestro ? " · siniestro " + i.siniestro : "")),
+    kv("Seguro del vehículo", [v.aseguradora, v.poliza, v.telSeguro].filter(Boolean).join(" · "))));
+  const bloque = (t, x) => x ? h("section", {}, h("h3", { text: t }), h("div", { class: "txtb", text: x })) : null;
+  [bloque("Qué pasó", i.que), bloque("Daños / qué se afectó", i.danos), bloque("Acciones y solución", i.solucion)].forEach(b => b && doc.append(b));
+  if ((i.fotos || []).length) { const g = h("div", { class: "fotos" });
+    i.fotos.forEach(f => { const a = h("a", { href: "#", title: f.nombre, onclick: e => { e.preventDefault(); abrirArch("vehiculos", f); } });
+      if (/^image\//.test(f.tipo || "")) { const im = h("img", { alt: f.nombre || "Foto" }); a.append(im); urlArch("vehiculos", f).then(u => im.src = u).catch(() => im.alt = "No se pudo cargar"); }
+      else a.append(h("div", { class: "txtb", style: "height:150px;display:grid;place-items:center", text: "📄 " + (f.nombre || "Archivo") }));
+      g.append(a); });
+    doc.append(h("section", {}, h("h3", { text: "Fotos y documentos" }), g)); }
+  doc.append(h("section", {}, h("h3", { text: "Gastos de esta incidencia" }), tabla(["Fecha", "Concepto", "Proveedor", "OC · estado", "$Monto"],
+    G.map(s => { const e = edoSol(s); return h("tr", {}, td(fmtD(s.fecha)), td(s.concepto), td(s.proveedor), td((e.ocs || []).map(o => o.oc).join(", ") + " · " + e.txt), td(MXN.format(n(s.monto)), 1)); }),
+    G.length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(MXN.format(G.reduce((a, s) => a + n(s.monto), 0)), 1)) : null)));
+  doc.append(h("div", { class: "firmas" }, h("div", { text: "Reportó · " + (i.reporto || i.conductor || "") }), h("div", { text: "Elaboró · Vehículos" }), h("div", { text: "Enterado · Dirección" })), repPie());
+  m.append(doc);
+}
+
+/* ============ calendario de vehículos ============ */
+function eventosVeh(desde, hasta) {
+  const E = [], add = (f, k, t, go) => { if (f && f >= desde && f <= hasta) E.push({ f, k, t, go }); };
+  const anios = [...new Set([desde.slice(0, 4), hasta.slice(0, 4)])];
+  S.vehiculos.filter(v => v.estado !== "Baja").forEach(v => { const nm = v.eco || v.placas || "vehículo", go = () => abrirFicha(v.id);
+    anios.forEach(y => { const V = verifDe(v, y);
+      [["s1", "1er sem."], ["s2", "2º sem."]].forEach(([k, sem]) => { if (V[k + "ok"]) add(V[k + "ok"], "ok", "✅ Verificó " + nm, go); else if (V[k]) add(V[k], "ver", "🧾 Verificación " + sem + " · " + nm, go); });
+      if (v.tenenciaPagada !== undefined && v.tenenciaPagada !== "" && +v.tenenciaPagada < +y) add(y + "-03-31", "doc", "💳 Tenencia " + y + " · " + nm, go); });
+    if (v.verifVence && !Object.keys(v.verif || {}).length) add(v.verifVence, "ver", "🧾 Verificación · " + nm, go);
+    add(v.vigSeguro, "seg", "🛡️ Vence el seguro · " + nm, go); add(v.circVence, "doc", "🪪 Tarjeta de circulación · " + nm, go);
+    if (v.ultServicioFecha) add(addMonths(v.ultServicioFecha, n(v.servicioCadaMeses) || 6), "ser", "🔧 Toca servicio · " + nm, go); });
+  S.bitacora.filter(b => ["Servicio", "Reparación", "Llantas", "Avería", "Verificación"].includes(b.tipo)).forEach(b => { const v = vehDe(b.vehiculo); add(b.fecha, "ok", "🔧 " + b.tipo + " · " + ((v && (v.eco || v.placas)) || ""), () => v && abrirFicha(v.id)); });
+  S.incidencias.forEach(i => { const v = vehDe(i.vehiculo); add(i.fecha, "inc", "⚠️ " + i.folio + " " + (i.tipo || "") + " · " + ((v && (v.eco || v.placas)) || ""), () => { S.tab = "incidencias"; S.incVer = i.id; render(); }); });
+  return E.sort((a, b) => a.f.localeCompare(b.f));
+}
+function vCalendario(m) {
+  const [y, mo] = S.calMes.split("-").map(Number), ini = S.calMes + "-01", dias = new Date(y, mo, 0).getDate(), fin = S.calMes + "-" + String(dias).padStart(2, "0");
+  const mueve = k => { const d = new Date(y, mo - 1 + k, 1); S.calMes = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); render(); };
+  const mt = new Date(y, mo - 1, 1).toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Verificaciones, seguros, servicios e incidencias · lo ven Carla y Dirección" }), h("h2", { text: "📅 Calendario de vehículos" })),
+    h("div", { class: "actions" }, h("button", { class: "btn sm", "aria-label": "Mes anterior", onclick: () => mueve(-1) }, "‹"), h("b", { style: "min-width:150px;text-align:center", text: mt.charAt(0).toUpperCase() + mt.slice(1) }), h("button", { class: "btn sm", "aria-label": "Mes siguiente", onclick: () => mueve(1) }, "›"),
+      h("button", { class: "btn sm light", onclick: () => { S.calMes = hoy().slice(0, 7); render(); } }, "Hoy"), h("button", { class: "btn", onclick: () => dlgVerif(y) }, "🗓️ Verificaciones"))));
+  m.append(h("div", { class: "ley-v" }, ...[["ver", "Verificación"], ["seg", "Seguro"], ["ser", "Servicio por tocar"], ["doc", "Tenencia y tarjeta"], ["inc", "Incidencia"], ["ok", "Hecho"]].map(([k, t]) => h("span", {}, h("i", { class: "k-" + k }), t))));
+  const E = eventosVeh(ini, fin), g = h("div", { class: "cgv" }), hy = hoy();
+  ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].forEach(t => g.append(h("div", { class: "dow", text: t })));
+  const off = (new Date(y, mo - 1, 1).getDay() + 6) % 7, tot = Math.ceil((off + dias) / 7) * 7;
+  for (let k = 0; k < tot; k++) { const dn = k - off + 1; if (dn < 1 || dn > dias) { g.append(h("div", { class: "fuera" })); continue; }
+    const f = S.calMes + "-" + String(dn).padStart(2, "0"), ev = E.filter(e => e.f === f);
+    g.append(h("div", { class: f === hy ? "hoy" : null }, h("div", { class: "dd", text: String(dn) }), ...ev.slice(0, 4).map(e => h("button", { type: "button", class: "ev k-" + e.k, title: e.t, onclick: e.go }, e.t)), ev.length > 4 ? h("div", { class: "sub", text: "+" + (ev.length - 4) + " más" }) : null)); }
+  const ag = h("div", { class: "agv" }, h("h3", { style: "font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 4px", text: "Este mes" }),
+    ...(E.length ? E.map(e => h("button", { type: "button", class: "k-" + e.k, onclick: e.go }, h("b", { text: new Date(e.f + "T12:00:00").toLocaleDateString("es-MX", { weekday: "short", day: "numeric" }) }), h("span", { text: e.t }))) : [h("p", { class: "empty box", text: "Nada programado este mes." })]));
+  m.append(h("div", { class: "cal-v" }, g, ag));
+}
+/* ============ Sí Vale: estado de cuenta, resumen de combustible y control de TAG ============ */
+const CC_TXT = { HOTELERIA: "HOTELERÍA", INDUSTRIAL: "ESTRUCTURA / INDUSTRIAL" };
+const svEsConsumo = m => { const t = String(m.tipo || "").toUpperCase(); return !/^ABONO|^DEPOSITO|^AJUSTE TRANSFERENCIA/.test(t); };
+const svRechazado = m => String(m.resp || "").toUpperCase() !== "APROBADA";
+const svTarjeta = m => S.tarjetas.find(t => t.tipo !== "tag" && String(t.numero || "").replace(/\D/g, "").slice(-4) === m.last4) || null;
+const svQuincena = (k) => { const h = hoy(), y = +h.slice(0, 4), mo = +h.slice(5, 7), d = +h.slice(8, 10); let a = y, b = mo, q = d <= 15 ? 1 : 2; for (let i = 0; i < k; i++) { if (q === 2) q = 1; else { q = 2; b--; if (b < 1) { b = 12; a--; } } }
+  const mm = String(b).padStart(2, "0"), fin = new Date(a, b, 0).getDate(); return q === 1 ? [`${a}-${mm}-01`, `${a}-${mm}-15`] : [`${a}-${mm}-16`, `${a}-${mm}-${fin}`]; };
+function svHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const svFecha = s => { const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
+async function svSubir() {
+  const f = await elegirArchivo(".xlsx,.xls,.csv"); if (!f) return;
+  if (!window.XLSX) { toast("No cargó el lector de Excel. Recarga la página."); return; }
+  let filas; try { const wb = XLSX.read(await f.arrayBuffer(), { type: "array" }); const ws = wb.Sheets[wb.SheetNames[0]]; filas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }); }
+  catch (e) { toast("No se pudo leer el archivo: " + (e.message || e)); return; }
+  const hi = filas.findIndex(r => r.some(c => String(c).trim().toUpperCase() === "IUT") && r.some(c => /TARJETA/i.test(String(c))));
+  if (hi < 0) { toast("Ese archivo no parece el «Detalle de movimientos» de Sí Vale (no encontré la columna IUT)."); return; }
+  const H = filas[hi].map(c => norm(c)), col = re => H.findIndex(c => re.test(c));
+  const ci = { iut: col(/^IUT$/), tar: col(/TARJETA/), nom: col(/^NOMBRE$/), fec: col(/^FECHA$/), hor: col(/^HORA$/), car: col(/^CARGO$/), abo: col(/^ABONO$/), tip: col(/^TIPO$/), res: col(/^RESPUESTA$/), com: col(/^COMERCIO$/), fol: col(/FOLIO/) };
+  const tramo = (r, a, b) => { for (let i = a; i < (b > a ? b : a + 1); i++) if (String(r[i] ?? "").trim() !== "") return r[i]; return ""; };
+  const ahora = new Date().toISOString(), filasOk = [], vistos = {};
+  for (const r of filas.slice(hi + 1)) {
+    const iut = String(r[ci.iut] || "").trim(), tar = String(r[ci.tar] || ""); if (!iut || !/\d{4}\s*$/.test(tar)) continue;
+    const m = { iut, last4: tar.replace(/\D/g, "").slice(-4), nombre: String(r[ci.nom] || "").trim(), fecha: svFecha(r[ci.fec]), hora: String(r[ci.hor] || "").trim(),
+      cargo: n(tramo(r, ci.car, ci.abo)), abono: n(tramo(r, ci.abo, ci.tip)), tipo: String(r[ci.tip] || "").trim(), resp: String(r[ci.res] || "").trim(), comercio: String(tramo(r, ci.com, ci.fol)).trim(), folio: String(r[ci.fol] || "").trim(), archivo: f.name, subido: ahora };
+    if (!m.fecha) continue;
+    /* movimientos idénticos que sí vienen repetidos (p. ej. 3 comisiones a la misma hora) se cuentan uno por uno */
+    const k = [m.iut, m.fecha, m.hora, m.tipo, m.cargo, m.abono, m.resp, m.folio].join("|"); vistos[k] = (vistos[k] || 0) + 1;
+    filasOk.push({ col: "siVale", id: "sv-" + svHash(k) + (vistos[k] > 1 ? "-" + vistos[k] : ""), data: m, updated_at: ahora });
+  }
+  if (!filasOk.length) { toast("No encontré movimientos en el archivo."); return; }
+  const ya = new Set(S.siVale.map(x => x.id)), nuevos = filasOk.filter(x => !ya.has(x.id));
+  for (let i = 0; i < nuevos.length; i += 200) { const { error } = await sb.from("veh_docs").upsert(nuevos.slice(i, i + 200), { onConflict: "col,id" }); if (error) { toast("No se guardó: " + error.message); return; } }
+  /* tarjetas que vienen en el estado de cuenta y no están dadas de alta (no la cuenta concentradora) */
+  const faltan = [...new Map(filasOk.map(x => x.data).filter(m => !/^DESARROLLO E INGENIERIA/i.test(m.nombre) && !svTarjeta(m)).map(m => [m.last4, m])).values()];
+  for (const m of faltan) await guardar("tarjetas", { tipo: "combustible", numero: m.last4, proveedor: "", svNombre: m.nombre, persona: m.nombre.replace(/^DIC_\d+_\s*/i, "").replace(/_/g, " ").toUpperCase().trim(), division: "HOTELERIA", activa: true });
+  await leer(); const fs = filasOk.map(x => x.data.fecha).sort();
+  S.svDesde = fs[0]; S.svHasta = fs[fs.length - 1]; S.svVer = "comb"; render();
+  toast(`${nuevos.length} movimientos nuevos (${filasOk.length - nuevos.length} ya estaban).` + (faltan.length ? ` Di de alta ${faltan.length} tarjeta(s) nueva(s): revisa persona y centro de costo en «Tarjetas».` : ""));
+}
+function svPeriodo(m) {
+  const qs = [0, 1, 2, 3].map(svQuincena);
+  return h("div", { class: "actions noprint" }, h("select", { onchange: e => { if (!e.target.value) return; [S.svDesde, S.svHasta] = e.target.value.split("|"); render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" },
+      h("option", { value: "" }, "Quincena…"), ...qs.map(([a, b]) => h("option", { value: a + "|" + b, selected: S.svDesde === a && S.svHasta === b }, "Del " + fmtD(a) + " al " + fmtD(b)))),
+    h("input", { type: "date", value: S.svDesde, onchange: e => { S.svDesde = e.target.value; render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }),
+    h("input", { type: "date", value: S.svHasta, onchange: e => { S.svHasta = e.target.value; render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }));
+}
+/* encabezado y pie de los reportes en formato DIC (igual que Compras): título a la izquierda, logo y datos de la empresa a la derecha */
+const EMPRESA = { nombre: "DESARROLLO E INGENIERIA CASYCO", rfc: "DIC2101265R8", tel: "773 73 3 0374", mail: "constructora@casyco.com", dir: "Calle Canal del Norte N°55, Col. Noxtongo 2da Sección, C.P.42855, Tepeji del Rio de Ocampo, Hgo." };
+function repCab(titulo, sub) { return h("div", { class: "rep-h" }, h("div", {}, h("div", { class: "eyebrow", text: "Desarrollo e Ingeniería CASYCO S de RL de CV" }), h("h3", { style: "font-size:20px", text: titulo }), h("div", { style: "font-weight:600", text: sub }), h("div", { class: "sub", text: "Generado " + fmtD(hoy()) + (S.me?.nombre ? " · " + S.me.nombre : "") })),
+  h("div", { class: "emp" }, h("img", { src: "../logo-dic.png", alt: "DIC" }), h("div", { text: EMPRESA.nombre }), h("div", { text: EMPRESA.rfc }), h("div", { text: "Tel.: " + EMPRESA.tel }), h("div", { text: EMPRESA.mail }))); }
+const repPie = () => h("div", { class: "rep-pie", text: EMPRESA.dir });
+const perTxt = () => "Del " + fmtD(S.svDesde) + " al " + fmtD(S.svHasta);
+function vSiVale(m) {
+  if (!S.svDesde) [S.svDesde, S.svHasta] = svQuincena(0);
+  const enP = x => x.fecha >= S.svDesde && x.fecha <= S.svHasta;
+  const L = S.siVale.filter(enP).sort((a, b) => (a.last4 + a.fecha + a.hora).localeCompare(b.last4 + b.fecha + b.hora));
+  const cons = L.filter(svEsConsumo), dep = L.filter(x => /^DEPOSITO/i.test(x.tipo)).reduce((a, x) => a + n(x.abono), 0);
+  m.append(h("div", { class: "head noprint" }, h("button", { class: "btn", onclick: () => { S.svVer = null; render(); } }, "← Combustible y TAG"),
+    h("div", { class: "actions" }, svPeriodo(), h("button", { class: "btn", onclick: svSubir }, "⬆️ Subir estado de cuenta"), h("button", { class: "btn primary", onclick: () => print() }, "Imprimir / guardar PDF"))));
+  const porT = {}; cons.forEach(x => { const t = svTarjeta(x), k = x.last4; porT[k] = porT[k] || { t, nombre: t ? (t.svNombre || t.persona) : x.nombre, n: 0, total: 0, rech: 0 }; porT[k].n++; porT[k].total += n(x.cargo); if (svRechazado(x)) porT[k].rech += n(x.cargo); });
+  const T = Object.values(porT).reduce((a, x) => a + x.total, 0), porCC = {};
+  Object.values(porT).forEach(x => { const c = (x.t && x.t.division) || "HOTELERIA"; porCC[c] = (porCC[c] || 0) + x.total; });
+  const doc = h("div", { class: "rep-doc" });
+  doc.append(repCab("RESUMEN DE COMBUSTIBLE · SÍ VALE", perTxt()));
+  doc.append(band([["Saldo solicitado", MXN.format(dep), "depósitos a la cuenta en el periodo"], ["Consumo de tarjetas", MXN.format(T), cons.length + " movimientos"], ["Diferencia", MXN.format(dep - T), dep - T < 0 ? "se gastó más de lo depositado" : "saldo a favor"]]));
+  if (!L.length) doc.append(h("p", { class: "empty box", text: "No hay movimientos de Sí Vale en este periodo. Sube el «Detalle de movimientos» que se descarga de la cuenta de Sí Vale." }));
+  doc.append(h("div", { class: "grid2" },
+    h("section", {}, h("h3", { text: "Por tarjeta" }), tabla(["Tarjeta", "# Tarjeta", "Vehículo", "Centro de costo", "#Mov.", "$Total"],
+      Object.entries(porT).sort((a, b) => b[1].total - a[1].total).map(([k, x]) => h("tr", {}, td(h("b", { text: x.nombre })), td("••••\u00a0" + k), td(x.t ? vehNombre(vehDe(x.t.vehiculo)).split(" · ")[0] : ""), td(CC_TXT[(x.t && x.t.division) || "HOTELERIA"]), td(String(x.n), 1),
+        td(h("div", {}, MXN.format(x.total), x.rech ? h("div", { class: "sub", text: "incluye " + MXN.format(x.rech) + " rechazado" }) : null), 1))),
+      Object.keys(porT).length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(String(cons.length), 1), td(MXN.format(T), 1)) : null)),
+    h("section", {}, h("h3", { text: "Por centro de costo" }), tabla(["Centro de costo", "$Total", "%"],
+      Object.entries(porCC).sort((a, b) => b[1] - a[1]).map(([c, v]) => h("tr", {}, td(h("b", { text: CC_TXT[c] || c })), td(MXN.format(v), 1), td(T ? (v / T * 100).toFixed(1) + "%" : "", 1))),
+      Object.keys(porCC).length ? h("tr", {}, td("Total"), td(MXN.format(T), 1), td("100%", 1)) : null))));
+  doc.append(h("section", {}, h("h3", { text: "Detalle de movimientos (global)" }), tabla(["Tarjeta", "Fecha", "Hora", "Tipo", "Respuesta", "Comercio", "Folio", "$Cargo"],
+    cons.map(x => { const t = svTarjeta(x); return h("tr", { style: svRechazado(x) ? "color:#A12A1F" : null }, td((t && (t.svNombre || t.persona)) || x.nombre), td(fmtD(x.fecha)), td(x.hora), td(x.tipo), td(x.resp), td(x.comercio), td(x.folio), td(MXN.format(n(x.cargo)), 1)); }))));
+  doc.append(h("p", { class: "sub", text: "Fuente: «Detalle de movimientos» de Sí Vale. El total de cada tarjeta suma todos los cargos del estado de cuenta (compras, preautorizaciones y comisiones), también los que salieron rechazados (en rojo), igual que el reporte de Vehículos. Los abonos y transferencias entre tarjetas no se suman." }));
+  doc.append(h("div", { class: "firmas" }, h("div", { text: "Elaboró · Vehículos" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })), repPie());
+  m.append(doc);
+}
+/* ---------- control de TAG ---------- */
+const tagCortes = () => S.tagcortes.slice().sort((a, b) => (a.hasta || "").localeCompare(b.hasta || ""));
+function tagInicial(t, desde) {
+  const prev = tagCortes().filter(c => c.hasta < desde && c.finales && c.finales[t.id] !== undefined && c.finales[t.id] !== "").pop();
+  const base = prev ? { f: prev.hasta, v: n(prev.finales[t.id]) } : { f: t.saldoFecha ? addDays(t.saldoFecha, 0) : "", v: n(t.saldoInicial) };
+  const dep = S.cargas.filter(c => c.tipo === "tag" && c.tarjeta === t.id && c.fecha > (base.f || "0000") && c.fecha < desde).reduce((a, c) => a + n(c.monto), 0);
+  return base.v + dep;
+}
+function vTag(m) {
+  if (!S.svDesde) [S.svDesde, S.svHasta] = svQuincena(0);
+  const id = S.svDesde + "_" + S.svHasta, corte = S.tagcortes.find(c => c.id === id) || { id, desde: S.svDesde, hasta: S.svHasta, finales: {} };
+  const tags = S.tarjetas.filter(t => t.tipo === "tag" && t.activa !== false).sort((a, b) => (+a.item || 999) - (+b.item || 999) || String(a.persona || "").localeCompare(String(b.persona || "")));
+  m.append(h("div", { class: "head noprint" }, h("button", { class: "btn", onclick: () => { S.svVer = null; render(); } }, "← Combustible y TAG"),
+    h("div", { class: "actions" }, svPeriodo(), h("button", { class: "btn", onclick: () => dlgDispersion("tag") }, "Saldo a TAGs"), h("button", { class: "btn primary", onclick: () => print() }, "Imprimir / guardar PDF"))));
+  const filas = tags.map((t, i) => { const ini = tagInicial(t, S.svDesde), dep = S.cargas.filter(c => c.tipo === "tag" && c.tarjeta === t.id && c.fecha >= S.svDesde && c.fecha <= S.svHasta).reduce((a, c) => a + n(c.monto), 0);
+    const fin = corte.finales[t.id], hayFin = fin !== undefined && fin !== "", gast = hayFin ? ini + dep - n(fin) : null; return { t, i, ini, dep, fin, hayFin, gast }; });
+  const sum = k => filas.reduce((a, x) => a + (x[k] || 0), 0);
+  const doc = h("div", { class: "rep-doc" });
+  doc.append(repCab("CONTROL DE TAG", perTxt()));
+  doc.append(band([["Saldo depositado", MXN.format(sum("dep")), "recargas a los TAG en el periodo"], ["Monto inicial", MXN.format(sum("ini"))], ["Monto gastado", MXN.format(filas.reduce((a, x) => a + (x.gast || 0), 0)), filas.some(x => !x.hayFin) ? "faltan saldos finales" : ""]]));
+  doc.append(tabla(["No.", "Vehículo", "Número de TAG", "Tipo", "$Monto inicial", "$Monto depositado", "$Monto final", "$Monto gastado"],
+    filas.map(x => h("tr", {}, td(String(x.t.item || x.i + 1)), td(h("b", { text: x.t.persona || vehNombre(vehDe(x.t.vehiculo)) })), td(x.t.numero || ""), td(x.t.tagTipo || ""), td(MXN.format(x.ini), 1), td(MXN.format(x.dep), 1),
+      td(h("span", {}, h("input", { class: "noprint", inputmode: "decimal", value: x.hayFin ? x.fin : "", placeholder: "saldo final", style: "width:110px;text-align:right;min-height:30px;border:1px solid #8A8A86;border-radius:6px;padding:2px 6px", "data-tag": x.t.id }), h("span", { class: "print-only", text: x.hayFin ? MXN.format(n(x.fin)) : "—" })), 1),
+      td(x.gast === null ? "—" : MXN.format(x.gast), 1))),
+    filas.length ? h("tr", {}, td("Total"), td(""), td(""), td(""), td(MXN.format(sum("ini")), 1), td(MXN.format(sum("dep")), 1), td(MXN.format(filas.reduce((a, x) => a + (x.hayFin ? n(x.fin) : 0), 0)), 1), td(MXN.format(filas.reduce((a, x) => a + (x.gast || 0), 0)), 1)) : null));
+  doc.append(h("div", { class: "actions noprint", style: "margin-top:10px" }, h("button", { class: "btn primary", onclick: async () => {
+      const fin = {}; doc.querySelectorAll("input[data-tag]").forEach(i => { if (i.value.trim() !== "") fin[i.dataset.tag] = n(i.value); });
+      await guardar("tagcortes", Object.assign({}, corte, { desde: S.svDesde, hasta: S.svHasta, finales: fin })); render(); toast("Saldos finales guardados."); } }, "Guardar saldos finales"),
+    h("span", { class: "sub", text: "Monto inicial = saldo final del periodo anterior (o el saldo de arranque de cada TAG) más recargas previas. Gastado = inicial + depositado − final." })));
+  if (!tags.length) doc.append(h("p", { class: "empty", text: "No hay TAG dados de alta. Agrégalos en «+ Tarjeta» con tipo TAG y su saldo de arranque." }));
+  doc.append(h("div", { class: "firmas" }, h("div", { text: "Elaboró · Vehículos" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })), repPie());
+  m.append(doc);
+}
+/* ---------- pestaña TAG: saldo de cada TAG, recargas y a quién está asignado ---------- */
+const tagNombre = t => t ? (t.persona || vehNombre(vehDe(t.vehiculo))) : "";
+function vTagTab(m) {
+  const tags = S.tarjetas.filter(t => t.tipo === "tag").sort((a, b) => (a.activa === false) - (b.activa === false) || (+a.item || 999) - (+b.item || 999) || String(a.persona || "").localeCompare(String(b.persona || "")));
+  const act = tags.filter(t => t.activa !== false), man = addDays(hoy(), 1), mes = hoy().slice(0, 7);
+  const rec = S.cargas.filter(c => c.tipo === "tag").sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Saldo de cada TAG, recargas y a quién está asignado" }), h("h2", { text: "🏷️ TAG" })),
+    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgTarjeta({ tipo: "tag", activa: true, division: "HOTELERIA" }) }, "+ TAG nuevo"),
+      h("button", { class: "btn", onclick: () => dlgDispersion("tag") }, "Recargar varios TAG (genera OC)"),
+      h("button", { class: "btn primary", onclick: () => { S.svVer = "tag"; render(); } }, "📄 Control de TAG (reporte)"))));
+  m.append(band([["TAG activos", String(act.length)], ["Recargas del mes", MXN.format(rec.filter(c => (c.fecha || "").slice(0, 7) === mes).reduce((a, c) => a + n(c.monto), 0))], ["Saldo estimado", MXN.format(act.reduce((a, t) => a + tagInicial(t, man), 0)), "último saldo + recargas"]]));
+  m.append(tabla(["No.", "Vehículo / persona", "Número de TAG", "Tipo", "Centro de costo", "$Saldo estimado", "Último saldo", "Estado", ""],
+    tags.map((t, i) => { const corte = tagCortes().filter(c => c.finales && c.finales[t.id] !== undefined && c.finales[t.id] !== "").pop();
+      return h("tr", {}, td(String(t.item || i + 1)), td(h("div", {}, h("b", { text: tagNombre(t) }), t.vehiculo && t.persona ? h("div", { class: "sub", text: vehNombre(vehDe(t.vehiculo)) }) : null)), td(h("span", { class: "num", text: t.numero || "" })), td(t.tagTipo || ""), td(CC_TXT[t.division || "HOTELERIA"]),
+        td(MXN.format(tagInicial(t, man)), 1), td(corte ? MXN.format(n(corte.finales[t.id])) + " al " + fmtD(corte.hasta) : (t.saldoFecha ? MXN.format(n(t.saldoInicial)) + " al " + fmtD(t.saldoFecha) : "—")),
+        td(h("span", { class: "chip " + (t.activa === false ? "" : "ok"), text: t.activa === false ? "Inactivo" : "Activo" })),
+        td(h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => dlgCarga({ tipo: "tag", tarjeta: t.id, fecha: hoy(), persona: t.persona, vehiculo: t.vehiculo, obra: t.obra }) }, "Recargar"),
+          h("button", { class: "btn sm light", onclick: () => dlgReasignar(t) }, "Reasignar"), h("button", { class: "btn sm light", onclick: () => dlgTarjeta(t) }, "Editar")))); })));
+  m.append(h("section", { style: "margin-top:18px" }, h("h3", { text: "Últimas recargas" }), tabla(["Fecha", "TAG", "Vehículo / persona", "Obra", "$Monto", ""],
+    rec.slice(0, 25).map(c => { const t = tarDe(c.tarjeta); return h("tr", {}, td(fmtD(c.fecha)), td(t ? t.numero : "—"), td(tagNombre(t) || c.persona), td(c.obra), td(MXN.format(n(c.monto)), 1), td(h("button", { class: "btn sm light", onclick: () => dlgCarga(c) }, "Editar"))); }))));
+  m.append(h("p", { class: "sub", text: "«Recargar» registra una recarga a un solo TAG (sin OC). «Recargar varios TAG» compra el saldo, lo reparte entre los TAG y genera la OC en Compras. «Reasignar» pasa el TAG a otro vehículo o persona y lo deja anotado en la bitácora. El saldo estimado es el último saldo capturado en el Control de TAG (o el de arranque) más las recargas posteriores." }));
+}
+function dlgReasignar(t) {
+  abrir("Reasignar TAG " + (t.numero || ""), h("div", { class: "fgrid" },
+    h("p", { class: "sub full", text: "Hoy está con: " + (tagNombre(t) || "—") + (t.vehiculo ? " · " + vehNombre(vehDe(t.vehiculo)) : "") }),
+    campo("Nuevo vehículo", vehSel(t.vehiculo)), campo("Nueva persona / etiqueta", h("span", {}, inp("persona", t.persona, { list: "dl-per4" }), h("datalist", { id: "dl-per4" }, ...personas().map(p => h("option", { value: p }))))),
+    campo("Obra (cargo por omisión)", obrasSel(t.obra)), campo("Fecha", inp("fecha", hoy(), { type: "date", required: true })), campo("Motivo", inp("motivo", "", { placeholder: "Cambio de camioneta, baja del chofer…" }), "full")),
+    async fd => { const antes = (tagNombre(t) || "—") + (t.vehiculo ? " (" + vehNombre(vehDe(t.vehiculo)) + ")" : ""), persona = String(fd.persona || "").toUpperCase().trim();
+      const hist = (t.historial || []).concat([{ fecha: fd.fecha, de: antes, a: persona + (fd.vehiculo ? " (" + vehNombre(vehDe(fd.vehiculo)) + ")" : ""), motivo: fd.motivo || "", por: S.me?.nombre || "" }]);
+      await guardar("tarjetas", Object.assign({}, t, { vehiculo: fd.vehiculo, persona, obra: fd.obra, historial: hist }));
+      const vid = fd.vehiculo || t.vehiculo; if (vid) await guardar("bitacora", { vehiculo: vid, fecha: fd.fecha, tipo: "Otro", descripcion: "TAG " + (t.numero || "") + " reasignado: " + antes + " → " + hist[hist.length - 1].a + (fd.motivo ? " · " + fd.motivo : ""), quien: S.me?.nombre });
+      toast("TAG reasignado."); });
+  $("#d-ok").textContent = "Reasignar";
+}
+/* ---------- seguimiento de cada OC de Vehículos: misma línea de tiempo que ven los residentes ---------- */
+const pasoOC = x => x.fecha_pago ? 3 : x.estatus === "AUTORIZADO" ? 2 : x.estatus === "VALIDADO" ? 1 : 0;
+function seguimiento(m) {
+  const ver = S.fSeg || "proceso", q = norm(S.fSegQ || ""), mes = hoy().slice(0, 7);
+  const base = S.ocs.filter(o => o.estatus !== "CANCELADO"), sum = f => base.filter(f).reduce((a, o) => a + n(o.monto), 0), cnt = f => base.filter(f).length;
+  m.append(h("div", { class: "filters", style: "margin-bottom:10px" },
+    h("select", { onchange: e => { S.fSeg = e.target.value; render(); }, style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }, ...[["proceso", "En proceso (sin pagar)"], ["pagadas", "Pagadas"], ["todas", "Todas"]].map(([v, t]) => h("option", { value: v, selected: ver === v }, t))),
+    h("input", { type: "search", placeholder: "OC, proveedor, vehículo o nota", value: S.fSegQ || "", style: "flex:1;min-width:220px", oninput: e => { S.fSegQ = e.target.value; const p = e.target.selectionStart; render(); const i = $("#main input[type=search]"); if (i) { i.focus(); i.setSelectionRange(p, p); } } })));
+  m.append(band([["Por autorizar", MXN.format(sum(o => pasoOC(o) === 0)), cnt(o => pasoOC(o) === 0) + " OC"], ["Autorizadas · sin liberar", MXN.format(sum(o => pasoOC(o) === 1)), cnt(o => pasoOC(o) === 1) + " OC"],
+    ["Liberadas · por pagar", MXN.format(sum(o => pasoOC(o) === 2)), cnt(o => pasoOC(o) === 2) + " OC"], ["Pagadas este mes", MXN.format(sum(o => pasoOC(o) === 3 && String(o.fecha_pago).slice(0, 7) === mes)), cnt(o => pasoOC(o) === 3 && String(o.fecha_pago).slice(0, 7) === mes) + " OC"]]));
+  const sol = o => S.solicitudes.find(s => s.id === o.solicitud) || {};
+  const vis = base.filter(o => (ver === "todas" || (ver === "pagadas" ? pasoOC(o) === 3 : pasoOC(o) < 3)) && (!q || norm([o.oc, o.proveedor, o.notas, sol(o).descripcion, vehNombre(vehDe(sol(o).vehiculo))].join(" ")).includes(q)))
+    .sort((a, b) => pasoOC(a) - pasoOC(b) || String(b.fecha_captura || "").localeCompare(String(a.fecha_captura || "")));
+  if (!vis.length) { m.append(h("p", { class: "empty box", text: "Sin órdenes de compra con estos filtros." })); return; }
+  m.append(h("div", { style: "display:grid;gap:10px" }, ...vis.map(o => { const p = pasoOC(o), s = sol(o), v = vehDe(s.vehiculo);
+    const st = (i, t, f) => h("div", { class: "step" + (i <= p ? (i === 3 ? " done paid" : " done") : i === p + 1 ? " now" : "") }, h("i"), t, h("small", { text: f ? fmtD(f) : (i === p + 1 ? "en proceso" : "") }));
+    return h("div", { class: "ocard" },
+      h("div", {}, h("div", { class: "t" }, h("b", { text: o.oc || "" }), h("span", { text: o.obra || "" })), h("div", { text: o.proveedor || "" }),
+        h("div", { class: "sub", text: [s.concepto, v ? "🚚 " + vehNombre(v) : "", (s.reparto || []).length > 1 ? "Reparto: " + s.reparto.map(r => r.obra + " " + MXN.format(n(r.monto))).join(" / ") : ""].filter(Boolean).join(" · ") }),
+        h("div", { class: "m", text: MXN.format(n(o.monto)) }), p === 0 ? h("div", { class: "sub", style: "color:var(--warn);font-weight:700", text: OC_EST[o.estatus] || "Por autorizar" }) : null),
+      h("div", { class: "steps" }, st(0, "Subida a Compras", o.fecha_captura), st(1, "Autorizada", o.fecha_aut), st(2, "Liberada para pago", o.fecha_lib), st(3, "Pagada", o.fecha_pago)),
+      ocExtras(o)); })));
+}
+/* ============ arranque ============ */
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.t; S.ficha = null; S.svVer = null; S.incVer = null; render(); }));
+$("#salir").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); location.replace("../"); });
+(async () => {
+  const { data } = await sb.auth.getSession(); const ses = data.session;
+  if (!ses) { location.replace("../?m=vehiculos"); return; }
+  const { data: u } = await sb.from("app_usuarios").select("*").eq("user_id", ses.user.id).maybeSingle();
+  if (!u || !(u.modulos || []).includes("vehiculos")) { location.replace("../?sin=vehiculos"); return; }
+  S.me = u; S.uid = ses.user.id; $("#who").textContent = u.nombre || u.email || "";
+  try { const rr = await sb.rpc("mi_rol"); S.rol = (rr && rr.data) || ""; } catch (e) {}
+  if (window.CyChat) window.CyChat.init({ sb, email: ses.user.email || "", rol: S.rol === "direccion" ? "direccion" : "vehiculos", alCambiar: () => { if (!dlg.open) render(); },
+    ctxDe: oc => { const o = S.ocs.find(x => String(x.oc).toUpperCase() === String(oc).toUpperCase()); return o ? { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" } : null; } });
+  try { await leer(); } catch (e) { $("#main").replaceChildren(h("p", { class: "empty", text: /veh_docs/.test(e.message || "") ? "Falta correr el SQL 10 (Vehículos) en Supabase." : "No se pudieron leer los datos: " + (e.message || e) })); return; }
+  render();
+  let t = null; sb.channel("veh").on("postgres_changes", { event: "*", schema: "public", table: "veh_docs" }, () => { clearTimeout(t); t = setTimeout(async () => { if (dlg.open) return; await leer(); render(); }, 400); }).subscribe();
+  document.addEventListener("visibilitychange", async () => { if (!document.hidden && !dlg.open) { await leer(); render(); } });
+  setInterval(async () => { if (document.hidden || dlg.open) return; await leerChat(); render(); }, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<title>Verificar orden de compra · CASYCO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#F3F3F2;--ink:#151515;--muted:#5F5F5C;--line:#D6D6D3;--ok:#1F6B3F;--ok-soft:#E0EEE5;--warn:#8A5A10;--warn-soft:#F5EAD5;--bad:#A12A1F;--bad-soft:#F6DFDC;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:#111;color:#fff;padding:14px 16px}header .w{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}header img{height:30px;filter:invert(1)}header b{font:700 16px Archivo,sans-serif}
+main{flex:1;padding:24px 16px}.card{max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.est{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;font-weight:700;margin-bottom:16px}.est svg{flex:none}
+.est.ok{background:var(--ok-soft);color:var(--ok)}.est.warn{background:var(--warn-soft);color:var(--warn)}.est.bad{background:var(--bad-soft);color:var(--bad)}
+h1{font:800 26px Archivo,sans-serif;margin:0 0 4px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--muted);font-size:14px}dd{margin:0;font-weight:600}.m{font-family:"IBM Plex Mono",monospace}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:16px}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="../logo-dic.png" alt="DIC"><b>Verificación de orden de compra</b></div></header>
+<main><div class="card" id="c"><p class="sub">Verificando…</p></div></main>
+<footer>DESARROLLO E INGENIERÍA CASYCO S DE RL DE CV · DIC2101265R8 · Tel. 773 73 3 0374 · constructora@casyco.com</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+"use strict";
+(async () => {
+  const C = window.CASYCO_CFG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false } });
+  const q = new URLSearchParams(location.search), oc = q.get("oc") || "", cod = q.get("c") || "", el = document.getElementById("c");
+  const MXN = v => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(v) || 0);
+  const fd = s => s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "—";
+  const ic = ok => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (ok ? '<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>' : '<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5h.01"/>') + "</svg>";
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let r = { data: null };
+  try { r = await sb.rpc("oc_verificar", { p_oc: oc, p_codigo: cod }); } catch (e) {}
+  const d = r.data;
+  if (!d) { el.innerHTML = '<div class="est bad">' + ic(false) + "<span>No pudimos verificar esta orden de compra.</span></div><p>El folio o el código no coinciden con ninguna OC de CASYCO. Si tiene dudas, comuníquese con Compras: constructora@casyco.com · 773 73 3 0374.</p>"; return; }
+  const can = d.estatus === "CANCELADO", pag = !!d.fechaPago, aut = ["VALIDADO", "AUTORIZADO"].includes(d.estatus) || pag;
+  const est = can ? ["bad", "OC cancelada: no debe surtirse."] : pag ? ["ok", "OC auténtica · autorizada y pagada."] : aut ? ["ok", "OC auténtica · autorizada por " + esc(d.autorizo) + "."] : ["warn", "OC auténtica, pero todavía no está autorizada. No surta hasta que se autorice."];
+  el.innerHTML = '<div class="est ' + est[0] + '">' + ic(est[0] === "ok") + "<span>" + est[1] + "</span></div>" +
+    '<h1 class="m">' + esc(d.oc) + '</h1><p class="sub">Orden de compra de Desarrollo e Ingeniería CASYCO</p><dl>' +
+    "<dt>Proveedor</dt><dd>" + esc(d.proveedor) + "</dd><dt>Obra</dt><dd>" + esc(d.obra) + "</dd><dt>Fecha</dt><dd>" + fd(d.fecha) + '</dd><dt>Total con IVA</dt><dd class="m">' + MXN(d.total) + "</dd>" +
+    "<dt>Autorizada</dt><dd>" + (aut ? esc(d.autorizo) + " · " + fd(d.fechaAut) : "Pendiente") + "</dd><dt>Pago</dt><dd>" + (pag ? "Pagada el " + fd(d.fechaPago) : "Pendiente") + "</dd></dl>";
+})();
+</script>
+</body>
+</html>
