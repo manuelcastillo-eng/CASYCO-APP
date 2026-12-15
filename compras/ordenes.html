@@ -234,11 +234,12 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
         <label class="f">Entrega<select id="e-ent"><option>EN OBRA</option><option>EN ALMACÉN</option></select></label>
         <label class="f">Prioridad<select id="e-pri"></select></label>
         <label class="f">Fecha requerida en obra<input id="e-freq" type="date"></label>
-        <label class="f">Condiciones de pago<select id="e-cond"><option>CONTADO</option><option>ANTICIPO 50% / 50% CONTRA ENTREGA</option><option>CRÉDITO 15 DÍAS</option><option>CRÉDITO 30 DÍAS</option></select></label>
+        <label class="f" id="e-cond-f">Condiciones de pago<select id="e-cond"><option>CONTADO</option><option>ANTICIPO 50% / 50% CONTRA ENTREGA</option><option>CRÉDITO 15 DÍAS</option><option>CRÉDITO 30 DÍAS</option></select></label>
         <label class="f">IVA<select id="e-iva"><option value="16">16 %</option><option value="8">8 % (frontera)</option><option value="0">Sin IVA</option></select></label>
         <label class="f" style="grid-column:span 2">Notas generales (frente de obra, horario de entrega…)<input id="e-notas"></label>
       </div>
       <div id="e-dir" style="margin:4px 0 10px"></div>
+      <div id="e-parc" hidden style="margin:4px 0 12px"></div>
       <div class="semcard" id="e-sem"></div>
       <div class="semcard" id="e-tiempos" hidden style="display:block"></div>
       <div class="semcard" id="e-exp" hidden style="display:block"></div>
@@ -355,6 +356,8 @@ function estadoDe(o) {
   if (f) { if (f.estatus === "CANCELADO") return { k: "CANCELADA", t: "Cancelada en filtro", c: "can" };
     if (f.corregir && !f.corregir.hecha && !f.fechaPago) return { k: "CORREGIR", t: "Regresada · corregir", c: "can" };
     if (f.fechaPago) return { k: "PAGADA", t: "Pagada " + fmtD(f.fechaPago), c: "pag" };
+    if (Array.isArray(f.parcialidades) && f.parcialidades.length > 1 && ["VALIDADO", "AUTORIZADO"].includes(f.estatus)) { const P = f.parcialidades, np = P.filter(x => x.fechaPago).length;
+      return { k: "FILTRO", t: np ? "Pagada parcial " + np + "/" + P.length + " · " + M(P.filter(x => x.fechaPago).reduce((a, x) => a + n(x.monto), 0)) : P.some(x => x.fechaLib) ? "Autorizada · pago liberado" : "Autorizada", c: "fil" }; }
     if (f.estatus === "AUTORIZADO") return { k: "FILTRO", t: "Liberada · por pagar", c: "fil" };
     if (f.estatus === "VALIDADO") return { k: "FILTRO", t: "Autorizada", c: "fil" };
     return { k: "FILTRO", t: { PENDIENTE: "En filtro · por autorizar", REVISION: "En revisión de Dirección", SIN_PAGO_CLIENTE: "Espera pago del cliente" }[f.estatus] || "En filtro", c: "fil" }; }
@@ -387,6 +390,7 @@ const editable = o => puedeCapturar() && tiposDe(S.rol).includes(tipoDe(o)) && (
 function cambiosOC(a, b) {
   const out = [], f = v => N2.format(n(v)), clave = l => U(l.desc) + "|" + l.unidad;
   const A = new Map((a.lineas || []).map(l => [clave(l), l])), B = new Map((b.lineas || []).map(l => [clave(l), l]));
+  if (tipoDe(b) === "SUB") { const pt = o => (o.parcialidades || []).map(p => n(p.pct) + "% " + (p.concepto || "") + (p.vobo ? " (VoBo)" : "")).join(" / "); if (pt(a) !== pt(b)) out.push("esquema de pago: " + (pt(a) || "—") + " → " + pt(b)); }
   B.forEach((l, k) => { const x = A.get(k); if (!x) { out.push("+ " + f(l.cant) + " " + l.unidad + " " + l.desc + " a " + M(l.pu)); return; }
     const c = []; if (n(x.cant) !== n(l.cant)) c.push("cant. " + f(x.cant) + "→" + f(l.cant)); if (n(x.pu) !== n(l.pu)) c.push("P.U. " + M(x.pu) + "→" + M(l.pu)); if ((x.partida || "") !== (l.partida || "")) c.push("partida " + x.partida + "→" + l.partida);
     if (c.length) out.push(l.desc + ": " + c.join(", ")); });
@@ -815,6 +819,7 @@ function pintarExp(o) {
     : null;
   box.replaceChildren(h("b", { text: "Expediente de la OC" }),
     h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border-radius:7px;background:" + (comp ? "var(--ok-soft)" : f.fechaPago ? "var(--warn-soft)" : "#fff") },
+      Array.isArray(f.parcialidades) && f.parcialidades.length > 1 ? h("div", { style: "font-size:13px;width:100%" }, ...f.parcialidades.map((p, i) => h("div", {}, "💳 Pago " + (i + 1) + "/" + f.parcialidades.length + " · " + (p.concepto || "") + " " + n(p.pct) + "% · " + M(p.monto) + " · " + (p.fechaPago ? "pagado " + fmtD(p.fechaPago) + (p.banco ? " · " + p.banco : "") : p.fechaLib ? "liberado " + fmtD(p.fechaLib) : "pendiente"), p.comprobante ? h("button", { type: "button", class: "btn light sm", style: "margin-left:8px", onclick: () => CyPago.abrir(sb, p.comprobante).catch(er => emsg(er.message, "bad")) }, "🧾 comprobante") : null))) : null,
       h("span", { style: "font-size:13px", text: f.fechaPago ? "Pago: " + fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (comp ? " · comprobante «" + comp.nombre + "» (" + Math.round((comp.tam || 0) / 1024) + " KB) subido " + fmtD(comp.fecha) : " · sin comprobante todavía") : "Pago: pendiente (el comprobante lo sube Contabilidad al registrar el pago)" }), bComp),
     h("b", { style: "display:block;margin-top:6px", text: "Documentos (se guardan en la plataforma)" }), filaArchivos(o),
     h("div", {}, puede && factDe(o) !== "NO_APLICA" && !archDe(o.folio, "facturaPdf") ? h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px" }, h("button", { type: "button", class: "btn light sm", onclick: () => pedirFactura(o) }, "📧 Pedir factura al proveedor"),
@@ -844,7 +849,7 @@ function docControl(o) {
   const bit = [...((rq || {}).bitacora || []).map(x => Object.assign({ d: rq.id }, x)), ...(o.bitacora || []).map(x => Object.assign({ d: o.folio }, x)), ...(f.bitacora || []).map(x => Object.assign({ d: "Filtro" }, x)), ...((S.EXP[o.folio] || {}).bitacora || []).map(x => Object.assign({ d: "Expediente" }, x)), ...((S.REC[o.folio] || {}).bitacora || []).map(x => Object.assign({ d: "Obra" }, x))].sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
   return h("div", { class: "doc land", style: "padding-bottom:50px" }, cabEmpresa(), h("h2", { text: "Expediente de la orden de compra " + o.folio }),
     h("div", { class: "tb" }, h("table", {}, h("tbody", {}, fila("Proveedor", o.proveedor), fila("Obra", o.obra), fila("Requisición", o.reqId || (o.req ? o.obra + "-" + o.req : "")), o.comparativo ? fila("Comparativo de precios", o.comparativo) : null, fila("Solicita / comprador", (o.solicita || "") + " / " + (o.comprador || "")),
-      fila("Total", M(f.monto) + (f.pagoPor === "ESTRATEGIA" || Number(f.comision) > 0 ? " (estrategia, comisión 5 %)" : " (c/IVA)")), fila("Estatus", estadoDe(o).t), fila("Pago", f.fechaPago ? fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (f.comprobante ? " · comprobante anexo al final" : " · sin comprobante") : "Pendiente"),
+      fila("Total", M(f.monto) + (f.pagoPor === "ESTRATEGIA" || Number(f.comision) > 0 ? " (estrategia, comisión 5 %)" : " (c/IVA)")), fila("Estatus", estadoDe(o).t), Array.isArray(f.parcialidades) && f.parcialidades.length > 1 ? fila("Esquema de pago", f.parcialidades.map((p, i) => (i + 1) + ") " + (p.concepto || "") + " " + n(p.pct) + "% " + M(p.monto) + (p.fechaPago ? " · pagado " + fmtD(p.fechaPago) + (p.banco ? " " + p.banco : "") : " · pendiente") + (p.voboFecha ? " · VoBo obra " + fmtD(p.voboFecha) : "")).join(" | ")) : null, fila("Pago", f.fechaPago ? fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (f.comprobante ? " · comprobante anexo al final" : " · sin comprobante") : "Pendiente"),
       fila("Factura", FACT[factDe(o)][0] + (e.facturaFecha ? " · " + fmtD(e.facturaFecha) : "")), fila("Carpeta en Drive", e.drive || "Sin liga"), fila("Documentos en Drive", DOCS_EXP.filter(([k]) => (e.docs || {})[k]).map(x => x[1]).join(", ") || "Ninguno marcado"),
       fila("Recepción en obra", (recDe(o) || ["—"])[0])))),
     h("h3", { text: "Tiempos (hora del servidor)" }), h("div", { class: "tb" }, h("table", {}, h("tbody", {}, h("tr", {}, ...Object.keys(T).map(k => h("td", { style: "font-weight:700;font-size:10.5px", text: k }))), h("tr", {}, ...Object.values(T).map(v => h("td", { style: "font-size:10.5px", text: v ? fmtTs(v) : "—" })))))),
@@ -884,6 +889,10 @@ function hojaXml(o, m) {
 }
 /* comprobante de pago como hoja(s) del expediente: imagen tal cual; PDF se convierte a imagen (hasta 3 páginas) */
 async function hojasPago(o, f) {
+  /* subcontrato con pagos parciales: una hoja por cada comprobante */
+  if (f && Array.isArray(f.parcialidades) && f.parcialidades.some(p => p.comprobante)) {
+    let out = []; for (const [i, p] of f.parcialidades.entries()) if (p.comprobante) out = out.concat(await hojasPago(Object.assign({}, o, { folio: o.folio + " · pago " + (i + 1) + "/" + f.parcialidades.length + " " + (p.concepto || "") }), { comprobante: p.comprobante, monto: p.monto, fechaPago: p.fechaPago, banco: p.banco }));
+    return out; }
   if (!f || !f.comprobante) return [];
   try { const b = await CyPago.blob(sb, f.comprobante), esPdf = /pdf/i.test(b.type || f.comprobante.tipo) || /\.pdf$/i.test(f.comprobante.nombre || ""), imgs = [];
     if (esPdf) { pdfjsLib.GlobalWorkerOptions.workerSrc = window.CY_PDF_WORKER; const d = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise;
@@ -1104,6 +1113,43 @@ function abrir(folio, aviso, tipo) {
 }
 function emsgSi(t) { const m = $("#e-msg"); if (m.hidden) emsg(t, "warn"); }
 /* dirección de entrega de la obra: sale en la solicitud de cotización y en la OC */
+/* ---------- Esquema de pago de subcontratos: parcialidades libres (anticipo, contra entrega…) ----------
+   Se autoriza la OC una vez; después Dirección libera cada pago y Dulce lo paga por separado.
+   «VoBo» = el residente debe dar visto bueno (trabajo entregado) antes de liberar ese pago. */
+const PARC_DEF = () => [{ concepto: "Anticipo", pct: 50, vobo: false }, { concepto: "Contra entrega", pct: 50, vobo: true }];
+const PARC_PRESETS = [["50 / 50", [50, 50]], ["40 / 60", [40, 60]], ["30 / 70", [30, 70]], ["30 / 40 / 30", [30, 40, 30]]];
+function parcDe(o) { if (tipoDe(o) !== "SUB") return null; if (!Array.isArray(o.parcialidades) || !o.parcialidades.length) o.parcialidades = PARC_DEF(); return o.parcialidades; }
+function parcMontos(o) { const P = parcDe(o) || [], t = totales(o).total; let acc = 0;
+  return P.map((p, i) => { const m = i === P.length - 1 ? Math.round((t - acc) * 100) / 100 : Math.round(t * (n(p.pct) / 100) * 100) / 100; acc += m; return m; }); }
+const parcSuma = o => Math.round((parcDe(o) || []).reduce((a, p) => a + n(p.pct), 0) * 100) / 100;
+function parcTexto(o) { const P = parcDe(o) || []; if (P.length === 1 && n(P[0].pct) === 100) return "PAGO ÚNICO " + String(P[0].concepto || "").toUpperCase();
+  return P.map(p => n(p.pct) + "% " + String(p.concepto || "").toUpperCase()).join(" / "); }
+function parcEstado(o, i) { const f = (S.OCS[o.folio] || {}).parcialidades; const p = Array.isArray(f) ? f[i] : null; if (!p) return "";
+  return p.fechaPago ? "✅ Pagado " + fmtD(p.fechaPago) + (p.banco ? " · " + p.banco : "") : p.estatus === "AUTORIZADO" || p.fechaLib ? "💳 Liberado " + fmtD(p.fechaLib) : p.vobo ? (p.voboFecha ? "👍 VoBo residente " + fmtD(p.voboFecha) : "⏳ Espera VoBo del residente") : "Por liberar"; }
+function pintarParcMontos() { const o = S.ed; if (!o || tipoDe(o) !== "SUB") return; const ms = parcMontos(o);
+  ms.forEach((m, i) => { const c = document.getElementById("parc-m-" + i); if (c) c.textContent = M(m); });
+  const sm = document.getElementById("parc-sum"); if (sm) { const t = parcSuma(o); sm.textContent = "Suma: " + t + " %" + (Math.abs(t - 100) > 0.001 ? " · debe sumar 100 %" : " ✓"); sm.style.color = Math.abs(t - 100) > 0.001 ? "var(--bad)" : "var(--ok)"; } }
+function pintarParc(o) {
+  const box = $("#e-parc"), cf = $("#e-cond-f"), sub = tipoDe(o) === "SUB";
+  if (cf) cf.hidden = sub; box.hidden = !sub; if (!sub) return box.replaceChildren();
+  const P = parcDe(o), ed = editable(o), enF = !!(S.OCS[o.folio] || {}).estatus && !porAutorizar(o);
+  const td = (x, st) => h("td", { style: "padding:5px 6px;border-bottom:1px solid var(--line);" + (st || "") }, x);
+  const filas = P.map((p, i) => { const ci = h("input", { value: p.concepto || "", "aria-label": "Concepto del pago " + (i + 1), placeholder: "Anticipo, contra entrega, estimación 1…", style: "width:100%" }); ci.disabled = !ed; ci.addEventListener("input", () => { p.concepto = ci.value; });
+    const pi = h("input", { value: p.pct ?? "", inputmode: "decimal", "aria-label": "% del pago " + (i + 1), style: "width:70px;text-align:right" }); pi.disabled = !ed; pi.addEventListener("input", () => { p.pct = n(pi.value); pintarParcMontos(); });
+    const vb = h("input", { type: "checkbox", "aria-label": "Requiere visto bueno del residente" }); vb.checked = !!p.vobo; vb.disabled = !ed; vb.addEventListener("change", () => { p.vobo = vb.checked; });
+    return h("tr", {}, td(h("b", { text: String(i + 1) })), td(ci), td(h("span", {}, pi, " %")), td(h("span", { id: "parc-m-" + i, class: "num" }), "text-align:right;font-family:'IBM Plex Mono',monospace"),
+      td(h("label", { style: "display:flex;gap:6px;align-items:center;font-size:12.5px" }, vb, "VoBo del residente")), td(h("span", { style: "font-size:12px;color:var(--muted)", text: enF ? parcEstado(o, i) : "" })),
+      td(ed && P.length > 1 ? h("button", { type: "button", class: "btn bad sm", title: "Quitar este pago", onclick: () => { P.splice(i, 1); pintarParc(o); } }, "✕") : null)); });
+  box.replaceChildren(h("div", { style: "border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)" },
+    h("div", { style: "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px" },
+      h("b", { text: "💳 Esquema de pago del subcontrato" }),
+      ed ? h("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, ...PARC_PRESETS.map(([t, a]) => h("button", { type: "button", class: "btn light sm", onclick: () => { o.parcialidades = a.map((x, k) => ({ concepto: k === 0 ? "Anticipo" : k === a.length - 1 ? "Contra entrega" : "Avance " + k, pct: x, vobo: k > 0 })); pintarParc(o); } }, t)),
+        h("button", { type: "button", class: "btn light sm", onclick: () => { P.push({ concepto: "", pct: Math.max(0, Math.round((100 - parcSuma(o)) * 100) / 100), vobo: true }); pintarParc(o); } }, "+ Pago")) : null),
+    h("div", { style: "font-size:12.5px;color:var(--muted);margin-bottom:6px", text: "Escribe cada pago con su %. Se autoriza la OC una sola vez; luego Dirección libera cada pago por separado y Contabilidad lo paga con su fecha, cuenta y comprobante. Con «VoBo del residente», ese pago no se puede liberar hasta que el residente confirme en la app que el trabajo se entregó." }),
+    h("table", { style: "width:100%;border-collapse:collapse;font-size:13.5px" }, h("thead", {}, h("tr", {}, ...["#", "Concepto", "%", "Monto", "Requisito", enF ? "Estado" : "", ""].map(x => h("th", { style: "text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:4px 6px", text: x })))), h("tbody", {}, ...filas)),
+    h("div", { id: "parc-sum", style: "margin-top:6px;font-weight:700;font-size:13px" })));
+  pintarParcMontos();
+}
 function pintarDir(o) {
   const box = $("#e-dir"); if (!o.obra) { box.replaceChildren(); return; }
   const d = dirObra(o.obra), inp = h("input", { value: d, placeholder: "Calle, número, colonia, municipio, estado, C.P.", style: "flex:1;min-width:280px;min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 10px", "aria-label": "Dirección de la obra" });
@@ -1149,7 +1195,7 @@ function pintarEditor() {
   const set = (id, v) => { const el = $(id); if (v !== undefined) el.value = v ?? ""; el.disabled = !ed; };
   set("#e-obra"); set("#e-sol"); set("#e-comp"); set("#e-pri"); set("#e-req", o.req); set("#e-prov"); set("#e-freq", o.fechaReq); set("#e-ent", entNorm(o.entrega)); set("#e-cond", o.condiciones || "CONTADO"); set("#e-iva", impVal(o)); set("#e-notas", o.notas);
   $("#e-add").hidden = !ed; $("#e-leer").hidden = !ed || !C.leerCotizacion || o.veh;
-  pintarDir(o);
+  pintarDir(o); pintarParc(o);
   if (o.estado === "FILTRO" && ed && !porCorregir(o)) emsgSi("Esta OC está en el filtro «por autorizar»: todavía la puedes cambiar. Al dar «Guardar cambios en el filtro», Dirección verá qué cambió.");
   pintarSem();
   const hist = ((ocFiltro(o) || {}).editada || []);
@@ -1196,11 +1242,12 @@ function pintarTot(i) {
   if (i != null) { const l = o.lineas[i]; const c = document.getElementById("imp-" + i); if (c) c.textContent = M(n(l.cant) * n(l.pu)); }
   const t = totales(o);
   pintarCot();
+  pintarParcMontos();
   $("#e-tot").replaceChildren(h("span", { text: "Subtotal" }), h("b", { text: M(t.sub) }), h("span", { text: t.lbl }), h("b", { text: M(t.iva) }), h("span", { class: "g", text: "Total" }), h("b", { class: "g", text: M(t.total) }));
 }
 function leerForm(filtrar) {
   const o = S.ed, g = id => $(id).value.trim();
-  Object.assign(o, { obra: g("#e-obra"), req: g("#e-req"), solicita: g("#e-sol"), comprador: g("#e-comp"), proveedor: g("#e-prov").toUpperCase(), fechaReq: g("#e-freq"), entrega: g("#e-ent"), prioridad: g("#e-pri"), condiciones: g("#e-cond"), notas: g("#e-notas") }); impAplicar(o, g("#e-iva")); if (!conReq(o)) o.req = "";
+  Object.assign(o, { obra: g("#e-obra"), req: g("#e-req"), solicita: g("#e-sol"), comprador: g("#e-comp"), proveedor: g("#e-prov").toUpperCase(), fechaReq: g("#e-freq"), entrega: g("#e-ent"), prioridad: g("#e-pri"), condiciones: g("#e-cond"), notas: g("#e-notas") }); impAplicar(o, g("#e-iva")); if (!conReq(o)) o.req = ""; if (tipoDe(o) === "SUB") o.condiciones = parcTexto(o);
   o.lineas.forEach(l => { Object.assign(l, { cant: n(l.cant), pu: n(l.pu), desc: String(l.desc || "").trim().toUpperCase(), obs: String(l.obs || "").trim() });
     const pv = String(l.prov || "").trim().toUpperCase(); l.prov = pv ? (S.PROV.find(p => U(p) === U(pv)) || pv) : ""; if (!l.prov) delete l.prov; });
   if (filtrar) o.lineas = o.lineas.filter(l => l.desc || l.pu);
@@ -1305,6 +1352,10 @@ function validarFiltro(o) {
   if (o.obra && !S.OBRAS.includes(o.obra)) return "La obra «" + o.obra + "» no está en el catálogo único de obras.";
   if (falta.length) return "Falta: " + falta.join(", ") + ".";
   const sinPU = o.lineas.filter(l => !(n(l.cant) > 0) || !(n(l.pu) > 0)); if (sinPU.length) return "Faltan cantidad o precio unitario en " + sinPU.length + " renglón(es): " + sinPU.map(l => l.desc).slice(0, 3).join(", ") + ".";
+  if (tipoDe(o) === "SUB") { const P = parcDe(o);
+    if (P.some(p => !String(p.concepto || "").trim())) return "Esquema de pago: falta el concepto de algún pago (anticipo, contra entrega…).";
+    if (P.some(p => !(n(p.pct) > 0))) return "Esquema de pago: cada pago debe tener un % mayor que 0.";
+    if (Math.abs(parcSuma(o) - 100) > 0.001) return "Esquema de pago: los % suman " + parcSuma(o) + " %; deben sumar 100 %."; }
   const cl = o.cotLeida; if (cl && cl.total > 0 && !cl.motivo) { const t = totales(o).total; if (Math.abs(t - cl.total) > cotTol(cl.total)) return "El total de la OC (" + M(t) + ") no cuadra con la cotización del proveedor (" + M(cl.total) + "): diferencia de " + M(r2(t - cl.total)) + ". Corrige los precios o da «Explicar diferencia» junto a los totales."; }
   return null;
 }
@@ -1320,6 +1371,9 @@ async function mandarFiltro(o) {
     oc: o.folio, monto: t.total, subtotal: t.sub, iva: t.com ? 0 : t.iva, comision: t.com ? t.iva : 0, pagoPor: t.com ? "ESTRATEGIA" : "FACTURA", proveedor: o.proveedor, obra: o.obra, division: S.DIV[o.obra] || "HOTELERIA", solicita: o.solicita || o.comprador,
     notas: ({ SE: "Estrategia · ", SUB: "Subcontrato · " }[tipoDe(o)] || "") + (conReq(o) ? "REQ " + (o.req ? o.obra + "-" + String(o.req).padStart(3, "0") : "s/n") + " · " : "") + (t.com ? "Comisión 5 % (pago por estrategia) · " : "") + resumen + " · Compró " + o.comprador, categoria: partidaDominante(o), partidas: porPartida(o),
     prioridad: priDe(o.prioridad).k, fechaReq: o.fechaReq || "", origen: "ORDENES", tipo: tipoDe(o), comprador: o.comprador, codigo: (prev && prev.codigo) || codigoNuevo() });
+  if (tipoDe(o) === "SUB") { const ms = parcMontos(o), ant = Array.isArray(prev && prev.parcialidades) ? prev.parcialidades : [];
+    oc.parcialidades = parcDe(o).map((p, i) => Object.assign({}, ant[i] || {}, { concepto: String(p.concepto || "").trim(), pct: n(p.pct), monto: ms[i], vobo: !!p.vobo }));
+    oc.condiciones = parcTexto(o); }
   if (prev && prev.corregir) { oc.corregir = Object.assign({}, prev.corregir, { hecha: hoy() }); oc.estatus = "PENDIENTE"; oc.fechaAut = ""; }
   if (dif.length) oc.editada = (Array.isArray(prev.editada) ? prev.editada : []).concat([{ fecha: hoy(), hora: new Date().toTimeString().slice(0, 5), por: S.nombre || S.user.email, cambios: dif.join(" · ") }]);
   const r = await sb.from("docs").upsert({ coleccion: "ocs", id: o.folio, data: oc }); if (r.error) throw r.error;
@@ -1419,7 +1473,8 @@ function docOC(o, cot) {
     h("div", { class: "tb" }, h("table", {}, h("thead", {}, h("tr", {}, ...(cot ? ["Descripción", "Fecha prevista", "Cant."] : ["Descripción", "Cant.", "Precio unitario", "Impuestos", "Importe"]).map((x, i) => h("th", { style: i ? "text-align:" + (cot && i === 1 ? "center" : "right") : "", text: x })))), h("tbody", {}, ...filas))),
     cot ? h("p", { style: "margin-top:14px", text: "Favor de cotizar precio unitario sin IVA, vigencia, tiempo de entrega y condiciones de pago, indicando el folio " + o.folio + ". Enviar a " + EMPRESA.mail + "." })
       : h("div", { class: "tots" }, h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: M(t.sub) })), h("div", {}, h("span", { text: t.com ? "Comisión " + iva + "% (sin IVA)" : iva ? "IVA " + iva + "%" : "IVA" }), h("span", { text: M(t.iva) })), h("div", { class: "g" }, h("span", { text: "Total" }), h("span", { text: M(t.total) }))),
-    h("p", { style: "margin-top:16px" }, h("b", { text: "Términos de pago: " }), cot ? "indicar en su cotización" : (o.condiciones || "")),
+    h("p", { style: "margin-top:16px" }, h("b", { text: "Términos de pago: " }), cot ? "indicar en su cotización" : tipoDe(o) === "SUB" ? "" : (o.condiciones || "")),
+    !cot && tipoDe(o) === "SUB" ? h("table", { style: "width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 8px" }, h("tbody", {}, ...(parcDe(o) || []).map((p, i) => h("tr", {}, ...[String(i + 1), p.concepto || "", n(p.pct) + " %", M(parcMontos(o)[i]), p.vobo ? "Contra visto bueno de obra" : ""].map((x, k) => h("td", { style: "border:1px solid #bbb;padding:3px 6px;" + (k === 3 ? "text-align:right" : ""), text: x })))))) : null,
     o.notas ? h("p", {}, h("b", { text: "Notas: " }), o.notas) : null,
     cot ? null : bloqueQR(o),
     cot ? null : h("p", { style: "font-size:11px;color:#666", text: "Facturar a " + EMPRESA.nombre + " S DE RL DE CV (" + EMPRESA.rfc + ") indicando el folio " + o.folio + " y la obra. Sin OC autorizada no procede el pago." }),

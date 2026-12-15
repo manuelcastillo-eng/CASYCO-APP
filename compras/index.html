@@ -167,7 +167,29 @@ class Component extends DCLogic {
     return r.estatus;
   }
   chip(m) { return 'display:inline-block;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;background:' + m.bg + ';color:' + m.fg; }
-  upd(id, patch) { this.setState(s => ({ rows: s.rows.map(r => r.id === id ? Object.assign({}, r, patch) : r) })); if (this.db) this.db.doc('ocs/' + id).update(patch).catch(e => this.dbErr(e)); }
+  upd(id, patch) {
+    /* pagos parciales (subcontratos): el renglón «OC#n» es la parcialidad n de la OC */
+    const k = String(id).indexOf('#');
+    if (k > 0) { const r = this.updParc(String(id).slice(0, k), Number(String(id).slice(k + 1)) - 1, patch); if (r) this.setState({ flash: r, flashPagar: false, undo: null }); return; }
+    this.setState(s => ({ rows: s.rows.map(r => r.id === id ? Object.assign({}, r, patch) : r) })); if (this.db) this.db.doc('ocs/' + id).update(patch).catch(e => this.dbErr(e)); }
+  updParc(baseId, pi, patch) {
+    const doc = __cache['ocs/' + baseId]; if (!doc || !Array.isArray(doc.parcialidades) || !doc.parcialidades[pi]) return 'No se encontró el pago parcial.';
+    const P = doc.parcialidades.map(x => Object.assign({}, x)), PK = ['fechaLib', 'lote', 'fechaPago', 'banco', 'comprobante', 'pagoRegistro', 'pagoRegistroPor', 'libero'];
+    let dp;
+    if (['PENDIENTE', 'REVISION', 'SIN_PAGO_CLIENTE', 'CANCELADO'].indexOf(patch.estatus) >= 0) {
+      if (P.some(x => x.fechaPago)) return 'Esta OC ya tiene pagos parciales registrados: no se puede regresar ni cancelar completa.';
+      P.forEach(x => { delete x.estatus; x.fechaLib = ''; x.lote = ''; });
+      dp = Object.assign({}, patch, { parcialidades: P });
+    } else if (PK.some(f => f in patch)) {
+      const p = P[pi]; PK.forEach(f => { if (f in patch) p[f] = patch[f]; }); if ('estatus' in patch) p.estatus = patch.estatus;
+      dp = { parcialidades: P };
+      if (P.every(x => x.fechaPago)) { const u = P.slice().sort((a, b) => String(a.fechaPago).localeCompare(String(b.fechaPago))).pop();
+        Object.assign(dp, { estatus: 'AUTORIZADO', fechaLib: u.fechaLib || doc.fechaLib || '', fechaPago: u.fechaPago, banco: u.banco || '', pagoRegistro: u.pagoRegistro || '', pagoRegistroPor: u.pagoRegistroPor || '' }, u.comprobante ? { comprobante: u.comprobante } : {}); }
+      else Object.assign(dp, { estatus: 'VALIDADO', fechaPago: '', fechaLib: '', lote: '' });
+    } else dp = patch;
+    if (this.db) this.db.doc('ocs/' + baseId).update(dp).then(() => __aplicar(this)).catch(e => this.dbErr(e));
+    return '';
+  }
   dbErr(e) { this.setState({ dbMsg: 'No se pudo guardar el último cambio (' + ((e && e.code) || 'error') + '). Revisa tu conexión y vuelve a intentarlo.' }); }
   saveObras(map) { if (this.db) this.db.doc('config/obras').set({ map }).catch(e => this.dbErr(e)); }
   setForm(k, v) {
@@ -354,11 +376,11 @@ class Component extends DCLogic {
     const fechaPagoSel = this.state.payDate[id] || hoy;
     const fl = (msg, pag) => this.setState({ flash: msg, flashPagar: !!pag, undo: { id, prev, oc: r.oc } });
     return Object.assign({}, r, {
-      bucket: b, fdiv: /^NAN\d/i.test(String(r.oc || id || '')) ? 'RH' : r.division, chat: window.CyChat ? window.CyChat.info(r.oc) : null,
-      onChat: () => window.CyChat && window.CyChat.abrir(r.oc, { obra: r.obra, proveedor: r.proveedor, montoTxt: this.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r.oc) + '&pdf=1' : '' }),
+      bucket: b, fdiv: /^NAN\d/i.test(String(r.oc || id || '')) ? 'RH' : r.division, chat: window.CyChat ? window.CyChat.info(r._ocBase || r.oc) : null,
+      onChat: () => window.CyChat && window.CyChat.abrir(r._ocBase || r.oc, { obra: r.obra, proveedor: r.proveedor, montoTxt: this.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' }),
       chipLabel: (r.corregir && !r.corregir.hecha && !r.fechaPago) ? 'Regresada a Compras' : M.label, chipStyle: this.chip(M),
       montoTxt: this.money(r.monto), fcTxt: this.fd(r.fechaCaptura), fcCorto: this.fd(r.fechaCaptura).slice(0, 5), faTxt: this.fd(r.fechaAut), flTxt: this.fd(r.fechaLib), loteTxt: r.lote || '', fpTxt: this.fd(r.fechaPago),
-      sel: !!this.state.selLib[id], onSel: (e) => { const on = e.target.checked; this.setState(s => { const m = Object.assign({}, s.selLib); if (on) m[id] = true; else delete m[id]; return { selLib: m }; }); },
+      bloq: !!r._bloq, sel: !r._bloq && !!this.state.selLib[id], onSel: (e) => { if (r._bloq) { e.target.checked = false; this.setState({ flash: '⏳ ' + String(r.oc).split(' · ')[0] + ': este pago espera el visto bueno del residente (trabajo entregado) antes de liberarse.', flashPagar: false, undo: null }); return; } const on = e.target.checked; this.setState(s => { const m = Object.assign({}, s.selLib); if (on) m[id] = true; else delete m[id]; return { selLib: m }; }); },
       fechaPagoSel, onFechaPago: (e) => { const v = e.target.value; this.setState(s => ({ payDate: Object.assign({}, s.payDate, { [id]: v }) })); },
       dias: d === null ? -1 : d, hasAlarm: !!lvl, isCrit: lvl === 'crit', alarmTxt, alarmStyle,
       autoriza: this.AUTORIZA[r.division] || '—',
@@ -392,7 +414,7 @@ class Component extends DCLogic {
           fl(r.oc + ' pagada el ' + this.fd(fp) + ' con ' + bk + ' · pagó ' + this.PAGA[bk] + (comp ? ' · comprobante guardado' : ' · sin comprobante (súbelo después)') + '. Cuenta en la semana de esa fecha.');
         })();
       },
-      pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r.oc) + '&pdf=1' : '',
+      pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '',
       tieneComp: !!r.comprobante, puedeSubirComp: !!r.fechaPago && !r.comprobante && ['direccion', 'contabilidad'].indexOf(this.state.rol) >= 0,
       onVerComp: () => window.CyPago.abrir(sb, r.comprobante).catch(e => this.setState({ flash: 'No se pudo abrir el comprobante: ' + (e.message || e), flashPagar: false, undo: null })),
       onSubirComp: async () => { const d = await window.CyPago.dialogo({ oc: r.oc, proveedor: r.proveedor, monto: this.money(r.monto), fecha: this.fd(r.fechaPago), banco: r.banco, soloArchivo: true }); if (!d || !d.archivo) return;
@@ -413,7 +435,7 @@ class Component extends DCLogic {
       puedeCorregir: this.state.rol === 'direccion' && r.origen === 'ORDENES' && !r.fechaPago && ['PENDIENTE', 'REVISION', 'SIN_PAGO_CLIENTE'].indexOf(r.estatus) >= 0 && !(r.corregir && !r.corregir.hecha),
       onCorregir: async () => { const m = await window.casycoPedir('¿Qué debe corregir Compras en ' + r.oc + '?\n(material, cantidad, precio, proveedor…)', r.notaDir || '', 'Regresar a Compras'); if (m === null) return;
         this.upd(id, { estatus: 'REVISION', fechaAut: '', corregir: { fecha: hoyS, motivo: m.trim(), por: this.state.userEmail || '' } }); fl(r.oc + ' regresada a Compras para corregir. Cuando la actualicen vuelve a «Por autorizar» con sus cambios.'); },
-      ligaOrden: 'ordenes.html?oc=' + encodeURIComponent(r.oc),
+      ligaOrden: 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc),
       onEditar: () => { this.setState({ editId: id, tab: 'captura', formMsg: '', form: { oc: r.oc, monto: String(r.monto), proveedor: r.proveedor, obra: r.obra, division: r.division, solicita: r.solicita, notas: r.notas || '' } }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       puedeRegresar: this.state.rol === 'direccion' && b !== 'PENDIENTE', regresarTxt: b === 'CANCELADO' ? 'Reactivar a por autorizar' : 'Regresar a por autorizar',
       onRegresar: () => { this.upd(id, { estatus: 'PENDIENTE', fechaAut: '', fechaLib: '', lote: '' }); this.setState({ flash: r.oc + ' regresó a «Por autorizar».', flashPagar: false, undo: null }); },
@@ -543,7 +565,7 @@ class Component extends DCLogic {
       return {
         name: o, items, n: items.length, totalTxt: this.money(sum(items)), todos, chkId: 'lib-' + this.slug(o),
         selTxt: selI.length ? selI.length + ' de ' + items.length + ' seleccionadas · ' + this.money(sum(selI)) : 'Ninguna seleccionada',
-        onTodos: (e) => { const on = e.target.checked; this.setState(s => { const m = Object.assign({}, s.selLib); items.forEach(r => { if (on) m[r.id] = true; else delete m[r.id]; }); return { selLib: m }; }); }
+        onTodos: (e) => { const on = e.target.checked; this.setState(s => { const m = Object.assign({}, s.selLib); items.forEach(r => { if (on && !r._bloq) m[r.id] = true; else delete m[r.id]; }); return { selLib: m }; }); }
       };
     });
     const selList = validados.filter(r => r.sel);
@@ -899,7 +921,7 @@ class Component extends DCLogic {
       verLib: () => this.setState({ filtroVista: 'liberar', flash: '' }),
       libObras, libVacia: libObras.length === 0, validadosN: validadosTodos.length, validadosTotTxt: this.money(sum(validadosTodos)), validadosDivN: validados.length,
       selN: selList.length, selTotTxt: this.money(sum(selList)), haySel: selList.length > 0, canLiberar: esDir, liberar,
-      selTodoLib: () => { const m = {}; validados.forEach(r => { m[r.id] = true; }); this.setState({ selLib: m }); }, limpiarSel: () => this.setState({ selLib: {} }),
+      selTodoLib: () => { const m = {}; validados.filter(r => !r._bloq).forEach(r => { m[r.id] = true; }); this.setState({ selLib: m }); }, limpiarSel: () => this.setState({ selLib: {} }),
       ordenChips, lotes: lotes.map(l => ({ v: l })), loteSel, onLote: (e) => this.setState({ ordenLote: e.target.value }),
       ppFilt, ppFiltN: ppFilt.length, ppFiltTotTxt: this.money(ordenTot), repOrden: () => this.setState({ report: 'orden', copiado: '' }),
       semPorPago, semModoPagos: () => this.setState({ semModo: 'pagos' }), semModoOcs: () => this.setState({ semModo: 'ocs' }),
@@ -1238,7 +1260,7 @@ ${(v.libObras || []).map((o) => html`
 <tbody>
 ${(o.items || []).map((r) => html`
 <tr style="${r.sel ? 'background: #EEF7F5' : ''}">
-<td><input type="checkbox" aria-label="${'Liberar ' + r.oc}" checked="${r.sel}" onChange="${r.onSel}" style="width: 22px; height: 22px" /></td>
+<td><input type="checkbox" aria-label="${'Liberar ' + r.oc}" checked="${r.sel}" disabled="${r.bloq}" title="${r.bloq ? 'Espera el visto bueno del residente' : ''}" onChange="${r.onSel}" style="width: 22px; height: 22px" /></td>
 <td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
 <td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.chatHtml(r, false)}</td>
 <td style="font-size: 12px">${r.solicita}</td>
@@ -1255,7 +1277,7 @@ ${(o.items || []).map((r) => html`
 `)}
 </div>
 ${v.canLiberar && !v.libVacia ? html`
-<div class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #15171C; color: #F3F2EE; border-radius: 8px; padding: 12px 16px; box-shadow: 0 -4px 16px rgba(0,0,0,0.15)">
+<div class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #15171C; color: #F3F2EE; border-radius: 8px; padding: 12px 16px; margin-bottom: 78px; box-shadow: 0 -4px 16px rgba(0,0,0,0.15)">
 <div><div style="font-size: 13px; color: #C9C7BF">Seleccionado para pagar</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 600">${v.selTotTxt} <span style="font-size: 13px; font-weight: 400">· ${v.selN} OCs</span></div></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button type="button" onClick="${v.selTodoLib}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8A8D94; border-radius: 6px; background: transparent; color: #F3F2EE; font: inherit; font-size: 14px; cursor: pointer">Seleccionar todo</button>
@@ -1997,11 +2019,32 @@ const dbAdapter = {
 };
 
 const uniq = (arr) => Array.from(new Set(arr.filter(Boolean))).sort();
+/* Pagos parciales de subcontratos (anticipo / contra entrega…): ya autorizada la OC, cada parcialidad es un renglón
+   «OC · 1/2 Anticipo 50%» que se libera y se paga por separado (con su fecha, cuenta y comprobante). */
+function __expandir(r) {
+  const P = r.parcialidades;
+  if (!Array.isArray(P) || P.length < 2 || r.estatus === 'CANCELADO') return [r];
+  if (!(['VALIDADO', 'AUTORIZADO'].indexOf(r.estatus) >= 0 || r.fechaPago || P.some(p => p && (p.fechaLib || p.fechaPago)))) return [r];
+  const base = r.oc || r.id, tot = Number(r.monto) || 0, N = P.length;
+  return P.map((p, i) => {
+    const m = Number(p.monto) || 0, f = tot ? m / tot : 0, pag = !!p.fechaPago, lib = p.estatus === 'AUTORIZADO' || !!p.fechaLib;
+    const bloq = !pag && !lib && !!p.vobo && !p.voboFecha;
+    const esc = v => v == null || v === '' ? v : Math.round(Number(v) * f * 100) / 100;
+    const part = r.partidas && typeof r.partidas === 'object' ? Object.keys(r.partidas).reduce((a, k) => { const v = Number(r.partidas[k]); a[k] = isNaN(v) ? r.partidas[k] : Math.round(v * f * 100) / 100; return a; }, {}) : r.partidas;
+    return Object.assign({}, r, {
+      id: r.id + '#' + (i + 1), _base: r.id, _ocBase: base, _pi: i, _parc: true, _bloq: bloq,
+      oc: base + ' · ' + (i + 1) + '/' + N + ' ' + (p.concepto || 'Pago') + ' ' + (Number(p.pct) || 0) + '%' + (bloq ? ' · ⏳ espera VoBo del residente' : p.voboFecha && !pag ? ' · ✅ VoBo ' + String(p.voboFecha).split('-').reverse().join('/') : ''),
+      monto: m, subtotal: esc(r.subtotal), iva: esc(r.iva), comision: esc(r.comision), partidas: part,
+      estatus: pag || lib ? 'AUTORIZADO' : 'VALIDADO', fechaLib: p.fechaLib || '', lote: p.lote || '', libero: p.libero || '',
+      fechaPago: p.fechaPago || '', banco: p.banco || '', comprobante: p.comprobante || null, pagoRegistro: p.pagoRegistro || '', pagoRegistroPor: p.pagoRegistroPor || ''
+    });
+  });
+}
 function __aplicar(c) {
   const rows = [], deposits = [], persHist = [], proveedoresCat = [], solicitantesCat = [], chats = []; let obras = null;
   Object.keys(__cache).forEach(k => {
     const [col, id] = __split(k), d = __cache[k];
-    if (col === 'ocs') rows.push(Object.assign({}, d, { id }));
+    if (col === 'ocs') __expandir(Object.assign({}, d, { id })).forEach(x => rows.push(x));
     else if (col === 'chatoc') chats.push(Object.assign({}, d, { id }));
     else if (col === 'depositos') { /* depósitos a mano: ya no se usan; los cobros vienen de Administración de obra */ }
     else if (col === 'personal') persHist.push(Object.assign({}, d, { hid: id }));
@@ -2081,7 +2124,7 @@ async function arrancar(session) {
   __inst.setState({ rol: sinFuncion ? 'direccion' : ((rr && !rr.error && rr.data) ? rr.data : '') });
   if (rr && rr.data === 'direccion') window.__rolesApi.cargar();
   if (window.CyChat) window.CyChat.init({ sb, email: session.user.email || '', rol: __inst.state.rol, alCambiar: () => __inst && __inst.forceUpdate(),
-    ctxDe: (oc) => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === String(oc).toUpperCase()); return r ? { obra: r.obra, proveedor: r.proveedor, montoTxt: __inst.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r.oc) + '&pdf=1' : '' } : null; } });
+    ctxDe: (oc) => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === String(oc).toUpperCase()); return r ? { obra: r.obra, proveedor: r.proveedor, montoTxt: __inst.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' } : null; } });
   irHash(); __render();
   if (!__arrancada) { __arrancada = true; await __cargarDatos(__inst); }
 }

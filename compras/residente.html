@@ -232,7 +232,14 @@ function render() {
       h("div", {}, h("div", { class: "t" }, h("b", { text: x.oc || "" }), h("span", { text: x.obra || "" })),
         h("div", { text: x.proveedor || "" }), h("div", { class: "sub", text: [x.solicita ? "Solicitó " + x.solicita : "", x.notas || ""].filter(Boolean).join(" · ") }),
         h("div", { class: "m" }, MXN.format(imp(x)), x.parte != null ? h("span", { class: "sub", text: "  (parte de " + MXN.format(Number(x.monto) || 0) + ")" }) : null),
-        p === 0 && et ? h("div", { class: "sub", style: "color:var(--warn);font-weight:700", text: et }) : null),
+        p === 0 && et ? h("div", { class: "sub", style: "color:var(--warn);font-weight:700", text: et }) : null,
+        x.parc_idx ? h("div", { class: "sub", style: "margin-top:4px" }, "💳 Pago " + x.parc_idx + " de " + x.parc_total + " del subcontrato" + (x.parc_pct != null ? " (" + Number(x.parc_pct) + " %)" : "")) : null,
+        x.parc_vobo && x.parc_vobo_fecha ? h("div", { class: "sub", style: "color:var(--ok);font-weight:700", text: "👍 Visto bueno " + fmtD(x.parc_vobo_fecha) + (x.parc_vobo_por ? " · " + x.parc_vobo_por : "") }) : null,
+        x.parc_vobo && !x.parc_vobo_fecha && p === 1 ? h("div", { style: "margin-top:6px" }, h("div", { class: "sub", style: "color:var(--warn);font-weight:700;margin-bottom:4px", text: "⏳ Este pago se libera hasta que confirmes que el trabajo se entregó." }),
+          h("button", { type: "button", class: "btn sm", onclick: async ev => { const nota = prompt("Visto bueno · " + x.oc + "\n\n¿El trabajo ya se entregó y está bien? Escribe una nota (opcional) y da Aceptar.", ""); if (nota === null) return;
+            ev.target.disabled = true; const r = await sb.rpc("oc_vobo", { p_folio: String(x.oc).split(" · ")[0], p_pago: x.parc_idx, p_nota: nota });
+            if (r.error) { ev.target.disabled = false; alert(/oc_vobo/.test(r.error.message || "") ? "Falta correr el SQL 29 en Supabase." : r.error.message); return; }
+            const q = await sb.rpc("res_compras"); if (!q.error) L = q.data || []; render(); } }, "👍 Dar visto bueno (trabajo entregado)")) : null),
       h("div", { class: "steps" }, st(0, "Subida por Compras", fmtD(x.fecha_captura)), st(1, "Autorizada", fmtD(x.fecha_aut)), st(2, "Liberada para pago", fmtD(x.fecha_lib)), st(3, "Pagada", fmtD(x.fecha_pago)))); }));
 }
 (async () => {
