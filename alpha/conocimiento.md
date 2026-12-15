@@ -53,6 +53,12 @@ Este archivo es lo que Alpha sabe de la app. Para enseñarle algo nuevo, se edit
 - La app dice qué falta: comprador, obra, quién solicita, proveedor, renglones, cantidad o precio unitario, o la dirección de la obra (en compras P se captura junto a la obra).
 - El proveedor debe estar dado de alta en Catálogos (nombre, razón social, RFC, banco, CLABE).
 - Si se leyó la cotización y el total de la OC no cuadra con el de la cotización, hay que corregir precios o dar «Explicar diferencia».
+### Subcontratos con pagos parciales (anticipo / contra entrega)
+- En una OC de subcontrato (OC-<obra>-###) aparece «💳 Esquema de pago del subcontrato»: se ponen los pagos con su % (trae 50/50; botones 40/60, 30/70, 30/40/30 y «+ Pago»). Deben sumar 100 %.
+- Cada pago puede pedir «VoBo del residente»: ese pago no se puede liberar hasta que el residente confirme en «Compras de mi obra» con «👍 Dar visto bueno (trabajo entregado)».
+- Dirección autoriza la OC una sola vez. Después, en «Autorizado · liberar» aparece un renglón por pago (ej. «OC-GP42-100 · 1/2 Anticipo 50%») y se libera cada uno cuando toca.
+- Contabilidad paga cada pago por separado con su fecha, cuenta y comprobante. La OC queda «Pagada parcial 1/2» y pasa a «Pagada» con el último pago.
+- En el expediente de la OC salen todos los pagos con sus comprobantes.
 ### Materialización (expediente de una OC)
 - Compras → menú «Requisiciones y órdenes» → «📦 Materialización». Busca la OC por folio, obra o proveedor.
 - Ahí se ve el expediente completo: requisición, cotización, OC, autorización, comprobante de pago, factura PDF/XML, recepción en obra y conversación del chat. Botón para imprimir/guardar todo en PDF.
