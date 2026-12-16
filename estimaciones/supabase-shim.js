@@ -215,11 +215,13 @@ const downloads = { save: async ({ filename, data }) => {
 const user = {
   id: async () => { await ready; return session.user.id; },
   /* Dirección / Contabilidad = administradores; encargados de obra = rol_est "residente" (solo cargan y ven sus cargas) */
-  canEdit: async () => { await ready; return me.rol_est !== "residente"; },
+  /* «consulta» (ej. Fer Gutiérrez): ve todo el módulo y carga carátulas, pero no valida, no registra pagos, no edita ni elimina (SQL 34) */
+  canEdit: async () => { await ready; return me.rol_est !== "residente" && me.rol_est !== "consulta"; },
   esResidente: async () => { await ready; return me.rol_est === "residente"; },
+  esConsulta: async () => { await ready; return me.rol_est === "consulta"; },
   isOwner: async () => { await ready; return true; },
   can: async () => { await ready; return true; },
-  me: async () => { await ready; return { id: session.user.id, name: me.nombre || "", email: me.email || session.user.email, isOwner: me.rol_est !== "residente", canEdit: me.rol_est !== "residente" }; },
+  me: async () => { await ready; return { id: session.user.id, name: me.nombre || "", email: me.email || session.user.email, isOwner: me.rol_est !== "residente" && me.rol_est !== "consulta", canEdit: me.rol_est !== "residente" && me.rol_est !== "consulta" }; },
   profiles: async ids => { const o = {}; [].concat(ids || []).forEach(i => o[i] = { id: i, name: "" }); return o; }
 };
 

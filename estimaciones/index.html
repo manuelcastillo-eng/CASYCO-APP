@@ -345,6 +345,7 @@ body.firmando .sign-panel{display:flex}
 body.firmando #drop,body.firmando #file-list,body.firmando #mode,body.firmando #view-firmar .form,body.firmando #manual-extra,body.firmando #bulk-panel{display:none!important}
 body:not(.firmando) #merge-wrap{display:none}
 body.residente .admin-only{display:none!important}
+body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.consulta #btn-edo-concept{display:none!important}
 .chip.Cargada{background:var(--warn-soft);color:var(--warn)}
 .chip.Revisada{background:var(--accent-soft);color:var(--accent)}
 .res-ok{border:1px solid var(--ok);background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:12px 14px;font-weight:600}
@@ -353,6 +354,10 @@ body.residente .admin-only{display:none!important}
 .exp-doc table{width:100%;border-collapse:collapse;font-size:12px}.exp-doc th,.exp-doc td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;vertical-align:top}
 .exp-doc th{background:#f3f3f2;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}.exp-doc td.r,.exp-doc th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .exp-doc tfoot td{font-weight:700;border-top:2px solid #151515}
+/* «Todas las obras»: cada parte en su hoja carta horizontal, como sale impresa */
+.exp-doc.hojas{background:transparent;border:0;padding:0;align-items:center;gap:24px}
+.exp-doc.hojas>.cg{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.45in .5in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12)}
+.exp-doc.hojas.solo>.cg-page{display:none}
 .exp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;font-size:13px}.exp-kv span{display:block;color:#666;font-size:11px}
 .exp-firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;text-align:center;font-size:12px}.exp-firmas div{border-top:1px solid #151515;padding-top:6px}
 
@@ -381,7 +386,7 @@ body.residente .admin-only{display:none!important}
 .res-check{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
 @media print{body.imprimiendo .cy-top,body.imprimiendo main>section:not(#view-exp),body.imprimiendo .noprint,body.imprimiendo #cy-salir{display:none!important}
   body.imprimiendo,body.imprimiendo .wrap{background:#fff!important;padding:0!important;max-width:none!important}body.imprimiendo .exp-doc{border:0;padding:0}
-  body.imprimiendo .exp-doc tr{break-inside:avoid}@page{size:letter landscape;margin:12mm}}
+  body.imprimiendo .exp-doc.hojas>.cg{width:auto;min-height:0;padding:0;border:0;box-shadow:none}body.imprimiendo .exp-doc tr{break-inside:avoid}@page{size:letter landscape;margin:12mm}}
 .brand-mark.dic{background:#111;border-radius:8px;display:grid;place-items:center;padding:4px 6px;width:auto!important}.brand-mark.dic img{height:26px;width:auto;filter:invert(1);display:block}
 .top{border-bottom:3px solid #111}
 /* estado de cuenta por obra */
@@ -589,7 +594,7 @@ body.residente .admin-only{display:none!important}
     <section id="view-exp" hidden>
       <div class="view-head noprint">
         <div><div class="eyebrow">Expediente completo</div><h2 id="exp-title">Expediente de obra</h2></div>
-        <div class="actions"><button class="btn" type="button" id="exp-back">← Volver a Obras</button><button class="btn" type="button" id="exp-copy" hidden>Copiar resumen</button><button class="btn primary" type="button" id="exp-print">Imprimir / guardar PDF</button></div>
+        <div class="actions"><button class="btn" type="button" id="exp-back">← Volver a Obras</button><button class="btn" type="button" id="exp-copy" hidden>Copiar resumen</button><button class="btn" type="button" id="exp-solo" hidden>Solo resumen</button><button class="btn primary" type="button" id="exp-print">Imprimir / guardar PDF</button></div>
       </div>
       <div id="exp-doc" class="exp-doc"></div>
     </section>
@@ -822,7 +827,7 @@ function h(tag, attrs, ...kids) {
 
 /* ---------- estado ---------- */
 const S = { files: [], scale: 1, busy: false, lastOut: [], descTouched: false, signRec: null };
-let ES_RES = false, MI_ID = null, MI_NOMBRE = "";
+let ES_RES = false, ES_CON = false, MI_ID = null, MI_NOMBRE = "";
 let db = null, assets = null, downloads = null;
 /* Los PDF solo se leen para sacar los datos; no se guardan en Supabase (la base se queda con puros datos).
    La firma de Manuel (config/firma.png) sí sigue en Storage. Para volver a guardar PDFs, cambia a true. */
@@ -1440,9 +1445,9 @@ $("#btn-sign").addEventListener("click", async () => {
     let saved = false;
     if (db) {
       try { await db.collection("estimaciones").add(rec); saved = true; } catch (e) { console.error(e); }
-      if (ES_RES) {} else if (!obraOf(obra)) await upsertCat("obras", obra, { residente, alias: S.obraOriginal && norm(S.obraOriginal) !== norm(obra) ? [S.obraOriginal] : [] });
+      if (ES_RES || ES_CON) {} else if (!obraOf(obra)) await upsertCat("obras", obra, { residente, alias: S.obraOriginal && norm(S.obraOriginal) !== norm(obra) ? [S.obraOriginal] : [] });
       else if (S.obraOriginal && !obraOf(S.obraOriginal)) { const o = obraOf(obra); try { await db.doc(`obras/${o.id}`).update({ alias: [...(o.alias || []), S.obraOriginal] }); } catch (e) {} }
-      if (!ES_RES) await upsertCat("residentes", residente, { obra });
+      if (!ES_RES && !ES_CON) await upsertCat("residentes", residente, { obra });
     }
     const label = `${rec.descripcion}${obra ? " · " + obra : ""}`;
     if (saved) { resetAll(true); avisoCargada(label, rec.total); setStatus("ok", `${label} cargada. Queda en el registro como «Por revisar».`); }
@@ -1478,18 +1483,18 @@ async function registrarManual() {
     const comp = $("#m-comp").files[0];
     if (GUARDAR_PDF && comp && assets) { try { const a = await assets.upload(comp); archivos.push({ nombre: comp.name, assetId: a.id, url: a.url, firmas: 0 }); } catch (e) { console.warn(e); } }
     const forma = $("#m-forma").value;
-    const pagos = !ES_RES && $("#m-pagado").checked ? [{ fecha: $("#m-fpago").value || null, monto: m.total, forma, banco: forma === "Efectivo" ? "EFECTIVO" : "", factura: $("#m-factura").value.trim().toUpperCase() }] : [];
+    const pagos = !ES_RES && !ES_CON && $("#m-pagado").checked ? [{ fecha: $("#m-fpago").value || null, monto: m.total, forma, banco: forma === "Efectivo" ? "EFECTIVO" : "", factura: $("#m-factura").value.trim().toUpperCase() }] : [];
     const residente = $("#f-residente").value.trim();
     const rec = { tipoReg: "concepto", manual: true, obra, residente, numero, tipo, descripcion: desc, periodo: $("#f-periodo").value.trim(), fechaDoc: $("#f-fecha").value.trim(),
       fechaRegistro: $("#f-fechareg").value || today(), monto: m.monto, amortizacion: m.amortizacion, fondo: m.fondo, sanciones: m.sanciones, retencion: m.retencion, ivaTasa: num($("#f-ivatasa").value),
-      subtotal: m.subtotal, iva: m.iva, total: m.total, pagos, estado: ES_RES ? "Cargada" : "Registrada", notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(),
+      subtotal: m.subtotal, iva: m.iva, total: m.total, pagos, estado: ES_RES || ES_CON ? "Cargada" : "Registrada", notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(),
       cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString() };
     await db.collection("estimaciones").add(rec);
-    if (!ES_RES) { if (!obraOf(obra)) await upsertCat("obras", obra, { residente }); if (residente) await upsertCat("residentes", residente, { obra }); }
+    if (!ES_RES && !ES_CON) { if (!obraOf(obra)) await upsertCat("obras", obra, { residente }); if (residente) await upsertCat("residentes", residente, { obra }); }
     resetAll(true); $("#m-pagado").checked = false; $("#m-comp").value = "";
     $("#f-obra").value = obra; $("#f-tipo").value = tipo; $("#f-fechareg").value = today(); $("#m-fpago").value = today(); S.descTouched = false; autoDesc(); applyObraCatalog();
     setStatus("ok", `${desc} de ${obra} registrado: ${MXN.format(m.total)}${pagos.length ? ` (pagado, ${forma.toLowerCase()})` : " por cobrar"}.`);
-    if (ES_RES) avisoCargada(`${desc} · ${obra}`, m.total);
+    if (ES_RES || ES_CON) avisoCargada(`${desc} · ${obra}`, m.total);
   } catch (e) { console.error(e); setStatus("err", "No se pudo registrar: " + (e.message || e)); }
   finally { S.busy = false; updateSignBtn(); }
 }
@@ -1517,7 +1522,7 @@ function pedirPdf() {
   return new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf,.pdf"; i.multiple = true;
     i.onchange = () => res([...i.files]); i.addEventListener("cancel", () => res([])); i.click(); });
 }
-async function firmarRegistro(r) {
+async function firmarRegistro(r) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   const pdfs = (r.archivos || []).filter(a => a.url && /\.pdf$/i.test(a.nombre || "") || (a.url && !/\.(png|jpe?g)$/i.test(a.nombre || "")));
   if (!window.pdfjsLib || !window.PDFLib) { regStatus("err", "No cargó el lector de PDF. Recarga la página."); return; }
   let locales = null;
@@ -1590,7 +1595,7 @@ function renderMisCargas() {
   box.hidden = !ES_RES; if (!ES_RES) return;
   const mine = RECS.filter(r => r.cargadaPorId && r.cargadaPorId === MI_ID).sort(sortRecs).slice(0, 40);
   ul.replaceChildren(...(mine.length ? mine.map(r => h("li", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)" },
-    h("span", { class: "num", text: fmtD(r.fechaRegistro) }), h("b", { text: r.obra || "—" }), h("span", { class: "grow", text: descOf(r) }),
+    h("span", { class: "num", text: fmtD(r.fechaRegistro) }), h("b", { text: canonObra(r.obra) || "—" }), h("span", { class: "grow", text: descOf(r) }),
     h("span", { class: "chip " + (r.estado === "Cargada" ? "Cargada" : "Revisada"), text: revTxt(r) }),
     h("span", { class: "chip " + (cobro(r) === "Pagada" ? "Pagada" : cobro(r) === "Parcial" ? "Parcial" : "Firmada"), text: pagoTxt(r) }))) : [h("li", { class: "t-sub" }, "Todavía no has cargado estimaciones.")]));
   cargarCobranza();
@@ -1719,14 +1724,14 @@ function renderReg() {
   for (const r of rows) {
     const st = cobro(r), pg = pagadoAl(r), pend = pendiente(r);
     const pdfs = (r.archivos || []).filter(a => a.url).map(a => h("button", { class: "btn sm", title: a.nombre, onclick: () => downloadAsset(a) }, r.archivos.length > 1 ? (rank(a.nombre) === 0 ? "Carátula" : rank(a.nombre) === 1 ? "Cuerpo" : "PDF") : "PDF"));
-    const del = h("button", { class: "btn sm danger" }, "Eliminar"); let armed = null;
+    const del = h("button", { class: "btn sm danger w" }, "Eliminar"); let armed = null;
     del.addEventListener("click", async () => {
       if (!armed) { del.classList.add("armed"); del.textContent = "¿Seguro?"; armed = setTimeout(() => { armed = null; del.classList.remove("armed"); del.textContent = "Eliminar"; }, 4000); return; }
       clearTimeout(armed); await removeRec(r);
     });
     body.append(h("tr", {},
       h("td", { class: "num", text: fmtD(r.fechaRegistro) }),
-      h("td", {}, h("div", { class: "t-obra", text: r.obra || "—" })),
+      h("td", {}, h("div", { class: "t-obra", text: canonObra(r.obra) || "—" })),
       h("td", {}, h("div", { class: "estno", text: descOf(r) }), r.periodo ? h("div", { class: "t-sub", text: r.periodo }) : null),
       h("td", {}, r.residente || "—", r.cargadaPor && norm(r.cargadaPor) !== norm(r.residente) ? h("div", { class: "t-sub", text: "cargó " + r.cargadaPor }) : null),
       h("td", { class: "r num", text: money(r.monto) }), h("td", { class: "r num", text: money(r.amortizacion) }), h("td", { class: "r num", text: money(r.fondo) }), h("td", { class: "r num", text: r.retencion ? MXN.format(r.retencion) : "—" }),
@@ -1735,14 +1740,14 @@ function renderReg() {
       h("td", {}, h("span", { class: "chip " + (st === "Por cobrar" ? "Firmada" : st), text: st }), h("div", { style: "margin-top:3px" }, h("span", { class: "chip " + (r.estado === "Cargada" ? "Cargada" : "Revisada"), text: revTxt(r) })), atrasado(r) ? h("div", { style: "margin-top:3px" }, h("span", { class: "chip atraso", text: `Atraso ${atraso(r)} días` })) : null),
       h("td", {}, h("div", { class: "row-actions" }, pdfs.length ? pdfs : h("span", { class: "t-sub", text: "—" }))),
       h("td", {}, h("div", { class: "row-actions" },
-        (r.archivos || []).some(a => a.url) && r.estado !== "Firmada" ? h("button", { class: "btn sm primary", onclick: () => firmarRegistro(r) }, "Firmar") : null,
-        r.estado === "Cargada" ? h("button", { class: "btn sm", title: "Marcar como revisada sin firmar", onclick: async () => { if (await upd(r.id, { estado: "Revisada", revisadaPor: MI_NOMBRE, revisadaEn: new Date().toISOString() })) regStatus("ok", `${descOf(r)} · ${r.obra} revisada.`); } }, "Validar") : null,
-        h("button", { class: "btn sm", onclick: () => openPago(r) }, "Pago"), h("button", { class: "btn sm", onclick: () => openEdit(r) }, "Editar"), del))));
+        (r.archivos || []).some(a => a.url) && r.estado !== "Firmada" ? h("button", { class: "btn sm primary w", onclick: () => firmarRegistro(r) }, "Firmar") : null,
+        r.estado === "Cargada" ? h("button", { class: "btn sm w", title: "Marcar como revisada sin firmar", onclick: async () => { if (await upd(r.id, { estado: "Revisada", revisadaPor: MI_NOMBRE, revisadaEn: new Date().toISOString() })) regStatus("ok", `${descOf(r)} · ${r.obra} revisada.`); } }, "Validar") : null,
+        h("button", { class: "btn sm w", onclick: () => openPago(r) }, "Pago"), h("button", { class: "btn sm w", onclick: () => openEdit(r) }, "Editar"), del))));
   }
 }
 ["#q", "#flt-cliente", "#flt-obra", "#flt-res", "#flt-estado", "#flt-rev"].forEach(id => $(id).addEventListener("input", renderReg));
-async function upd(id, patch, setter = regStatus) { if (!db) return false; try { await db.doc("estimaciones/" + id).update(patch); return true; } catch (e) { setter("err", "No se guardó el cambio: " + (e.message || e.code)); return false; } }
-async function removeRec(r) {
+async function upd(id, patch, setter = regStatus) { if (ES_CON) { setter("err", "Tu acceso es de solo consulta."); return false; } if (!db) return false; try { await db.doc("estimaciones/" + id).update(patch); return true; } catch (e) { setter("err", "No se guardó el cambio: " + (e.message || e.code)); return false; } }
+async function removeRec(r) { if (ES_CON) return;
   if (!db) return;
   try {
     await db.doc("estimaciones/" + r.id).delete();
@@ -1758,7 +1763,7 @@ async function downloadAsset(a) {
 /* editar / nuevo concepto */
 let editing = null;
 const E_MONEY = { monto: "#e-monto", amortizacion: "#e-amort", fondo: "#e-fondo", sanciones: "#e-sanc", retencion: "#e-ret", subtotal: "#e-subtotal", iva: "#e-iva", total: "#e-total" };
-function openEdit(r, preset) {
+function openEdit(r, preset) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   editing = r || null;
   const d = r || preset || {};
   $("#dlg-title").textContent = r ? "Editar registro" : "Nuevo concepto manual";
@@ -1815,16 +1820,16 @@ let pagoRec = null;
 function botonesFactura(p) { const b = (m, t) => m && m.path ? h("button", { type: "button", class: "btn sm", title: "Ver " + (m.nombre || t), onclick: () => verFactura(m) }, t) : null;
   return [b(p.facturaPdf, "📄 PDF"), b(p.facturaXml, "🧾 XML")].filter(Boolean); }
 async function verFactura(m) { try { const bl = await window.casycoArchivos.blob(m.path); await window.CyPago.ver(bl, m.nombre); } catch (e) { alert("No se pudo abrir la factura: " + (e.message || e)); } }
-function adjuntarFactura(r, i) {
+function adjuntarFactura(r, i) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   const inp = h("input", { type: "file", accept: ".pdf,.xml,application/pdf,text/xml", multiple: true });
   inp.addEventListener("change", async () => { const fs = [...inp.files]; if (!fs.length) return; const pagos = (r.pagos || []).map(x => Object.assign({}, x)), p = pagos[i];
     try { for (const f of fs) { const m = await window.casycoArchivos.subirFactura(r.id, f); if (/\.xml$/i.test(f.name)) p.facturaXml = m; else p.facturaPdf = m; } }
     catch (e) { alert("No se pudo subir: " + (e.message || e)); return; }
     if (await upd(r.id, { pagos })) { r.pagos = pagos; openPago(r); regStatus("ok", "Factura guardada en el pago de " + descOf(r) + ". Ya la ven los residentes de la obra."); } });
   inp.click(); }
-function openPago(r) {
+function openPago(r) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   pagoRec = r;
-  $("#pago-sub").textContent = `${r.obra || ""} · ${descOf(r)} — total ${money(r.total)}, por cobrar ${MXN.format(Math.max(0, pendiente(r)))}`;
+  $("#pago-sub").textContent = `${canonObra(r.obra) || ""} · ${descOf(r)} — total ${money(r.total)}, por cobrar ${MXN.format(Math.max(0, pendiente(r)))}`;
   const ul = $("#pago-list"); ul.replaceChildren();
   (r.pagos || []).forEach((p, i) => ul.append(h("li", {}, h("span", { class: "num", text: p.fecha ? fmtD(p.fecha) : "Sin fecha" }), h("span", { class: "chip " + formaOf(p).toLowerCase(), text: formaOf(p) }), h("span", { class: "num grow", text: MXN.format(num(p.monto) || 0) }),
     h("span", { class: "t-sub", text: [p.banco, p.factura].filter(Boolean).join(" · ") }), ...botonesFactura(p),
@@ -1857,7 +1862,7 @@ $("#btn-csv").addEventListener("click", async () => {
   const rows = filtered();
   const esc = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const head = ["Fecha registro", "Obra", "Descripción", "No.", "Tipo", "Residente", "Periodo", "Monto estimación", "Amortización", "Fondo de garantía", "Sanciones", "Material suministrado", "Subtotal", "IVA", "Total con IVA", "Pagado", "Por cobrar", "Cobro", "Última fecha de pago", "Banco", "Factura", "Notas"];
-  const lines = [head.join(",")].concat(rows.map(r => { const lp = lastPago(r) || {}; return [fmtD(r.fechaRegistro), r.obra, descOf(r), r.numero, r.tipo, r.residente, r.periodo, r.monto, r.amortizacion, r.fondo, r.sanciones, r.retencion, r.subtotal, r.iva, r.total, r2(pagadoAl(r)), Math.max(0, pendiente(r)), cobro(r), fmtD(lp.fecha), lp.banco, lp.factura, r.notas].map(esc).join(","); }));
+  const lines = [head.join(",")].concat(rows.map(r => { const lp = lastPago(r) || {}; return [fmtD(r.fechaRegistro), canonObra(r.obra), descOf(r), r.numero, r.tipo, r.residente, r.periodo, r.monto, r.amortizacion, r.fondo, r.sanciones, r.retencion, r.subtotal, r.iva, r.total, r2(pagadoAl(r)), Math.max(0, pendiente(r)), cobro(r), fmtD(lp.fecha), lp.banco, lp.factura, r.notas].map(esc).join(","); }));
   await saveFile("registro_estimaciones.csv", "﻿" + lines.join("\n"), false, regStatus);
 });
 
@@ -1941,7 +1946,7 @@ function renderEdo() {
       h("td", {}, i.desc, " ", i.nueva ? h("span", { class: "chip nueva", text: "Nueva" }) : null, i.atraso > ATRASO_DIAS ? h("span", { class: "chip atraso", text: `Atraso ${i.atraso} días` }) : null),
       h("td", { class: "r num", text: money0(i.pagado) }), h("td", { class: "r num", text: money0(i.porCobrar) }),
       h("td", { class: "num", text: fmtD(i.fecha) }), h("td", { text: i.banco }), h("td", { text: i.factura }),
-      h("td", {}, h("button", { class: "btn sm", onclick: () => openPago(i.r) }, "Pago")))));
+      h("td", {}, h("button", { class: "btn sm w", onclick: () => openPago(i.r) }, "Pago")))));
     grid.append(h("div", { class: "obra-block" },
       h("h4", {}, o.nombre, h("span", { text: `${o.items.length} concepto${o.items.length === 1 ? "" : "s"}` }), h("button", { class: "btn sm noprint", style: "margin-left:auto", onclick: () => abrirEdoObra(o.nombre, d.q.corte, "edo") }, "Estado de cuenta de la obra"), h("button", { class: "btn sm primary noprint", onclick: () => abrirEdoGeneral(o.nombre, d.q.corte, "edo") }, "Estado de cuenta general")),
       h("div", { class: "table-box" }, h("table", {},
@@ -2063,7 +2068,7 @@ function resumenObra(nombre, corte, ini) {
 /* flujo de RH y Compras por obra (SQL 09 · flujo_obras) */
 let FLUJO = [], PCT_UT = 35, PCT_TXT = "15% utilidad + 10% oficina central + 10% campo";
 async function cargarFlujo() {
-  if (!window.casycoFlujo || ES_RES) return;
+  if (!window.casycoFlujo || ES_RES || ES_CON) return;
   try { const d = await window.casycoFlujo(); const cf = (k, v) => { const x = d.find(y => y.tipo === "config" && (y.detalle || "pctUtilidad") === k); return x ? Number(x.monto) : v; }; const pu = cf("pctUtilidad", 15), po = cf("pctOfc", 10), pc = cf("pctCampo", 10); PCT_UT = pu + po + pc; PCT_TXT = pu + "% utilidad + " + po + "% oficina central + " + pc + "% campo"; FLUJO = d.filter(x => x.tipo !== "config"); $("#flujo-status").textContent = ""; }
   catch (e) { FLUJO = []; $("#flujo-status").className = "status info"; $("#flujo-status").textContent = /flujo_obras/.test(e.message || "") ? "Para ver mano de obra y materiales por obra falta correr el SQL 09 en Supabase." : ""; }
   renderObras();
@@ -2099,7 +2104,7 @@ function renderObras() {
       h("td", { class: "r num" }, R.F.nomina || R.F.caja ? MXN.format(r2(R.F.nomina + R.F.caja)) : "—", R.F.caja ? h("div", { class: "t-sub", text: "caja " + MXN.format(R.F.caja) }) : null),
       h("td", { class: "r num", text: R.F.material ? MXN.format(R.F.material) : "—" }),
       (() => { const cob = r2((R.cobFiscal || 0) + (R.cobEfectivo || 0)), res = r2(cob - R.F.nomina - R.F.caja - R.F.material); return h("td", { class: "r num", style: res < -0.5 ? "color:var(--bad)" : "" }, cob || R.F.L.length ? MXN.format(res) : "—", cob ? h("div", { class: "t-sub", text: pct(res / cob) + " de lo cobrado" }) : null); })(),
-      h("td", {}, h("div", { class: "row-actions" }, h("button", { class: "btn sm", onclick: () => openFondo(R.nombre) }, "Fondo"), h("button", { class: "btn sm", onclick: () => R.o.id ? openCat("obras", R.o) : openCat("obras", null, R.nombre) }, "Editar"), h("button", { class: "btn sm", onclick: () => abrirEdoObra(R.nombre, today(), "cat") }, "Edo. cuenta"), h("button", { class: "btn sm", onclick: () => abrirEdoGeneral(R.nombre, today(), "cat") }, "Edo. general"), h("button", { class: "btn sm primary", onclick: () => abrirExpediente(R.nombre) }, "Expediente")))));
+      h("td", {}, h("div", { class: "row-actions" }, h("button", { class: "btn sm w", onclick: () => openFondo(R.nombre) }, "Fondo"), h("button", { class: "btn sm w", onclick: () => R.o.id ? openCat("obras", R.o) : openCat("obras", null, R.nombre) }, "Editar"), h("button", { class: "btn sm", onclick: () => abrirEdoObra(R.nombre, today(), "cat") }, "Edo. cuenta"), h("button", { class: "btn sm", onclick: () => abrirEdoGeneral(R.nombre, today(), "cat") }, "Edo. general"), h("button", { class: "btn sm primary", onclick: () => abrirExpediente(R.nombre) }, "Expediente")))));
   }
   const T = k => r2(rows.reduce((a, R) => a + (R[k] || 0), 0));
   $("#obras-foot").replaceChildren(h("tr", {}, h("td", { text: "TOTAL" }), ...["importe", "anticipo", "estimado", "amortizado", "porAmortizar", "fondoRet", "recup"].map(k => h("td", { class: "r num", text: MXN.format(T(k)) })),
@@ -2110,7 +2115,7 @@ function renderObras() {
 }
 let fondoObra = null;
 async function ensureObraDoc(nombre) { const o = obraOf(nombre); if (o) return o; const id = slug(nombre); await db.doc(`obras/${id}`).set({ nombre, createdAt: Date.now() }); return { id, nombre, fondoRecup: [] }; }
-function openFondo(nombre) {
+function openFondo(nombre) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   fondoObra = nombre; const R = obraResumen(nombre), list = R.o.fondoRecup || [];
   $("#fondo-title").textContent = "Fondo de garantía · " + nombre;
   $("#fondo-sub").textContent = `Retenido ${MXN.format(R.fondoRet)} · recuperado ${MXN.format(R.recup)} · por recuperar ${MXN.format(Math.max(0, R.porRecuperar))}`;
@@ -2165,7 +2170,7 @@ function curvaSVG(puntos, contrato) {
   box.append(h("div", { class: "eco-ley" }, h("span", {}, h("i", { style: "background:#151515" }), "Estimado acumulado"), h("span", {}, h("i", { style: "background:#8A8A86" }), "Estimado cobrado acumulado (sin IVA)"), puntos[0].b > 0 ? h("span", {}, h("i", { style: "background:#E6E6E3" }), "Base anterior a la app") : null, contrato ? h("span", {}, h("i", { style: "border-style:dashed;background:#fff" }), "Importe del contrato") : null));
   return box;
 }
-function abrirEdoObra(nombre, corte, volver) {
+function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
   VOLVER_A = volver || "edo";
   corte = corte || today();
   const R = resumenObra(nombre, corte, null), o = R.o || {}, host = $("#exp-doc"); host.replaceChildren();
@@ -2182,7 +2187,7 @@ function abrirEdoObra(nombre, corte, volver) {
   const fondoRet = R.fondoRet || 0, recup = R.recup || 0;
   host.append(h("div", { style: "display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;border-bottom:3px solid #151515;padding-bottom:12px" },
     h("div", { style: "display:flex;gap:14px;align-items:center" }, h("div", { style: "background:#111;padding:8px 10px" }, h("img", { src: document.querySelector(".cy-logo img")?.src || "", alt: "DIC", style: "height:34px;filter:invert(1);display:block" })),
-      h("div", {}, h("div", { class: "eyebrow", text: EMPRESA }), h("h3", { text: "ESTADO DE CUENTA DE OBRA" }), h("div", { style: "font-size:15px;font-weight:700", text: nombre + (o.nombreLargo && norm(o.nombreLargo) !== norm(nombre) ? " · " + o.nombreLargo : "") }))),
+      h("div", {}, h("div", { class: "eyebrow", text: EMPRESA }), h("h3", { text: "ESTADO DE CUENTA DE OBRA" }), h("div", { style: "font-size:15px;font-weight:700", text: nombre }))),
     h("div", { style: "text-align:right;font-size:12px;color:#5F5F5C;line-height:1.6" }, h("div", {}, "Cliente: ", h("b", { text: o.cliente || "—" })), "Corte al ", h("b", { text: fmtD(corte) }), h("br"), `${recs.length} ${recs.length === 1 ? "estimación" : "estimaciones"}`)));
   host.append(h("div", { class: "eco-band" },
     ...[["Importe del contrato", m(contrato || null), num(o.contrato) != null ? "capturado a mano" : "de la carátula"],
@@ -2228,7 +2233,7 @@ function abrirEdoObra(nombre, corte, volver) {
 }
 
 /* ---------- expediente completo de una obra ---------- */
-function abrirEdoGeneral(nombre, corte, volver) {
+function abrirEdoGeneral(nombre, corte, volver) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
   VOLVER_A = volver || "cat"; corte = corte || today();
   const R = resumenObra(nombre, corte, null), o = R.o || {}, host = $("#exp-doc"); host.replaceChildren();
   const M = v => v == null || isNaN(v) ? "—" : MXN.format(v), P = v => v == null || !isFinite(v) ? "—" : (v * 100).toFixed(2) + "%";
@@ -2258,7 +2263,7 @@ function abrirEdoGeneral(nombre, corte, volver) {
   const periodo = (() => { const fs = recs.map(r => r.fechaRegistro).filter(Boolean).sort(); return fs.length ? fmtD(fs[0]) + " al " + fmtD(fs[fs.length - 1]) + ` (Est. ${recs[0]?.numero || 1} a ${recs[recs.length - 1]?.numero || recs.length})` : "—"; })();
   const logo = document.querySelector(".cy-logo img")?.src || "";
   const enc = () => h("div", { class: "cg-h" }, h("div", { class: "lg" }, h("img", { src: logo, alt: "DIC" })),
-    h("div", { class: "tt" }, h("b", { text: "ESTADO DE CUENTA GENERAL DE OBRA" }), h("span", { text: (o.nombreLargo || nombre).toUpperCase() })),
+    h("div", { class: "tt" }, h("b", { text: "ESTADO DE CUENTA GENERAL DE OBRA" }), h("span", { text: String(nombre).toUpperCase() })),
     h("div", { class: "fc" }, h("b", { text: "FECHA DE CORTE" }), h("span", { text: new Date(corte + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) })));
   const pie = (k, n) => h("div", { class: "cg-pie" }, h("span", { text: EMPRESA + " · Estado de cuenta general " + nombre + " · Importes en pesos mexicanos" }), h("span", { text: k + " de " + n }));
   const td = (t, cls) => h("td", { class: cls || null }, t == null ? "" : t), th = t => h("th", { text: t });
@@ -2267,7 +2272,7 @@ function abrirEdoGeneral(nombre, corte, volver) {
   /* 1 · carátula */
   const p1 = h("div", {}); p1.append(enc(), h("div", { class: "cg-band", text: "CARÁTULA DEL ESTADO DE CUENTA" }),
     h("table", {}, h("tbody", {},
-      h("tr", {}, td(h("b", { text: "Obra" }), "r"), td(h("b", { text: (o.nombreLargo || nombre).toUpperCase() })), td("Propietaria", "c"), td(h("b", { text: o.cliente || "—" }), "c")),
+      h("tr", {}, td(h("b", { text: "Obra" }), "r"), td(h("b", { text: String(nombre).toUpperCase() })), td("Propietaria", "c"), td(h("b", { text: o.cliente || "—" }), "c")),
       h("tr", {}, td(h("b", { text: "Contratista" }), "r"), td(h("b", { text: EMPRESA })), td("RFC", "c"), td(h("b", { text: o.rfcCliente || "—" }), "c")),
       h("tr", {}, td(h("b", { text: "Periodo" }), "r"), td(periodo + (o.estadoObra && o.estadoObra !== "activa" ? " · Obra " + o.estadoObra : "")), td("Supervisión", "c"), td(h("b", { text: o.supervision || o.residente || "—" }), "c")))),
     h("table", { style: "margin-top:12px" }, h("thead", {}, h("tr", {}, th("CONTRATO ORIGINAL"), th("ÓRDENES DE CAMBIO"), th("IMPORTE CONTRACTUAL A LA FECHA"), th("ANTICIPO" + (antPct ? ` (${(antPct * 100).toFixed(0)}% CONTRATO)` : "")))),
@@ -2355,13 +2360,13 @@ function abrirEdoTodas(corte) {
     h("p", { class: "cg-nota", text: "Contrato, estimado y por estimar sin IVA; cobrado y por cobrar con IVA. En las hojas siguientes va el estado de cuenta general de cada obra." }));
   const partes = [];
   for (const nm of nombres) { abrirEdoGeneral(nm, corte, "edo"); const doc = $("#exp-doc").firstElementChild; if (doc) { const c = doc.cloneNode(true); c.querySelectorAll(".noprint").forEach(x => x.remove()); c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable")); c.classList.add("cg-page"); partes.push(c); } }
-  $("#exp-doc").replaceChildren(resumen, ...partes);
+  $("#exp-doc").replaceChildren(resumen, ...partes); $("#exp-doc").classList.add("hojas"); $("#exp-doc").classList.remove("solo"); $("#exp-solo").hidden = false; $("#exp-solo").textContent = "Solo resumen";
   S.ecoTexto = ["ESTADO DE CUENTA DE TODAS LAS OBRAS · corte " + fmtD(corte), ...filas.map(x => `${x.nm}: estimado ${M(x.estimado)} · cobrado ${M(x.cobrado)} · por cobrar ${M(x.porCobrar)}`)].join("\n");
   $("#exp-title").textContent = "Estado de cuenta · todas las obras"; $("#view-exp .eyebrow").textContent = nombres.length + " obras en un solo documento";
   for (const t of TABS) $("#view-" + t).hidden = true; $("#view-exp").hidden = false; window.scrollTo(0, 0);
 }
 document.addEventListener("click", e => { if (e.target && e.target.id === "btn-edo-todas") { const d = edoData(); abrirEdoTodas((d && d.q && d.q.corte) || today()); } });
-function abrirExpediente(nombre) {
+function abrirExpediente(nombre) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
   const R = obraResumen(nombre), o = R.o || {}, host = $("#exp-doc"); host.replaceChildren();
   const recs = R.recs.slice().sort((a, b) => (a.fechaRegistro || "").localeCompare(b.fechaRegistro || "") || (a.createdAt || 0) - (b.createdAt || 0));
   const td = (t, r) => h("td", { class: r ? "r" : null, text: t == null ? "" : String(t) }), th = (t, r) => h("th", { class: r ? "r" : null, text: t });
@@ -2415,7 +2420,8 @@ function abrirExpediente(nombre) {
   $("#exp-title").textContent = "Expediente · " + nombre; $("#view-exp .eyebrow").textContent = "Expediente completo";
   for (const t of TABS) $("#view-" + t).hidden = true; $("#view-exp").hidden = false; window.scrollTo(0, 0);
 }
-$("#exp-back").addEventListener("click", () => { $("#view-exp").hidden = true; showTab(VOLVER_A || "cat"); });
+$("#exp-solo").addEventListener("click", () => { const on = $("#exp-doc").classList.toggle("solo"); $("#exp-solo").textContent = on ? "Ver completo" : "Solo resumen"; });
+$("#exp-back").addEventListener("click", () => { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true; $("#view-exp").hidden = true; showTab(VOLVER_A || "cat"); });
 $("#exp-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(S.ecoTexto || ""); $("#exp-copy").textContent = "Copiado"; setTimeout(() => $("#exp-copy").textContent = "Copiar resumen", 1500); } catch (e) {} });
 $("#exp-print").addEventListener("click", () => { document.body.classList.add("imprimiendo"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("imprimiendo"), 500); }, 50); });
 
@@ -2619,12 +2625,12 @@ function catStatus(kind, msg) { const el = $("#cat-status"); el.className = "sta
 function renderCat() {
   const stats = (k, v) => RECS.filter(r => norm(r[k]) === norm(v));
   const mk = (col, item, meta) => {
-    const del = h("button", { class: "btn sm danger" }, "Eliminar"); let armed = null;
+    const del = h("button", { class: "btn sm danger w" }, "Eliminar"); let armed = null;
     del.addEventListener("click", async () => {
       if (!armed) { del.classList.add("armed"); del.textContent = "¿Seguro?"; armed = setTimeout(() => { armed = null; del.classList.remove("armed"); del.textContent = "Eliminar"; }, 4000); return; }
       clearTimeout(armed); try { await db.doc(`${col}/${item.id}`).delete(); catStatus("ok", `${item.nombre} eliminado del catálogo. Sus registros se conservan.`); } catch (e) { catStatus("err", "No se pudo eliminar."); }
     });
-    return h("li", {}, h("div", { class: "grow" }, h("div", { class: "name", text: item.nombre }), h("div", { class: "t-sub", text: meta })), h("button", { class: "btn sm", onclick: () => openCat(col, item) }, "Editar"), del);
+    return h("li", {}, h("div", { class: "grow" }, h("div", { class: "name", text: item.nombre }), h("div", { class: "t-sub", text: meta })), h("button", { class: "btn sm w", onclick: () => openCat(col, item) }, "Editar"), del);
   };
   const fill = (id, col, metaFn) => {
     const ul = $(id); ul.replaceChildren();
@@ -2646,7 +2652,7 @@ function pintaAbrev() { const nom = $("#c-nombre").value, v = ($("#c-abrev").val
   $("#c-abrev").placeholder = abrevSugerida(nom) || "GP42";
   $("#c-abrev-h").innerHTML = otra ? "⚠ «" + v + "» ya la usa " + otra.nombre.replace(/[<&]/g, "") + ": elige otra." : "Folios de contratistas: OC-<b>" + (v || "ABREV").replace(/[<&]/g, "") + "</b>-001" + ($("#c-abrev").value.trim() ? "" : " (sugerida)"); }
 $("#c-abrev").addEventListener("input", pintaAbrev); $("#c-nombre").addEventListener("input", pintaAbrev);
-function openCat(col, item, presetName) {
+function openCat(col, item, presetName) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   catEdit = { col, item };
   document.querySelectorAll("#dlg-cat .c-obra").forEach(e => e.hidden = col !== "obras");
   $("#c-alias").value = (item?.alias || []).join("\n"); $("#c-contrato").value = item?.contrato != null ? fmtIn(item.contrato) : ""; $("#c-anticipo").value = item?.anticipo != null ? fmtIn(item.anticipo) : ""; $("#c-fondoprev").value = item?.fondoPrevio != null ? fmtIn(item.fondoPrevio) : "";
@@ -2710,11 +2716,13 @@ let roleTimer = setTimeout(vistaRestringida, 8000);
   let admin = false, residente = false;
   try { admin = !!(u && await u.canEdit()); } catch (e) {}
   try { residente = !admin && !!(u && u.esResidente && await u.esResidente()); } catch (e) {}
+  let consulta = false; try { consulta = !admin && !residente && !!(u && u.esConsulta && await u.esConsulta()); } catch (e) {}
   try { if (u && u.me) { const me = await u.me(); MI_ID = me.id || null; MI_NOMBRE = me.name || me.email || ""; } } catch (e) {}
   clearTimeout(roleTimer);
-  if (!admin && !residente) { vistaRestringida(); return; }
+  if (!admin && !residente && !consulta) { vistaRestringida(); return; }
   if (residente) { ES_RES = true; document.body.classList.add("residente"); $("#view-envio").hidden = true; showTab("firmar"); roleReady();
     if (MI_NOMBRE && !$("#f-residente").value) $("#f-residente").value = MI_NOMBRE; }
+  else if (consulta) { ES_CON = true; document.body.classList.add("consulta"); vistaAdmin(); }
   else { vistaAdmin(); cargarFirma(); cargarFlujo(); }
   if (!db) { regStatus("info", "El registro no está disponible en esta vista."); return; }
   const sub = (path, apply) => { const go = () => db.collection(path).onSnapshot(s => { apply(s.docs.map(x => ({ id: x.id, ...x.data() }))); renderAll(); }, err => { if (err && err.code === "unavailable") setTimeout(go, 3000); else regStatus("err", "No se pudo leer " + path + " (" + (err && err.code) + ")."); }); go(); };
