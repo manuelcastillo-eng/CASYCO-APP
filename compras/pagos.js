@@ -42,11 +42,33 @@ async function subir(sb, oc, f) {
   if (r.error) throw new Error(/bucket|not found/i.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase (bucket de pagos)." : r.error.message);
   return { path, nombre: f.name, tipo: f.type || "", tam: f.size };
 }
-async function abrir(sb, m) {
-  const r = await sb.storage.from("pagos").createSignedUrl(m.path, 600, { download: m.nombre || true });
-  if (r.error || !r.data) throw new Error((r.error && r.error.message) || "No se pudo abrir el comprobante.");
-  const a = document.createElement("a"); a.href = r.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; a.download = m.nombre || ""; document.body.append(a); a.click(); a.remove();
+/* Visor en pantalla (sin descargar): PDF página por página, imagen o XML; con botón para descargar si se quiere */
+async function ver(b, nombre) {
+  const d = el("dialog", "border:0;border-radius:12px;padding:0;width:min(1000px,calc(100% - 16px));height:calc(100vh - 32px);max-height:none;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:'Source Sans 3',Arial,sans-serif;color:#151515");
+  const top = el("div", "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #DDD;background:#F6F6F4;position:sticky;top:0");
+  const t = el("b", "font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap", "👁 " + (nombre || "Documento"));
+  const url = URL.createObjectURL(b);
+  const bD = el("a", BTN + "background:#fff;color:#111;display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:14px", "⬇ Descargar"); bD.href = url; bD.download = nombre || "documento";
+  const bC = el("button", BTN + "background:#111;color:#fff;min-height:36px;font-size:14px", "Cerrar"); bC.type = "button";
+  const acc = el("div", "display:flex;gap:6px;flex-shrink:0"); acc.append(bD, bC); top.append(t, acc);
+  const body = el("div", "height:calc(100% - 58px);overflow:auto;background:#E9E9E7;padding:12px;text-align:center");
+  d.append(top, body); document.body.append(d); d.showModal();
+  const cerrar = () => { d.close(); d.remove(); URL.revokeObjectURL(url); }; bC.onclick = cerrar; d.addEventListener("cancel", cerrar);
+  const tipo = (b.type || "").toLowerCase(), n = String(nombre || "").toLowerCase();
+  try {
+    if (/pdf/.test(tipo) || /\.pdf$/.test(n)) {
+      if (window.pdfjsLib) { if (window.CY_PDF_WORKER) pdfjsLib.GlobalWorkerOptions.workerSrc = window.CY_PDF_WORKER;
+        const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise, w = Math.min(body.clientWidth - 24, 980);
+        for (let i = 1; i <= Math.min(pdf.numPages, 30); i++) { const pg = await pdf.getPage(i), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: (w / v0.width) * (window.devicePixelRatio || 1) });
+          const c = el("canvas", "display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);width:" + w + "px;max-width:100%"); c.width = vp.width; c.height = vp.height; body.append(c);
+          await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; } }
+      else { const f = el("iframe", "width:100%;height:100%;border:0;background:#fff"); f.src = url; body.style.padding = "0"; body.append(f); } }
+    else if (/^image\//.test(tipo) || /\.(png|jpe?g|webp|gif)$/.test(n)) { const im = el("img", "max-width:100%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)"); im.src = url; body.append(im); }
+    else if (/xml|text/.test(tipo) || /\.(xml|txt)$/.test(n)) { const pre = el("pre", "text-align:left;white-space:pre-wrap;word-break:break-all;background:#fff;padding:14px;border-radius:6px;font:12px/1.45 Consolas,monospace", (await b.text()).replace(/></g, ">\n<")); body.append(pre); }
+    else body.append(el("p", "padding:30px", "Este tipo de archivo no se puede ver aquí. Usa «Descargar»."));
+  } catch (e) { body.append(el("p", "padding:30px;color:#A12A1F", "No se pudo mostrar: " + (e.message || e) + ". Usa «Descargar».")); }
 }
+async function abrir(sb, m) { await ver(await blob(sb, m), m.nombre || "Comprobante de pago.pdf"); }
 async function blob(sb, m) { const r = await sb.storage.from("pagos").download(m.path); if (r.error) throw new Error(r.error.message); return r.data; }
-window.CyPago = { dialogo, subir, abrir, blob };
+window.CyPago = { dialogo, subir, abrir, blob, ver };
 })();

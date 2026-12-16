@@ -141,6 +141,76 @@ function ocCambios(r, o) {
     C.length ? h("div", { style: "margin-top:4px" }, h("div", { style: "font-weight:700;color:var(--warn)", text: "Cambios respecto a tu requisición:" }), ...C.map(([k, t]) => h("div", { style: "color:" + (k === "add" ? "var(--ink)" : "var(--warn)"), text: (k === "add" ? "+ " : "≠ ") + t })))
       : h("div", { style: "margin-top:2px;color:var(--ok);font-weight:600", text: "✓ Igual a lo que pediste" }));
 }
+/* ---------- PDFs para el residente: orden de compra y comparativo (formato DIC, se imprimen o guardan en PDF) ---------- */
+const MXN2 = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }), NN = v => Number(String(v ?? "").replace(/[$,\s]/g, "")) || 0;
+const escH = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function docDIC(titulo, sub, cuerpo) {
+  /* se muestra dentro de la app en hoja tamaño carta, solo para consulta (sin imprimir ni descargar) */
+  document.querySelectorAll("dialog.vcarta").forEach(d => d.remove());
+  const d = document.createElement("dialog"); d.className = "vcarta";
+  d.setAttribute("style", "border:0;padding:0;margin:auto;width:min(900px,calc(100% - 12px));height:calc(100vh - 24px);max-height:none;border-radius:12px;background:#E4E4E1;box-shadow:0 20px 50px rgba(0,0,0,.35)");
+  d.innerHTML = `<style>
+    .vcarta .vt{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#F6F6F4;border-bottom:1px solid #D4D4D0;font:700 15px Arial,sans-serif}
+    .vcarta .vt button{min-height:38px;padding:0 18px;border-radius:7px;border:0;background:#111;color:#fff;font:700 14px Arial;cursor:pointer}
+    .vcarta .vb{height:calc(100% - 59px);overflow:auto;padding:16px 8px}
+    .vcarta .hoja{width:8.5in;min-height:11in;max-width:100%;box-sizing:border-box;margin:0 auto;background:#fff;padding:.55in .6in;box-shadow:0 2px 8px rgba(0,0,0,.2);font:10.5px/1.4 Arial,Helvetica,sans-serif;color:#111;user-select:none;-webkit-user-select:none}
+    .vcarta .cab{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}.vcarta .cab img{height:40px}
+    .vcarta .cab .d{text-align:right;font-size:8.5px;color:#444;line-height:1.35}.vcarta h1{font-size:15px;margin:0 0 2px}.vcarta .sub{color:#555;margin:0 0 10px;font-size:10px}
+    .vcarta table{border-collapse:collapse;width:100%;margin:6px 0;table-layout:auto}.vcarta th,.vcarta td{border:1px solid #9A9A96;padding:3px 5px;text-align:left;vertical-align:top}
+    .vcarta th{background:#E8E8E8;font-size:8.5px;text-transform:uppercase}.vcarta td.r,.vcarta th.r{text-align:right;white-space:nowrap}
+    .vcarta .tot td{font-weight:700}.vcarta .ok{background:#E6F2E6;font-weight:700}.vcarta .nb{border:0}.vcarta p{margin:6px 0}
+    @media (max-width:860px){.vcarta .hoja{padding:.3in .25in;min-height:0}}
+    @media print{.vcarta{display:none!important}}body.vcarta-on #cy-alpha-b,body.vcarta-on #cy-alpha,body.vcarta-on [id^=cy-av]{display:none!important}</style>
+    <div class="vt"><span>👁 ${escH(titulo)}</span><button type="button">Cerrar</button></div>
+    <div class="vb"><div class="hoja"><div class="cab"><img src="${new URL("../logo-dic.png", location.href).href}" alt="DIC"><div class="d"><b>DESARROLLO E INGENIERÍA CASYCO S. de R.L. de C.V.</b><br>${escH(titulo)}<br>Consulta del residente · ${new Date().toLocaleDateString("es-MX")}</div></div>
+    <h1>${escH(titulo)}</h1><p class="sub">${escH(sub)}</p>${cuerpo}</div></div>`;
+  document.body.append(d); d.showModal(); document.body.classList.add("vcarta-on");
+  const cerrar = () => { d.close(); d.remove(); document.body.classList.remove("vcarta-on"); }; d.querySelector(".vt button").onclick = cerrar; d.addEventListener("cancel", cerrar);
+  d.addEventListener("contextmenu", e => e.preventDefault());
+}
+function pdfOC(r, o) {
+  const L = o.lineas || [], sub = NN(o.subtotal) || L.reduce((a, l) => a + NN(l.cant) * NN(l.pu), 0), iva = NN(o.iva), com = NN(o.comision), tot = NN(o.monto) || sub + iva + com;
+  const filas = L.map((l, i) => `<tr><td>${i + 1}</td><td>${escH(l.desc)}</td><td>${escH(l.unidad)}</td><td class="r">${NN(l.cant).toLocaleString("es-MX")}</td><td class="r">${l.pu != null ? MXN2.format(NN(l.pu)) : "—"}</td><td class="r">${l.pu != null ? MXN2.format(NN(l.cant) * NN(l.pu)) : "—"}</td><td>${l.reqIx != null ? "Renglón " + (Number(l.reqIx) + 1) : "Agregado por Compras"}</td></tr>`).join("");
+  docDIC("Orden de compra " + o.folio, [r.obra, o.proveedor, "Requisición " + r.id, o.fechaPago ? "Pagada " + fmtD(o.fechaPago) : o.fechaAut ? "Autorizada " + fmtD(o.fechaAut) : "En proceso"].filter(Boolean).join(" · "),
+    `<table><thead><tr><th>#</th><th>Descripción</th><th>Unidad</th><th class="r">Cantidad</th><th class="r">P.U.</th><th class="r">Importe</th><th>De tu requisición</th></tr></thead><tbody>${filas}</tbody>
+     <tbody class="tot"><tr><td colspan="5" class="r">Subtotal</td><td class="r">${MXN2.format(sub)}</td><td class="nb"></td></tr>${com ? `<tr><td colspan="5" class="r">Comisión estrategia</td><td class="r">${MXN2.format(com)}</td><td class="nb"></td></tr>` : `<tr><td colspan="5" class="r">IVA</td><td class="r">${MXN2.format(iva)}</td><td class="nb"></td></tr>`}<tr><td colspan="5" class="r">Total</td><td class="r">${MXN2.format(tot)}</td><td class="nb"></td></tr></tbody></table>
+     ${o.condiciones ? `<p><b>Condiciones de pago:</b> ${escH(o.condiciones)}</p>` : ""}${o.entrega ? `<p><b>Entrega:</b> ${escH(o.entrega)}</p>` : ""}`);
+}
+function pdfCmp(r, c) {
+  const P = (c.provs || []).map((p, i) => ({ i, n: (p && p.nombre) || "" })).filter(p => p.n), L = c.lineas || [];
+  const filas = L.map((l, k) => `<tr><td>${k + 1}</td><td>${escH(l.desc)}</td><td>${escH(l.unidad)}</td><td class="r">${NN(l.cant).toLocaleString("es-MX")}</td>${P.map(p => { const pu = (l.pu || [])[p.i]; return `<td class="r${l.elige === p.i ? " ok" : ""}">${pu != null && pu !== "" ? MXN2.format(NN(pu)) + (l.elige === p.i ? " ✓" : "") : "—"}</td>`; }).join("")}</tr>`).join("");
+  const tots = P.map(p => L.reduce((a, l) => a + NN(l.cant) * NN((l.pu || [])[p.i]), 0));
+  docDIC("Comparativo de precios " + c.id, [r.obra, "Requisición " + r.id, c.fecha ? fmtD(c.fecha) : "", c.estado || ""].filter(Boolean).join(" · "),
+    `<table><thead><tr><th>#</th><th>Descripción</th><th>Unidad</th><th class="r">Cant.</th>${P.map(p => `<th class="r">${escH(p.n)} · P.U.</th>`).join("")}</tr></thead><tbody>${filas}</tbody>
+     <tbody class="tot"><tr><td colspan="4" class="r">Total por proveedor${c.conIva ? " (con IVA)" : " (sin IVA)"}</td>${tots.map(t => `<td class="r">${MXN2.format(t)}</td>`).join("")}</tr></tbody></table>
+     <p>✓ = proveedor elegido para ese renglón.</p>${c.justif ? `<p><b>Justificación:</b> ${escH(c.justif)}</p>` : ""}`);
+}
+/* renglones de la requisición que no entraron en ninguna orden de compra (no se compraron) */
+function noComprados(r) { const en = new Set((r.ocs || []).flatMap(o => (o.lineas || []).map(l => l.reqIx).concat(o.reng || [])).filter(x => x != null).map(Number));
+  return (r.lineas || []).map((l, i) => ({ l, i })).filter(x => !en.has(x.i)); }
+/* Pedido vs comprado: cada renglón de la requisición contra lo que quedó en las órdenes de compra */
+function cantidades(r) { const ocs = r.ocs || [], F = [];
+  (r.lineas || []).forEach((l, i) => { const en = ocs.flatMap(o => (o.lineas || []).filter(x => x.reqIx != null && Number(x.reqIx) === i).map(x => ({ o: o.folio, cant: NN(x.cant), desc: x.desc })));
+    const pedido = NN(l.cant), comp = en.reduce((a, x) => a + x.cant, 0), d = Math.round((comp - pedido) * 100) / 100;
+    F.push({ n: i + 1, desc: l.desc, unidad: l.unidad || "", pedido, comp, ocs: [...new Set(en.map(x => x.o))].join(", "),
+      est: !comp ? ["✖ No se compró", "no"] : d < 0 ? ["◐ Parcial · faltan " + Math.abs(d).toLocaleString("es-MX"), "par"] : d > 0 ? ["▲ Se compró de más · +" + d.toLocaleString("es-MX"), "mas"] : ["✓ Completo", "ok"] }); });
+  ocs.forEach(o => (o.lineas || []).filter(x => x.reqIx == null).forEach(x => F.push({ n: "+", desc: x.desc, unidad: x.unidad || "", pedido: 0, comp: NN(x.cant), ocs: o.folio, est: ["＋ Agregado por Compras", "add"] })));
+  return F; }
+const EST_COL = { ok: "#E7F4EC;color:#14532D", par: "#FDF0D5;color:#7A4A00", no: "#FCEDEB;color:#8A1F14", mas: "#E8EEF9;color:#1E3A8A", add: "#F3F3F2;color:#333" };
+function tablaCant(r) { const F = cantidades(r), td = (t, st) => h("td", { style: "padding:5px 6px;border-bottom:1px solid var(--line);" + (st || ""), text: String(t) });
+  const res = k => F.filter(x => x.est[1] === k).length;
+  return h("details", { style: "margin-top:8px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:#fff" },
+    h("summary", { style: "cursor:pointer;font-weight:700" }, "📊 Pedido vs comprado · " + [["ok", "completos"], ["par", "parciales"], ["no", "no comprados"], ["mas", "de más"], ["add", "agregados"]].filter(([k]) => res(k)).map(([k, t]) => res(k) + " " + t).join(" · ")),
+    h("div", { style: "overflow-x:auto;margin-top:6px" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:13px" },
+      h("thead", {}, h("tr", {}, ...["#", "Material", "Unidad", "Pediste", "Se compró", "En OC", "Estado"].map((x, i) => h("th", { style: "text-align:" + (i === 3 || i === 4 ? "right" : "left") + ";font-size:11px;text-transform:uppercase;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--line)", text: x })))),
+      h("tbody", {}, ...F.map(x => h("tr", {}, td(x.n), td(x.desc), td(x.unidad), td(x.pedido ? x.pedido.toLocaleString("es-MX") : "—", "text-align:right;font-family:'IBM Plex Mono',monospace"), td(x.comp ? x.comp.toLocaleString("es-MX") : "0", "text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:700"), td(x.ocs || "—", "font-family:'IBM Plex Mono',monospace;font-size:12px"),
+        h("td", { style: "padding:5px 6px;border-bottom:1px solid var(--line)" }, h("span", { style: "display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;background:" + EST_COL[x.est[1]], text: x.est[0] }))))))),
+    h("div", { style: "margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center" }, h("span", { class: "sub", text: "Lo no comprado: si lo necesitas, pregúntale a Compras o pídelo en otra requisición." }),
+      h("button", { type: "button", class: "btn light sm", onclick: () => pdfCant(r) }, "👁 Ver pedido vs comprado"))); }
+function pdfCant(r) { const F = cantidades(r);
+  docDIC("Pedido vs comprado · " + r.id, [r.obra, (r.ocs || []).map(o => o.folio).join(", ")].filter(Boolean).join(" · "),
+    `<table><thead><tr><th>#</th><th>Material</th><th>Unidad</th><th class="r">Pedido</th><th class="r">Comprado</th><th>En OC</th><th>Estado</th></tr></thead><tbody>${F.map(x => `<tr><td>${x.n}</td><td>${escH(x.desc)}</td><td>${escH(x.unidad)}</td><td class="r">${x.pedido ? x.pedido.toLocaleString("es-MX") : "—"}</td><td class="r"><b>${x.comp.toLocaleString("es-MX")}</b></td><td>${escH(x.ocs || "—")}</td><td${x.est[1] === "no" ? ' style="color:#A12A1F;font-weight:700"' : ""}>${escH(x.est[0])}</td></tr>`).join("")}</tbody></table>
+     <p>Completo = se compró lo pedido · Parcial = se compró menos · No se compró = no entró en ninguna orden de compra · Agregado por Compras = no venía en la requisición.</p>`); }
 function renderReq() {
   const ob = $("#f-obra").value, vis = RQ.filter(r => !ob || r.obra === ob).filter(r => r.estado !== "CANCELADA" || $("#f-ver").value === "todas")
     .filter(r => $("#f-ver").value === "todas" || ($("#f-ver").value === "pagadas" ? rqEstado(r)[0] === "Pagada" : rqEstado(r)[0] !== "Pagada"));
@@ -159,7 +229,11 @@ function renderReq() {
       r.estado !== "CANCELADA" && r.estado !== "DEVUELTA" ? h("div", { class: "steps s6" }, ...pasos.map(st)) : null,
       ...ocs.filter(o => o.regresada && !o.regresada.hecha).map(o => h("p", { class: "warn-msg", style: "margin:8px 0 0", text: "⚠ Dirección regresó la orden " + o.folio + " a Compras para corregir (" + fmtD(o.regresada.fecha) + "). Compras la está ajustando; aquí verás qué cambió." })),
       ocs.length ? h("div", { class: "ocs" }, ...ocs.map(o => ocCambios(r, o))) : null,
+      ocs.length && noComprados(r).length ? h("div", { style: "margin-top:8px;padding:6px 10px;border:1px solid #F1C5BF;border-radius:7px;background:#FCEDEB;color:#8A1F14;font-weight:700", text: "✖ " + noComprados(r).length + " de " + (r.lineas || []).length + " renglones no entraron en ninguna orden de compra" }) : null,
+      ocs.length ? tablaCant(r) : null,
       h("div", { style: "margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" }, h("button", { type: "button", class: "btn light sm", onclick: () => CyReqForm.imprimir([CyReqForm.docReq(r)]) }, "📄 PDF de requisición"),
+      ...ocs.map(o => h("button", { type: "button", class: "btn light sm", onclick: () => pdfOC(r, o) }, "👁 Orden de compra " + o.folio)),
+      ...(r.comparativos || []).map(c => h("button", { type: "button", class: "btn light sm", onclick: () => pdfCmp(r, c) }, "⚖️ Ver comparativo " + c.id)),
       ...(["NUEVA", "DEVUELTA"].includes(r.estado) && !ocs.length ? [h("button", { type: "button", class: "btn sm", onclick: () => abrirForm(r, "Editar y reenviar " + r.id) }, "Editar y reenviar"), h("button", { type: "button", class: "btn light sm", onclick: async () => {
         if (!(await casycoConfirmar("¿Cancelar la requisición " + r.id + "? Compras ya no la verá como pendiente.", "Cancelar requisición"))) return;
         const x = await sb.rpc("req_estado", { p_id: r.id, p_estado: "CANCELADA" }); if (x.error) return rqMsg(x.error.message, "msg"); rqMsg("Requisición " + r.id + " cancelada."); await cargarReq(); } }, "Cancelar requisición")] : []))); }));

@@ -267,7 +267,21 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
       <label class="f">Pagadas en<select id="mat-mes"><option value="">Cualquier fecha</option></select></label>
       <label class="f" style="flex:1;min-width:200px">Buscar<input id="mat-q" type="search" placeholder="Folio, proveedor u obra"></label>
     </div>
-    <div class="tw"><table><thead><tr><th>OC</th><th>Obra · proveedor</th><th class="r">Total</th><th>Pagada</th><th>Requisición</th><th>Cotización</th><th>OC</th><th>Pago</th><th>Factura PDF</th><th>XML</th><th class="r">Completo</th><th></th></tr></thead><tbody id="mat-tb"></tbody></table></div>
+    <style>
+      .matl{display:grid;gap:10px;margin-top:10px}
+      .matc{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(260px,3fr) minmax(170px,.9fr);gap:14px;align-items:center;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+      .matc .fo a{font:700 16px 'IBM Plex Mono',monospace;color:var(--ink)}.matc .fo small{display:block;color:var(--muted);font-size:11.5px}
+      .matc .fo .ob{margin-top:6px;font-weight:700}.matc .fo .pv{font-size:12.5px;color:var(--muted)}.matc .fo .mt{margin-top:6px;font:700 14px 'IBM Plex Mono',monospace}
+      .mdocs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      .mdoc{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;border:1px solid transparent;min-height:36px}
+      .mdoc.ok{background:#E7F4EC;color:#14532D;border-color:#BFE0CB}.mdoc.no{background:#FCEDEB;color:#8A1F14;border-color:#F1C5BF}.mdoc.na{background:#F3F3F2;color:#8A8A86}
+      .mdoc button{min-height:28px;padding:0 10px;border-radius:14px;border:1px solid #8A1F14;background:#fff;color:#8A1F14;font:inherit;font-size:12px;cursor:pointer}
+      .mfin{display:grid;gap:8px;justify-items:stretch}.mbar{height:8px;border-radius:4px;background:#E5E5E2;overflow:hidden}.mbar i{display:block;height:100%;background:#2E7D32}
+      .mfin .pc{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.mfin .pc b{color:var(--ink);font-size:15px}
+      .mfin .ac{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+      @media (max-width:900px){.matc{grid-template-columns:1fr}.mdocs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    </style>
+    <div id="mat-tb" class="matl"></div>
   </section>
 
   <!-- REPORTES -->
@@ -775,7 +789,7 @@ async function subirArchExp(o, k, fPre) {
   if (S.vista === "ed") pintarEditor(); if (S.vista === "mat") listaMat(); emsg(def[1] + " de " + o.folio + " guardada." + av, av ? "warn" : "ok");
 }
 async function urlArch(m) { const r = await sb.storage.from("expedientes").createSignedUrl(m.path, 600, { download: m.nombre || true }); if (r.error || !r.data) throw new Error((r.error && r.error.message) || "No se pudo abrir el archivo."); return r.data.signedUrl; }
-async function verArch(m) { try { const a = h("a", { href: await urlArch(m), target: "_blank", rel: "noopener", download: m.nombre || "" }); document.body.append(a); a.click(); a.remove(); } catch (e) { emsg(e.message || String(e), "bad"); } }
+async function verArch(m) { try { const r = await sb.storage.from("expedientes").download(m.path); if (r.error) throw new Error(r.error.message); await CyPago.ver(r.data, m.nombre); } catch (e) { emsg(e.message || String(e), "bad"); } }
 async function blobArch(m) { const r = await sb.storage.from("expedientes").download(m.path); if (r.error) throw new Error(r.error.message); return r.data; }
 /* pedir la factura al proveedor: correo listo y queda marcada «Solicitada» con la fecha */
 async function pedirFactura(o) {
@@ -940,18 +954,22 @@ function listaMat() {
   const comp = todas.filter(x => x.completo).length, sinF = todas.filter(x => x.it.facPdf === false || x.it.facXml === false).length, sinP = todas.filter(x => !x.it.pago).length;
   $("#mat-band").replaceChildren(...[["📦", "OCs pagadas", String(todas.length), "compras y subcontratos"], ["✅", "Expediente completo", String(comp), todas.length ? Math.round(comp / todas.length * 100) + " %" : "—"],
     ["🧾", "Sin factura", String(sinF), "PDF o XML pendiente"], ["💳", "Sin comprobante de pago", String(sinP), "lo sube Contabilidad"]].map(([i, t, v, d]) => h("div", {}, h("span", { text: i + " " + t }), h("b", { text: v }), h("i", { text: d }))));
-  const chip = (v, t) => v === null ? h("span", { style: "color:var(--muted)", text: "n/a" }) : h("span", { class: "chip " + (v ? "pag" : "can"), text: v ? "✓" : "falta", title: t || "" });
-  const subirB = (o, k) => puedeCapturar() ? h("button", { type: "button", class: "btn light sm", style: "margin-left:4px", onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, "Subir") : null;
-  $("#mat-tb").replaceChildren(...(L.length ? L.map(x => { const o = x.o, f = x.f;
-    return h("tr", {}, h("td", { class: "mono" }, h("a", { href: "#", style: "color:var(--ink);font-weight:700", onclick: ev => { ev.preventDefault(); abrir(o.folio); } }, o.folio), h("div", { style: "font-size:11px;color:var(--muted)", text: TIPOS[tipoDe(o)].n })),
-      h("td", {}, h("b", { text: o.obra }), h("div", { style: "font-size:12px;color:var(--muted)", text: o.proveedor || "" })), h("td", { class: "num", text: M(f.monto) }), h("td", { class: "mono", text: f.fechaPago ? fmtD(f.fechaPago) : "—" }),
-      h("td", {}, chip(x.it.req, o.reqId || "")), h("td", {}, chip(x.it.cot, archDe(o.folio, "cotizacion") ? "archivo del proveedor" : o.comparativo || ""), x.it.cot === false ? subirB(o, "cotizacion") : null), h("td", {}, chip(true)), h("td", {}, chip(x.it.pago, f.fechaPago ? "falta el comprobante" : "sin pagar")),
-      h("td", {}, chip(x.it.facPdf), x.it.facPdf === false ? subirB(o, "facturaPdf") : null),
-      h("td", {}, chip(x.it.facXml), x.it.facXml === false ? subirB(o, "facturaXml") : null),
-      h("td", { class: "num", text: Math.round(x.pct * 100) + " %" }),
-      h("td", { style: "white-space:nowrap" }, x.it.facPdf === false && puedeCapturar() ? h("button", { type: "button", class: "btn light sm", title: "Pedir factura al proveedor", onclick: () => pedirFactura(o) }, "📧") : null, " ",
-        h("button", { type: "button", class: "btn sm", onclick: () => imprimirExpediente(o, true).catch(er => emsg(er.message || String(er), "bad")) }, "📄 Expediente"))); })
-    : [h("tr", {}, h("td", { colspan: 12, class: "empty", text: "No hay órdenes con estos filtros." }))]));
+  const doc = (ic, t, v, tip, k, o) => h("div", { class: "mdoc " + (v === null ? "na" : v ? "ok" : "no"), title: tip || "" },
+    h("span", { text: ic + " " + t + (v === null ? " · n/a" : v ? " ✓" : "") }),
+    v === false && k && puedeCapturar() ? h("button", { type: "button", onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, "Subir") : v === false ? h("span", { text: "falta" }) : null);
+  $("#mat-tb").replaceChildren(...(L.length ? L.map(x => { const o = x.o, f = x.f, pc = Math.round(x.pct * 100);
+    return h("div", { class: "matc" },
+      h("div", { class: "fo" }, h("a", { href: "#", onclick: ev => { ev.preventDefault(); abrir(o.folio); } }, o.folio), h("small", { text: TIPOS[tipoDe(o)].n }),
+        h("div", { class: "ob", text: o.obra }), h("div", { class: "pv", text: o.proveedor || "" }),
+        h("div", { class: "mt" }, M(f.monto), h("span", { style: "font:400 12px 'Source Sans 3',sans-serif;color:var(--muted)", text: f.fechaPago ? "  · pagada " + fmtD(f.fechaPago) : "  · sin pagar" }))),
+      h("div", { class: "mdocs" },
+        doc("📋", "Requisición", x.it.req, o.reqId || ""), doc("📄", "Cotización", x.it.cot, archDe(o.folio, "cotizacion") ? "archivo del proveedor" : o.comparativo || "", "cotizacion", o),
+        doc("🧾", "Orden de compra", true), doc("💳", "Pago", x.it.pago, f.fechaPago ? "falta el comprobante (lo sube Contabilidad)" : "sin pagar"),
+        doc("📑", "Factura PDF", x.it.facPdf, "", "facturaPdf", o), doc("🔣", "XML", x.it.facXml, "", "facturaXml", o)),
+      h("div", { class: "mfin" }, h("div", { class: "pc" }, h("span", { text: "Expediente" }), h("b", { text: pc + " %" })), h("div", { class: "mbar" }, h("i", { style: "width:" + pc + "%;background:" + (pc >= 100 ? "#2E7D32" : pc >= 50 ? "#C27C0E" : "#B3261E") })),
+        h("div", { class: "ac" }, x.it.facPdf === false && puedeCapturar() ? h("button", { type: "button", class: "btn light sm", title: "Pedir factura al proveedor", onclick: () => pedirFactura(o) }, "📧 Pedir factura") : null,
+          h("button", { type: "button", class: "btn sm", onclick: () => imprimirExpediente(o, true).catch(er => emsg(er.message || String(er), "bad")) }, "📄 Expediente")))); })
+    : [h("p", { class: "empty", text: "No hay órdenes con estos filtros." })]));
 }
 function reporteMat() {
   const L = filasMat(), fila = x => h("tr", {}, ...[x.o.folio, x.o.obra, x.o.proveedor || "", M(x.f.monto), x.f.fechaPago ? fmtD(x.f.fechaPago) : "—", ...["req", "cot", "oc", "pago", "facPdf", "facXml"].map(k => x.it[k] === null ? "n/a" : x.it[k] ? "✓" : "FALTA"), Math.round(x.pct * 100) + " %"]
