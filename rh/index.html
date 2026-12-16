@@ -380,6 +380,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="tscroll" id="a-tabla"><table class="t asis"><thead id="a-head"></thead><tbody id="a-body"></tbody></table></div>
     <div id="aq-root" hidden></div>
     <div id="a-disp" class="disp"></div>
+    <div id="a-banco"></div>
     <div class="legend"><span class="cell A">A</span>Asistencia <span class="cell F">F</span>Falta injustificada <span class="cell FJ">FJ</span>Falta justificada <span class="cell R">R</span>Retardo <span class="cell A">A<sub>S</sub></span>Salió antes <span class="cell V">V</span>Vacaciones <span class="cell NL">NL</span>Sábado sin laborar (faltó el lunes; regla de la obra) <span class="cell A">A<sup>+2</sup></span>Con horas extra</div>
   </section>
 
@@ -660,11 +661,21 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div id="d-r" hidden class="dlg" style="padding:0">
       <div class="f"><label for="d-hora">Hora de llegada</label><input id="d-hora" type="time"></div>
       <div class="calcbox" id="d-rcalc"></div>
+      <div class="radios" id="d-rbw" hidden role="radiogroup" aria-label="¿El retardo se descuenta o se cubre con el banco?">
+        <label><input type="radio" name="rb" id="d-rd" value="0" checked> Descontar de la semana</label>
+        <label><input type="radio" name="rb" id="d-rbb" value="1"> ⏱️ Cubrir con su banco de horas</label>
+      </div>
+      <p class="hint" id="d-rbtxt" hidden style="font-weight:700;color:#1E3A8A"></p>
     </div>
     <div class="f" id="d-ob-wrap" hidden><label for="d-ob">Obra donde trabajó este día</label><select id="d-ob"></select></div>
     <div id="d-he" hidden class="dlg" style="padding:0">
       <div class="f"><label for="d-hex">Horas extra del día</label><input id="d-hex" type="number" min="0" max="12" step="0.5" inputmode="decimal" placeholder="0"></div>
       <div class="calcbox" id="d-hecalc"></div>
+      <div class="radios" id="d-hebw" hidden role="radiogroup" aria-label="¿Las horas extra se pagan o van al banco?">
+        <label><input type="radio" name="heb" id="d-hep" value="0" checked> 💵 Se pagan en la semana</label>
+        <label><input type="radio" name="heb" id="d-heb" value="1"> ⏱️ Al banco de horas (tiempo por tiempo)</label>
+      </div>
+      <p class="hint" id="d-hebtxt" hidden style="font-weight:700;color:#1E3A8A"></p>
     </div>
     <div id="d-s" hidden class="dlg" style="padding:0">
       <label class="chk-line"><input type="checkbox" id="d-sal"> Salió antes de su hora (médico, familiar, permiso…)</label>
@@ -677,6 +688,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         </div>
         <div class="f"><label for="d-snota">Nota (opcional)</label><textarea id="d-snota" maxlength="300" placeholder="Ej. cita en el IMSS, presentó comprobante"></textarea></div>
         <div class="calcbox" id="d-scalc"></div>
+        <div class="radios" id="d-sbw" hidden role="radiogroup" aria-label="¿La salida se descuenta o se cubre con el banco?">
+          <label><input type="radio" name="sb" id="d-sd" value="0" checked> Descontar de la semana</label>
+          <label><input type="radio" name="sb" id="d-sbb" value="1"> ⏱️ Cubrir con su banco de horas</label>
+        </div>
+        <p class="hint" id="d-sbtxt" hidden style="font-weight:700;color:#1E3A8A"></p>
       </div>
     </div>
     <div id="d-io" hidden class="dlg" style="padding:0">
@@ -687,6 +703,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <p class="hint">Se avisa en la campanita a Sanay, Camila y Manuel. En la lista sale un “!” en el día.</p>
       </div>
     </div>
+    <p class="hint" id="d-bsaldo" hidden></p>
     <div id="d-sol" hidden class="notice warn"></div>
     <p class="err" id="d-err" hidden></p>
     <div class="dlg-actions"><button class="btn ghost" type="button" id="d-cancel">Cancelar</button><button class="btn ghost" type="button" id="d-solbtn" hidden>Pedir a RH que quite la falta</button><button class="btn" type="submit" id="d-save">Guardar</button></div>
@@ -730,6 +747,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     </div>
     <span class="label">Reglas</span>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 8px"><input type="checkbox" id="h-lun" style="margin-top:3px"> <span><b>Contra el «San Lunes»:</b> si falta el lunes, justificada o no, el sábado no labora</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 8px"><input type="checkbox" id="h-banco" style="margin-top:3px"> <span><b>⏱️ Banco de horas (tiempo por tiempo):</b> el residente decide si las horas extra se pagan o se guardan, y si un retardo o una salida se descuenta o se cubre con las horas guardadas (1 h = 1 h)</span></label>
     <div class="fgrid">
       <div class="f"><label for="h-tol">Tolerancia de retardo (min)</label><input id="h-tol" type="number" min="0" max="60" step="1"></div>
       <div class="f"><label for="h-fhe">Factor hora extra</label><input id="h-fhe" type="number" min="1" max="3" step="0.1"></div>
@@ -970,6 +988,22 @@ function salidaAnt(hora,emp,dayIdx,obraDia){const ob=obraDia||emp.obraId;const h
   let desde=hora;if(!sat||h.satComida){const ci=toMin(h.comidaIni),cf=toMin(h.comidaFin);if(ci!=null&&cf!=null&&hs>ci&&hs<=cf)desde=h.comidaIni;}
   const ent=toMin(sat?h.satEntrada:h.entrada);
   return{min:m,desc:Math.round(desc*100)/100,salida:sal,desde,comida:(!sat||h.satComida)&&h.comidaIni&&hs<(toMin(h.comidaFin)??0)?h.comidaIni+"–"+h.comidaFin:"",antesEntrada:ent!=null&&hs<ent,entrada:sat?h.satEntrada:h.entrada};}
+/* ---------- Banco de horas (tiempo por tiempo) · obras con «bancoHoras» en su ficha (GP42) ----------
+   Horas extra: se pagan o se guardan (1 h = 1 h). Retardo (lo que pasa de la tolerancia) y salida anticipada: se descuentan o se cubren con el banco.
+   Lo decide el residente al capturar; RH, Dirección y el residente ven el saldo. Se guarda en rh_docs «bancoHoras» (un doc por colaborador). */
+const bancoOn=ob=>!!(obraOf(ob)||{}).bancoHoras;
+/* leyenda en el diálogo del día: qué pasa con el banco según lo que eligió el residente */
+function updBancoTxt(){const d=st.day;if(!d)return;const e=d.emp,bo=bancoOn(e.obraId)&&!isGen(e),ob=e.obraId;
+  const r=$("#d-hora").value?retardo($("#d-hora").value,e,d.i,ob):null,rb=bo&&$("#d-rbb").checked&&r&&r.minDesc>0;
+  $("#d-rbtxt").hidden=!rb;if(rb)$("#d-rbtxt").textContent="⏱️ No se descuenta: se toman "+hTxt(r.minDesc/60)+" de su banco de horas.";
+  const sh=$("#d-shora").value,sa=bo&&$("#d-sal").checked&&sh?salidaAnt(sh,e,d.i,ob):null,sb=sa&&sa.min>0&&$("#d-sbb").checked;
+  $("#d-sbtxt").hidden=!sb;if(sb)$("#d-sbtxt").textContent="⏱️ No se descuenta: se toman "+hTxt(sa.min/60)+" de su banco de horas.";
+  const he=Number($("#d-hex").value)||0,hb=bo&&he>0&&$("#d-heb").checked;$("#d-hebtxt").hidden=!hb;if(hb)$("#d-hebtxt").textContent="⏱️ No se pagan esta semana: se suman "+hTxt(he)+" a su banco de horas.";}
+["#d-rd","#d-rbb","#d-sd","#d-sbb","#d-hep","#d-heb","#d-sal"].forEach(q=>document.addEventListener("change",ev=>{if(ev.target&&ev.target.matches&&ev.target.matches(q))updBancoTxt();}));
+["#d-hora","#d-shora","#d-hex"].forEach(q=>document.addEventListener("input",ev=>{if(ev.target&&ev.target.matches&&ev.target.matches(q))updBancoTxt();}));
+document.addEventListener("change",ev=>{if(ev.target&&(ev.target.id==="d-hora"||ev.target.id==="d-shora"))updBancoTxt();});
+const bancoDe=(empId,sin)=>{const m=((st.banco||{})[empId]||{}).movs||{};let acum=0,usa=0;for(const f in m){if(f===sin||!m[f])continue;acum+=Number(m[f].acum)||0;usa+=Number(m[f].usa)||0;}return{acum:Math.round(acum*100)/100,usa:Math.round(usa*100)/100,saldo:Math.round((acum-usa)*100)/100};};
+const hTxt=h=>{const m=Math.round(Math.abs(h)*60),hh=Math.floor(m/60),mm=m%60;return(h<0?"−":"")+(hh?hh+" h"+(mm?" "+String(mm).padStart(2,"0")+" min":""):mm+" min");};
 function retardo(hora,emp,dayIdx,obraDia){const ob=obraDia||emp.obraId;const h=horOf(ob);const ent=dayIdx===SAT?h.satEntrada:h.entrada;const m=Math.max(0,(toMin(hora)??0)-(toMin(ent)??0));
   const tol=Number(h.tolerancia)||0,mDesc=Math.max(0,m-tol);const desc=mDesc*costoHora(emp.sueldoSemanal,ob)/60;return{min:m,minDesc:mDesc,tol,desc:Math.round(desc*100)/100,entrada:ent};}
 let tmr;function toast(t){const s=$("#status");s.textContent=t;s.hidden=false;clearTimeout(tmr);tmr=setTimeout(()=>s.hidden=true,3600);}
@@ -1024,7 +1058,7 @@ function logChange(e,tipo,det,cambios,extra){if(!st.db||!e||!e.id)return Promise
   hq=run.catch(()=>{});return hq;}
 function markTxt(x,gen){if(!x||!x.c)return"sin registro";if(x.c==="V")return"Vacaciones"+(gen&&x.ob?" ("+obraName(x.ob)+")":"");let s=x.c==="A"?"Asistencia":x.c==="R"?"Retardo, llegó "+(h12(x.hora)||"?")+" ("+(x.min||0)+" min"+(st.isAdmin?", desc. "+money(x.desc):"")+")":(x.j?"Falta justificada":"Falta injustificada")+(x.motivo?" ("+x.motivo+")":"");
   if(x.sal)s+=", salió "+h12(x.sal)+" ("+(x.sMot||"")+(x.sJ?", justificada":"")+(st.isAdmin?", desc. "+money(x.sDesc):", "+(x.sMin||0)+" min")+")";
-  if(x.he)s+=", "+x.he+" h extra";if(gen&&x.ob)s+=" en "+obraName(x.ob);return s;}
+  if(x.he)s+=", "+x.he+" h extra"+(x.heB?" al banco":"");if(x.rB)s+=", retardo con banco";if(x.sB)s+=", salida con banco";if(gen&&x.ob)s+=" en "+obraName(x.ob);return s;}
 
 /* ---------- Pestañas ---------- */
 const SHEETS=["ingreso","asistencia","caja","incidencias","nomina","gf","pagos","quincena","proy","config"];
@@ -1286,7 +1320,8 @@ function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{
     const ob=isGen(e)?(x.ob||(x.c==="V"||fp?(asignadas(e)[0]||""):"")):e.obraId;if(onlyOb&&ob!==onlyOb)continue;
     if(fp){r.fp=(r.fp||0)+1;const imp=costoDia(e.sueldoSemanal,ob||e.obraId);r.dias++;r.imp+=imp;const k=ob||"sin";r.porObra[k]=r.porObra[k]||{dias:0,he:0,desc:0,imp:0};r.porObra[k].dias++;r.porObra[k].imp+=imp;continue;}
     if(x.c==="V")r.v=(r.v||0)+1;
-    const he=x.c==="V"?0:(Number(x.he)||0),desc=(x.c==="R"?(Number(x.desc)||0):0)+(x.c!=="V"&&x.sal?(Number(x.sDesc)||0):0);const imp=costoDia(e.sueldoSemanal,ob||e.obraId)+he*precioHE(e.sueldoSemanal,ob||e.obraId)-desc;
+    const heT=x.c==="V"?0:(Number(x.he)||0),he=x.heB?0:heT,desc=(x.c==="R"&&!x.rB?(Number(x.desc)||0):0)+(x.c!=="V"&&x.sal&&!x.sB?(Number(x.sDesc)||0):0);const imp=costoDia(e.sueldoSemanal,ob||e.obraId)+he*precioHE(e.sueldoSemanal,ob||e.obraId)-desc;
+    if(x.heB&&heT)r.heB=(r.heB||0)+heT;
     r.dias++;if(x.c==="R")r.r++;r.he+=he;r.desc+=desc;r.imp+=imp;
     const k=ob||"sin";r.porObra[k]=r.porObra[k]||{dias:0,he:0,desc:0,imp:0};const p=r.porObra[k];p.dias++;p.he+=he;p.desc+=desc;p.imp+=imp;}
   r.imp=Math.max(0,r.imp);return r;}
@@ -1303,15 +1338,29 @@ function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(
   else if(x.c==="V"){cls="V";txt="V";tip="Vacaciones autorizadas (se cambian desde el expediente)";}
   if(x.sal&&(x.c==="A"||x.c==="R"))tip+=" · salió "+h12(x.sal)+" ("+(x.sMot||"")+(x.sJ?", justificada":"")+", "+(x.sMin||0)+" min"+")";
   if(ob&&(x.c==="A"||x.c==="R"))tip+=" · "+obraName(ob);
-  if((x.c==="A"||x.c==="R")&&hx)tip+=" · "+hx+" h extra";
+  if((x.c==="A"||x.c==="R")&&hx)tip+=" · "+hx+" h extra"+(x.heB?" al banco de horas":"");
+  if(x.c==="R"&&x.rB)tip+=" · retardo cubierto con banco de horas";if(x.sal&&x.sB)tip+=" · salida cubierta con banco de horas";
   if((x.c==="A"||x.c==="R")&&x.io)tip+=" · ⚠️ Incidencia de obra: "+x.io.tipo+" — "+(x.io.texto||"");
   const qf=x.c==="F"&&(st.avisos||[]).find(a=>a.id==="qf__"+e.id+"__"+iso(addDays(st.sel.monday,i))&&a.estado==="abierto");if(qf)tip+=" · el residente pidió quitarla";
   const b=el("button",{class:"cell "+cls,type:"button",title:tip,"aria-label":fullName(e)+", "+DIAS[i]+": "+tip,disabled:!(editable&&st.canWrite)},txt||"–",
-    (x.c==="A"||x.c==="R")&&hx?el("sup",{text:"+"+hx}):null,(x.c==="A"||x.c==="R")&&x.sal?el("sub",{text:"S"}):null,(x.c==="A"||x.c==="R")&&x.io?el("span",{class:"io",text:"!"}):null,x.c==="F"&&x.j&&x.pag?el("sup",{text:"$"}):null,qf?el("span",{class:"qf",text:"?"}):null,ob&&!viewOb&&(x.c==="A"||x.c==="R")?el("span",{class:"ob",text:clave(ob)}):null);
+    (x.c==="A"||x.c==="R")&&hx?el("sup",{text:"+"+hx+(x.heB?"⏱":"")}):null,(x.rB||x.sB)&&(x.c==="A"||x.c==="R")?el("sub",{text:"⏱"}):null,(x.c==="A"||x.c==="R")&&x.sal?el("sub",{text:"S"}):null,(x.c==="A"||x.c==="R")&&x.io?el("span",{class:"io",text:"!"}):null,x.c==="F"&&x.j&&x.pag?el("sup",{text:"$"}):null,qf?el("span",{class:"qf",text:"?"}):null,ob&&!viewOb&&(x.c==="A"||x.c==="R")?el("span",{class:"ob",text:clave(ob)}):null);
   if(editable)b.addEventListener("click",()=>openDay(e,i));return b;}
+/* resumen del banco de horas de la obra (residente, RH y Dirección) */
+function renderBanco(){const box=$("#a-banco");if(!box)return;box.innerHTML="";const ob=st.sel&&st.sel.obra;if(!ob||!bancoOn(ob))return;
+  const L=(st.emps||[]).filter(e=>e.obraId===ob&&(e.estado!=="baja"||((st.banco||{})[e.id]))).map(e=>({e,b:bancoDe(e.id),m:((st.banco||{})[e.id]||{}).movs||{}})).sort((a,b)=>b.b.saldo-a.b.saldo||sortName(a.e).localeCompare(sortName(b.e),"es"));
+  const T=L.reduce((a,x)=>({acum:a.acum+x.b.acum,usa:a.usa+x.b.usa,saldo:a.saldo+x.b.saldo}),{acum:0,usa:0,saldo:0});
+  const tb=el("tbody");L.filter(x=>x.b.acum||x.b.usa).forEach(x=>{const movs=Object.entries(x.m).filter(([,v])=>v).sort((a,b)=>b[0].localeCompare(a[0]));
+    tb.append(el("tr",null,el("td",{class:"nm",text:fullName(x.e)+(x.e.estado==="baja"?" (baja)":"")}),el("td",{class:"num",text:hTxt(x.b.acum)}),el("td",{class:"num",text:hTxt(x.b.usa)}),el("td",{class:"num",style:"font-weight:700;color:"+(x.b.saldo>0?"var(--ok,#2E7D32)":x.b.saldo<0?"#A12A1F":"inherit"),text:hTxt(x.b.saldo)}),
+      el("td",{style:"font-size:12px;color:var(--muted)",text:movs.slice(0,6).map(([f,v])=>fmtD(f).replace(/\/\d{4}$/,"")+" "+(v.acum?"+"+hTxt(v.acum):"")+(v.usa?" −"+hTxt(v.usa):"")).join(" · ")+(movs.length>6?" …":"")})));});
+  if(!tb.children.length)tb.append(el("tr",null,el("td",{colspan:"5",style:"color:var(--muted)",text:"Todavía no hay horas en el banco. Al capturar horas extra elige «Al banco de horas»."})));
+  box.append(el("div",{class:"card",style:"margin-top:14px"},el("h3",{text:"⏱️ Banco de horas · "+obraName(ob)}),
+    el("p",{class:"hint",text:"Tiempo por tiempo (1 hora = 1 hora). Horas extra guardadas − retardos y salidas cubiertos = saldo de cada colaborador. Tolerancia de retardo: "+(horOf(ob).tolerancia||0)+" min después de la entrada ("+h12(horOf(ob).entrada)+")."}),
+    el("div",{class:"tscroll"},el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Colaborador"}),el("th",{class:"num",text:"Acumuladas"}),el("th",{class:"num",text:"Usadas"}),el("th",{class:"num",text:"Saldo"}),el("th",{text:"Últimos movimientos"}))),tb,
+      el("tfoot",null,el("tr",{class:"sumrow"},el("td",{text:"Total obra"}),el("td",{class:"num",text:hTxt(T.acum)}),el("td",{class:"num",text:hTxt(T.usa)}),el("td",{class:"num",text:hTxt(T.saldo)}),el("td")))))));}
 function renderAsis(){
   const modoQ=$("#a-modo").value==="quincenal";$("#a-obra").closest(".f").hidden=modoQ;$("#a-tabla").hidden=modoQ;$("#aq-root").hidden=!modoQ;$("#a-semana-f").hidden=modoQ;$("#a-disp").hidden=modoQ;$("#a-h2").textContent=modoQ?"Lista de asistencia quincenal":"Lista de asistencia semanal";if(!$("#a-p").dataset.sem)$("#a-p").dataset.sem=$("#a-p").textContent;$("#a-p").textContent=modoQ?"Personal de nómina quincenal (residentes, supervisión y gabinete). La llena el residente o encargado de cada obra; de aquí salen las faltas, asistencias y el pago de la quincena.":$("#a-p").dataset.sem;$("#a-rep").hidden=!st.isAdmin||modoQ;
-  if(modoQ){$("#a-notices").innerHTML="";if(window.RHQ)window.RHQ.renderAsisQ();return;}
+  if(modoQ){$("#a-notices").innerHTML="";$("#a-banco").innerHTML="";if(window.RHQ)window.RHQ.renderAsisQ();return;}
+  renderBanco();
   const head=$("#a-head"),body=$("#a-body"),nt=$("#a-notices"),disp=$("#a-disp");head.innerHTML="";body.innerHTML="";nt.innerHTML="";disp.innerHTML="";
   const mon=st.sel.monday;const sun=addDays(mon,NDIAS-1);$("#w-lbl").textContent=fmtShort(mon)+" – "+fmtShort(sun)+" "+sun.getFullYear();
   const VM=st.isAdmin;const COLS=NDIAS+(VM?9:7);const isG=st.sel.obra===GEN;
@@ -1468,7 +1517,10 @@ function openDay(e,i){const fecha=iso(addDays(st.sel.monday,i));const m=marksOf(
     sol.append(el("b",{text:"Esta falta ya está guardada. "}),"Solo RH (Sanay o Camila) o Manuel pueden quitarla. Si fue un error de captura, pídeles que la quiten (si causó baja, al quitarla se revierte con el mismo expediente).");
     if(av)sol.append(el("div",{class:"sub",style:"margin-top:6px",text:av.estado==="abierto"?"⏳ Ya pediste quitarla el "+fechaHora(av.en)+". Pendiente de RH.":av.estado==="rechazado"?"✖ RH no la quitó"+(av.resp?": "+av.resp:"")+".":"✅ Atendida."}));
     sol.append(el("div",{class:"f",style:"margin-top:8px"},el("label",{for:"d-soltxt",text:"¿Por qué hay que quitarla?"}),el("textarea",{id:"d-soltxt",maxlength:"300",placeholder:"Ej. sí vino, me equivoqué de renglón"})));}
-  ["#d-hora","#d-shora"].forEach(s=>$(s)._sync&&$(s)._sync());setDC(x.c||"A");$("#dlg-day").showModal();}
+  {const bo=bancoOn(e.obraId)&&!isGen(e);["#d-hebw","#d-rbw","#d-sbw"].forEach(q=>$(q).hidden=!bo);
+    $("#d-heb").checked=!!x.heB;$("#d-hep").checked=!x.heB;$("#d-rbb").checked=!!x.rB;$("#d-rd").checked=!x.rB;$("#d-sbb").checked=!!x.sB;$("#d-sd").checked=!x.sB;
+    const b=bancoDe(e.id,fecha);$("#d-bsaldo").hidden=!bo;$("#d-bsaldo").textContent=bo?"⏱️ Banco de horas de "+fullName(e)+": saldo "+hTxt(b.saldo)+" (sin contar este día) · acumuladas "+hTxt(b.acum)+" · usadas "+hTxt(b.usa):"";}
+  ["#d-hora","#d-shora"].forEach(s=>$(s)._sync&&$(s)._sync());setDC(x.c||"A");updBancoTxt();$("#dlg-day").showModal();}
 $("#d-solbtn").onclick=async()=>{const d=st.day;if(!d)return;const e=d.emp;const t=($("#d-soltxt")||{}).value||"";const err=$("#d-err");
   if(t.trim().length<4){err.textContent="Escribe por qué hay que quitar la falta.";err.hidden=false;return;}
   try{await st.db.collection("avisos").doc("qf__"+e.id+"__"+d.fecha).set({tipo:"quitarFalta",empId:e.id,nombre:fullName(e),obraId:st.sel.obra||e.obraId,fecha:d.fecha,texto:t.trim(),por:st.uid||null,en:new Date().toISOString(),estado:"abierto"});
@@ -1509,8 +1561,21 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
     const sj=$("#d-sj").checked;mark.sal=hs;mark.sMin=rs.min;mark.sDesc=rs.desc;mark.sJ=sj;mark.sMot=$("#d-smot").value;const sn=$("#d-snota").value.trim();if(sn)mark.sNota=sn;
     incS={...base,tipo:"S",justificada:sj,motivo:mark.sMot,nota:sn,horaSalida:hs,horaFin:rs.salida,minutos:rs.min,descuento:rs.desc};
     if(isGen(e)){incS.obraId=ob;incS.obraNombre=obraName(ob)+" (vía General CASYCO)";}}
+  /* banco de horas */
+  let bMov=null;const bo=bancoOn(e.obraId)&&!isGen(e);
+  if(bo){delete mark.heB;delete mark.rB;delete mark.sB;delete mark.rMinB;
+    if((dc==="A"||dc==="R")&&mark.he&&$("#d-heb").checked)mark.heB=true;
+    if(dc==="R"&&$("#d-rbb").checked&&(Number(mark.desc)||0)>0){const rr=retardo(mark.hora,e,d.i,ob);mark.rB=true;mark.rMinB=rr.minDesc;if(inc){inc.descuento=0;inc.banco=true;inc.nota=(inc.nota?inc.nota+" · ":"")+"cubierto con banco de horas";}}
+    if(mark.sal&&$("#d-sbb").checked){mark.sB=true;if(incS){incS.descuento=0;incS.banco=true;}}
+    const acum=mark.heB?Number(mark.he)||0:0,usa=Math.round((((mark.rB?Number(mark.rMinB)||0:0)+(mark.sB?Number(mark.sMin)||0:0))/60)*100)/100;
+    const b=bancoDe(e.id,d.fecha);if(usa>b.saldo+acum+0.001){err.textContent="No alcanza el banco de horas: necesita "+hTxt(usa)+" y "+fullName(e)+" tiene "+hTxt(b.saldo+acum)+". Elige «Descontar de la semana».";err.hidden=false;return;}
+    const prevB=(((st.banco||{})[e.id]||{}).movs||{})[d.fecha];
+    if(acum||usa||prevB)bMov=acum||usa?{acum,usa,fecha:d.fecha,por:st.uid||null,en:new Date().toISOString()}:null;
+    if(bMov===null&&!prevB)bMov=undefined;}
   $("#d-save").disabled=true;
   try{const prevMark=d.m["d"+d.i];await writeWeek({[e.id]:{["d"+d.i]:mark}});
+    if(bo&&bMov!==undefined){await st.db.collection("bancoHoras").doc(e.id).update({empId:e.id,obraId:e.obraId,nombre:fullName(e),movs:{[d.fecha]:bMov}});
+      st.banco=st.banco||{};const cur=st.banco[e.id]=st.banco[e.id]||{empId:e.id,obraId:e.obraId,movs:{}};cur.movs={...(cur.movs||{}),[d.fecha]:bMov};}
     if(markTxt(prevMark,isGen(e))!==markTxt(mark,isGen(e)))logChange(e,"Asistencia",DIAS[d.i]+" "+fmtD(d.fecha)+" · "+obraName(st.sel.obra)+": "+markTxt(prevMark,isGen(e))+" → "+markTxt(mark,isGen(e)));
     const iref=st.db.collection("incidencias").doc(incId);
     if(inc)await iref.set({...inc,registrado:new Date().toISOString()});else await iref.delete();
@@ -1661,7 +1726,7 @@ Object.values(HF).forEach(s=>$(s).addEventListener("input",updHorCalc));$("#h-sc
 function updEstadoUI(){const v=$("#o-f-estado").value;$("#o-f-mot-wrap").hidden=v==="activa";document.querySelector('label[for="o-f-desde"]').parentElement.hidden=v==="activa";}
 $("#o-f-estado").addEventListener("change",()=>{updEstadoUI();if(!$("#o-f-desde").value)$("#o-f-desde").value=iso(new Date());});
 $("#o-f-resp").addEventListener("input",()=>{const r=$("#o-f-resp").value,c=$("#o-f-caja");if(!c.value.trim()||c.value===st.prevResp)c.value=r;st.prevResp=r;});
-function openHor(o){if(!o)return;o=obraOf(o.id)||o;st.horObra=o;const h={...DEF_HOR,...(o.horario||{})};for(const k in HF)$(HF[k]).value=h[k];$("#h-scom").checked=!!h.satComida;$("#h-sab").checked=h.sabado!==false;$("#h-lun").checked=!!h.sinSabSiFaltaLunes;$("#h-sab-wrap").style.display=h.sabado===false?"none":"";$("#h-val").checked=!!h.validado;
+function openHor(o){if(!o)return;o=obraOf(o.id)||o;st.horObra=o;const h={...DEF_HOR,...(o.horario||{})};for(const k in HF)$(HF[k]).value=h[k];$("#h-scom").checked=!!h.satComida;$("#h-sab").checked=h.sabado!==false;$("#h-lun").checked=!!h.sinSabSiFaltaLunes;$("#h-sab-wrap").style.display=h.sabado===false?"none":"";$("#h-val").checked=!!h.validado;$("#h-banco").checked=!!o.bancoHoras;
   $("#h-title").textContent=(o.codigo?o.codigo+" · ":"")+o.nombre;$("#h-obra").textContent=(o.id===GEN?"Obra para personal que trabaja en varias obras. ":"")+(h.validado?"Horario validado en obra":"Horario estándar, pendiente de validar en obra");
   $("#o-f-nombre").value=o.nombre||"";$("#o-f-clave").value=o.clave||claveAuto(o.nombre||"");$("#o-f-cod").value=o.codigo||nextCodigo();$("#o-f-cliente").value=o.cliente||"";$("#o-f-dir").value=o.direccion||"";$("#o-f-resp").value=o.responsable||"";$("#o-f-div").value=o.division||"";$("#o-f-caja").value=o.responsableCaja||o.responsable||"";st.prevResp=o.responsable||"";
   $("#o-f-estado").value=obraEstado(o.id);$("#o-f-desde").value=o.estadoDesde||"";$("#o-f-mot").value=o.estadoMotivo||"";updEstadoUI();
@@ -1675,7 +1740,7 @@ $("#form-hor").addEventListener("submit",async ev=>{ev.preventDefault();const h=
   const estado=$("#o-f-estado").value;const prev=obraEstado(o.id);
   if(estado==="pausada"&&!$("#o-f-mot").value.trim()){err.textContent="Escribe el motivo de la pausa (ej. sin flujo del cliente).";err.hidden=false;return;}
   const d={nombre,codigo:o.codigo||$("#o-f-cod").value,clave:($("#o-f-clave").value.trim()||claveAuto(nombre)).toUpperCase(),cliente:$("#o-f-cliente").value.trim(),direccion:$("#o-f-dir").value.trim(),responsable:$("#o-f-resp").value.trim(),division:$("#o-f-div").value,responsableCaja:$("#o-f-caja").value.trim(),
-    horario:h,estado,activa:estado!=="cerrada",estadoDesde:estado==="activa"?"":($("#o-f-desde").value||iso(new Date())),estadoMotivo:estado==="activa"?"":$("#o-f-mot").value.trim()};
+    horario:h,bancoHoras:$("#h-banco").checked,estado,activa:estado!=="cerrada",estadoDesde:estado==="activa"?"":($("#o-f-desde").value||iso(new Date())),estadoMotivo:estado==="activa"?"":$("#o-f-mot").value.trim()};
   if(estado!==prev){d.historialEstado=[...(o.historialEstado||[]),{de:prev,a:estado,motivo:d.estadoMotivo,fecha:d.estadoDesde||iso(new Date()),por:st.uid||null,en:new Date().toISOString()}];}
   try{await st.db.collection("obras").doc(o.id).update(d);$("#dlg-hor").close();
     toast(estado!==prev?(estado==="pausada"?"Obra pausada: "+nombre+". Aparecerá la alerta en asistencia, caja chica, nómina y pagos.":estado==="cerrada"?"Obra cerrada: "+nombre+". Pasó a la lista de cerradas.":"Obra reactivada: "+nombre):"Ficha guardada: "+nombre);}catch(x){err.textContent=writeErr(x);err.hidden=false;}});
@@ -3117,6 +3182,7 @@ async function init(){const c=window.CASYCO_API;if(!c||!c.use){$("#offline").hid
   db.collection("obras").onSnapshot(s=>{st.obras=s.docs.map(d=>({id:d.id,nombre:"",activa:true,...d.data()}));st.loaded.obras=true;
     if(st.sel.obra&&!st.obras.some(o=>o.id===st.sel.obra&&o.activa))st.sel.obra="";renderAll();if(!st.weekUnsub)subWeek();},()=>toast("No se pudieron leer las obras."));
   db.collection("empleados").onSnapshot(s=>{st.emps=s.docs.map(d=>({id:d.id,...d.data()}));st.loaded.emps=true;renderAll();},()=>toast("No se pudo leer el personal."));
+  try{db.collection("bancoHoras").onSnapshot(s=>{st.banco=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(st.sel&&st.sel.obra&&bancoOn(st.sel.obra))renderBanco();},()=>{});}catch(_){}
   db.collection("incidencias").onSnapshot(s=>{st.incs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.fecha);st.loaded.incs=true;renderAll();},()=>toast("No se pudieron leer las incidencias."));
   db.doc("config/terceros").onSnapshot(s=>{st.terceros=(s.exists?(s.data()||{}).lista:null)||[];renderTerceros();},()=>{});
   db.doc("config/reportes").onSnapshot(s=>{st.rep={...DEF_REP,...(s.exists?s.data():{})};fillRep();},()=>{});
