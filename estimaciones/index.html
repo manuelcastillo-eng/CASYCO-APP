@@ -358,6 +358,31 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .exp-doc.hojas{background:transparent;border:0;padding:0;align-items:center;gap:24px}
 .exp-doc.hojas>.cg{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.45in .5in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12)}
 .exp-doc.hojas.solo>.cg-page{display:none}
+/* Estado de cuenta por obra con formato de reporte ejecutivo */
+.exp-doc.hojas>.eh{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.4in .45in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;color:#151515;display:flex;flex-direction:column;gap:12px}
+.eh-h{display:flex;align-items:center;gap:14px;border-bottom:2px solid #1d2c6e;padding-bottom:8px}.eh-h img{height:40px}
+.eh-t{display:flex;flex-direction:column}.eh-t b{font-size:20px}.eh-t span{font-size:9px;letter-spacing:.06em;color:#5F5F5C;font-weight:700}
+.eh-m{margin-left:auto;text-align:right;display:flex;flex-direction:column;font-size:10.5px;color:#5F5F5C;line-height:1.45}.eh-m b{font-size:15px;color:#1d2c6e}
+.eh-ks{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.eh-k{background:#f3f4f7;border:1px solid #d7dbe3;padding:7px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.eh-k span{font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5F5F5C}.eh-k b{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eh-k i{font-style:normal;font-size:8.5px;color:#5F5F5C}
+.eh-k.al{border-color:#b42318}.eh-k.al b{color:#b42318}
+.eh-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.eh-p{border:1px solid #d7dbe3;padding:9px 11px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.eh-pt{display:flex;flex-direction:column}.eh-pt b{font-size:12.5px;color:#151515}.eh-pt span{font-size:9.5px;color:#5F5F5C}
+.eh-dona{display:flex;align-items:center;gap:14px}.eh-dona svg{flex:none}
+.eh-ley{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:10.5px}
+.eh-ley div{display:grid;grid-template-columns:10px 1fr auto 44px;gap:6px;align-items:center}.eh-ley i{width:10px;height:10px;display:block}.eh-ley b{font-variant-numeric:tabular-nums;font-weight:600}.eh-ley em{font-style:normal;color:#5F5F5C;text-align:right}
+.eh-bar{display:grid;grid-template-columns:120px 1fr 170px;gap:8px;align-items:center;font-size:10.5px}.eh-bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.eh-tr{height:14px;background:#e7e8ec;position:relative}.eh-tr div{height:100%}
+.eh-sub{font-size:9.5px;color:#5F5F5C;margin:-4px 0 2px 128px}
+.eh-curva svg{width:100%;height:auto}.eh-curva .eco-ley{font-size:9.5px}
+ .exp-doc .eh-tb{width:100%;border-collapse:collapse;font-size:9.4px}.exp-doc .eh-tb td{white-space:nowrap}.exp-doc .eh-tb td.ds{white-space:normal;min-width:90px}.exp-doc .eh-tb td.pe,.exp-doc .eh-tb td.fp{white-space:normal;max-width:110px;font-size:8.6px}.exp-doc .eh-tb th{background:#1d2c6e;color:#fff;font-size:8.5px;text-transform:uppercase;letter-spacing:.03em;padding:5px 4px;text-align:left;white-space:nowrap}
+ .exp-doc .eh-tb td{padding:3px 4px;border-bottom:1px solid #e2e4ea;vertical-align:top}.exp-doc .eh-tb tbody tr:nth-child(even) td{background:#f5f6f9}.exp-doc .eh-tb td.r,.exp-doc .eh-tb th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .exp-doc .eh-tb td.pend{color:#b42318;font-weight:600}.exp-doc .eh-tb tfoot td{font-weight:700;border-top:2px solid #151515;border-bottom:0}
+.eh-nota{font-size:9px;color:#5F5F5C;margin:0}
+@media print{body.imprimiendo .exp-doc.hojas>.eh{width:auto;min-height:0;padding:0;border:0;box-shadow:none}.eh+.eh{break-before:page}.eh-tb tr{break-inside:avoid}}
+
 .exp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;font-size:13px}.exp-kv span{display:block;color:#666;font-size:11px}
 .exp-firmas{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;text-align:center;font-size:12px}.exp-firmas div{border-top:1px solid #151515;padding-top:6px}
 
@@ -2185,47 +2210,78 @@ function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("h
   const pagadoIVA = r2(recs.reduce((a, r) => a + pagadoAl(r, corte), 0)), porCobrar = R.porCobrar;
   const amort = R.amortizado || 0, porAmort = R.porAmortizar != null ? Math.max(0, R.porAmortizar) : null;
   const fondoRet = R.fondoRet || 0, recup = R.recup || 0;
-  host.append(h("div", { style: "display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;border-bottom:3px solid #151515;padding-bottom:12px" },
-    h("div", { style: "display:flex;gap:14px;align-items:center" }, h("div", { style: "background:#111;padding:8px 10px" }, h("img", { src: document.querySelector(".cy-logo img")?.src || "", alt: "DIC", style: "height:34px;filter:invert(1);display:block" })),
-      h("div", {}, h("div", { class: "eyebrow", text: EMPRESA }), h("h3", { text: "ESTADO DE CUENTA DE OBRA" }), h("div", { style: "font-size:15px;font-weight:700", text: nombre }))),
-    h("div", { style: "text-align:right;font-size:12px;color:#5F5F5C;line-height:1.6" }, h("div", {}, "Cliente: ", h("b", { text: o.cliente || "—" })), "Corte al ", h("b", { text: fmtD(corte) }), h("br"), `${recs.length} ${recs.length === 1 ? "estimación" : "estimaciones"}`)));
-  host.append(h("div", { class: "eco-band" },
-    ...[["Importe del contrato", m(contrato || null), num(o.contrato) != null ? "capturado a mano" : "de la carátula"],
-      ["Estimado acumulado", m(estimado), contrato ? pctTxt(estimado, contrato) + " del contrato" : ""],
-      ["Por estimar", contrato ? m(porEstimar) : "—", contrato ? pctTxt(porEstimar, contrato) + " del contrato" : "falta el importe del contrato"],
-      ["Cobrado (con IVA)", m(pagadoIVA), ""], ["Por cobrar (con IVA)", m(porCobrar), R.atrasoN ? `${R.atrasoN} con atraso +15 días` : "sin atrasos"],
-      ["Anticipo por amortizar", m(porAmort), R.anticipo ? "de " + MXN.format(R.anticipo) : ""], ["Fondo de garantía por recuperar", m(Math.max(0, r2(fondoRet - recup))), fondoRet ? "retenido " + MXN.format(fondoRet) : ""]]
-      .map(([a, b, c]) => h("div", {}, h("span", { text: a }), h("b", { text: b }), c ? h("i", { text: c }) : null))));
-  /* gráfica 1: avance del contrato */
-  const base = contrato || estimado;
-  const segs = [{ t: "Estimado y cobrado", v: cobradoBase, c: "#151515" }, { t: "Estimado por cobrar", v: r2(sumMonto - cobradoBase), c: "#5F5F5C" },
-    { t: "Estimado antes de la app", v: previo, c: "#A9A9A5" }, { t: "Por estimar", v: porEstimar, cls: "pat-est" }];
-  host.append(h("section", {}, h("h4", { text: "Avance del contrato" + (contrato ? "" : " (sin importe de contrato: se toma lo estimado como 100%)") }), barra(segs, base),
-    h("div", { class: "eco-ley" }, ...segs.filter(x => x.v > 0.5).map(x => h("span", {}, h("i", { class: x.cls || "", style: x.cls ? "" : "background:" + x.c }), `${x.t} · ${MXN.format(x.v)} · ${pctTxt(x.v, base)}`)))));
-  /* gráfica 2: anticipo, fondo y cobranza */
-  const fila = (t, segs2, tot, fin) => h("div", { class: "eco-row" }, h("b", { text: t }), barra(segs2, tot), h("span", { class: "num", style: "text-align:right", text: fin }));
-  const filas = [];
-  if (R.anticipo) filas.push(fila("Anticipo", [{ t: "Amortizado", v: amort, c: "#151515" }, { t: "Por amortizar", v: porAmort || 0, cls: "pat-est" }], R.anticipo, `${pctTxt(amort, R.anticipo)} amortizado`));
-  if (fondoRet) filas.push(fila("Fondo de garantía", [{ t: "Recuperado", v: recup, c: "#151515" }, { t: "Por recuperar", v: Math.max(0, fondoRet - recup), cls: "pat-est" }], fondoRet, `${pctTxt(recup, fondoRet)} recuperado`));
+  /* ===== Formato tipo «Reporte ejecutivo»: hoja carta horizontal, indicadores, gráficas 2×2 y detalle ===== */
+  host.classList.add("hojas");
+  const C = { navy: "#1d2c6e", azul: "#2a78d6", nar: "#eb6834", verde: "#1baf7a", amar: "#eda100", gris: "#9a9a94", track: "#e7e8ec", rojo: "#b42318" };
   const facturado = r2(recs.reduce((a, r) => a + (r.total || 0), 0));
-  if (facturado) filas.push(fila("Cobranza (con IVA)", [{ t: "Cobrado", v: pagadoIVA, c: "#151515" }, { t: "Por cobrar", v: Math.max(0, porCobrar), c: "#A9A9A5" }], facturado, `${pctTxt(pagadoIVA, facturado)} cobrado`));
-  if (filas.length) host.append(h("section", { style: "display:grid;gap:8px" }, h("h4", { text: "Anticipo, fondo de garantía y cobranza" }), ...filas,
-    h("div", { class: "eco-ley" }, h("span", {}, h("i", { style: "background:#151515" }), "Aplicado / cobrado"), h("span", {}, h("i", { class: "pat-est" }), "Pendiente"), h("span", {}, h("i", { style: "background:#A9A9A5" }), "Por cobrar"))));
-  /* gráfica 3: curva de avance */
-  let accE = previo, accC = 0; const pagosT = recs.flatMap(r => (r.pagos || []).filter(p => p.fecha && p.fecha <= corte).map(p => ({ f: p.fecha, v: r.total > 0 ? (num(p.monto) || 0) / r.total * (num(r.monto) || 0) : 0 })));
-  const fechas = [...new Set([...recs.map(r => r.fechaRegistro).filter(Boolean), ...pagosT.map(p => p.f)])].sort();
-  const puntos = fechas.map(fch => { accE = previo + recs.filter(r => r.fechaRegistro <= fch).reduce((a, r) => a + (num(r.monto) || 0), 0); accC = previo + pagosT.filter(p => p.f <= fch).reduce((a, p) => a + p.v, 0); return { f: fch, e: r2(accE), c: r2(accC), b: previo }; });
-  host.append(h("section", {}, h("h4", { text: "Curva de avance" }), curvaSVG(puntos, contrato)));
-  /* detalle */
-  host.append(h("section", {}, h("h4", { text: "Detalle de estimaciones y pagos" }), h("div", { style: "overflow-x:auto" }, h("table", {},
-    h("thead", {}, h("tr", {}, th("#"), th("Descripción"), th("Periodo"), th("Registro"), th("Monto", 1), th("Amort.", 1), th("Fondo", 1), th("Subtotal", 1), th("IVA", 1), th("Total", 1), th("Pagado", 1), th("Fecha de pago"), th("Banco"), th("Factura"), th("Por cobrar", 1))),
-    h("tbody", {}, ...recs.map((r, i) => { const ps = (r.pagos || []).filter(p => !p.fecha || p.fecha <= corte);
-      return h("tr", {}, td(i + 1), td(descOf(r)), td(r.periodo), td(fmtD(r.fechaRegistro)), td(money(r.monto), 1), td(money(r.amortizacion), 1), td(money(r.fondo), 1), td(money(r.subtotal), 1), td(money(r.iva), 1), td(money(r.total), 1),
-        td(MXN.format(pagadoAl(r, corte)), 1), td(ps.map(p => fmtD(p.fecha)).join(", ")), td(uniq(ps.map(p => p.banco)).join(", ")), td(uniq(ps.map(p => p.factura)).join(", ")), td(MXN.format(Math.max(0, pendiente(r, corte))), 1)); })),
-    h("tfoot", {}, h("tr", {}, td("TOTAL"), td(""), td(""), td(""), ...["monto", "amortizacion", "fondo", "subtotal", "iva", "total"].map(k => td(MXN.format(r2(recs.reduce((a, r) => a + (num(r[k]) || 0), 0))), 1)),
-      td(MXN.format(pagadoIVA), 1), td(""), td(""), td(""), td(MXN.format(porCobrar), 1)))))));
-  host.append(h("p", { class: "t-sub", style: "margin:0", text: "Importes del contrato, estimado y por estimar sin IVA (columna «Esta estimación» de cada carátula). Cobrado y por cobrar con IVA. En la curva, lo cobrado se muestra sin IVA para compararlo con lo estimado; lo estimado antes de la app se toma como base." }));
-  host.append(h("div", { class: "exp-firmas" }, h("div", { text: "Elaboró · Administración de obra" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })));
+  const atrasoM = R.atrasoMonto || 0, porCobrarAlDia = r2(Math.max(0, porCobrar - atrasoM));
+  const logoSrc = document.querySelector(".cy-logo img")?.src || "";
+  const cab = (sub) => h("div", { class: "eh-h" }, h("img", { src: logoSrc, alt: "DIC" }),
+    h("div", { class: "eh-t" }, h("b", { text: "Estado de cuenta de obra" }), h("span", { text: EMPRESA })),
+    h("div", { class: "eh-m" }, h("b", { text: nombre }), h("span", { text: "Cliente: " + (o.cliente || "—") }), h("span", { text: `Corte al ${fmtD(corte)} · ${recs.length} ${recs.length === 1 ? "estimación" : "estimaciones"}${sub ? " · " + sub : ""}` })));
+  const kpi = (t, v, sub, alerta) => h("div", { class: "eh-k" + (alerta ? " al" : "") }, h("span", { text: t }), h("b", { text: v }), sub ? h("i", { text: sub }) : null);
+  const short = v => { const x = Math.abs(v || 0); return (v < 0 ? "-" : "") + (x >= 1e6 ? "$" + (x / 1e6).toFixed(2) + " M" : x >= 1e3 ? "$" + Math.round(x / 1e3) + " k" : "$" + x.toFixed(0)); };
+  /* dona en SVG */
+  const dona = (items, centro, sub) => {
+    const tot = items.reduce((a, it) => a + Math.max(0, it.v || 0), 0);
+    if (!(tot > 0)) return h("p", { class: "t-sub", text: "Sin datos a esta fecha." });
+    const R0 = 46, R1 = 70, cx = 76, cy = 76; let a = -Math.PI / 2, paths = "";
+    const P = (r, t) => `${(cx + r * Math.cos(t)).toFixed(2)} ${(cy + r * Math.sin(t)).toFixed(2)}`;
+    for (const it of items) { if (!(it.v > 0)) continue; let sp = it.v / tot * Math.PI * 2; if (sp >= Math.PI * 2 - 1e-6) sp = Math.PI * 2 - 1e-4;
+      const L = sp > Math.PI ? 1 : 0, b = a + sp;
+      paths += `<path d="M ${P(R1, a)} A ${R1} ${R1} 0 ${L} 1 ${P(R1, b)} L ${P(R0, b)} A ${R0} ${R0} 0 ${L} 0 ${P(R0, a)} Z" fill="${it.c}" stroke="#fff" stroke-width="1.5"/>`; a = b; }
+    const svg = `<svg viewBox="0 0 152 152" width="152" height="152">${paths}<text x="76" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="#151515" font-family="Arial">${centro}</text><text x="76" y="92" text-anchor="middle" font-size="9" fill="#5F5F5C" font-family="Arial">${sub || ""}</text></svg>`;
+    const g = h("div", { class: "eh-dona" }); const sv = h("div", {}); sv.innerHTML = svg; g.append(sv,
+      h("div", { class: "eh-ley" }, ...items.filter(it => it.v > 0.5).map(it => h("div", {}, h("i", { style: "background:" + it.c }), h("span", { text: it.t }), h("b", { text: MXN.format(it.v) }), h("em", { text: pctTxt(it.v, tot) })))));
+    return g;
+  };
+  const barraH = (t, hecho, total, cHecho, txtFin) => h("div", { class: "eh-bar" }, h("span", { text: t }),
+    h("div", { class: "eh-tr" }, h("div", { style: `width:${total > 0 ? Math.min(100, hecho / total * 100) : 0}%;background:${cHecho}` })), h("b", { text: txtFin }));
+  const panel = (t, sub, ...cuerpo) => h("div", { class: "eh-p" }, h("div", { class: "eh-pt" }, h("b", { text: t }), sub ? h("span", { text: sub }) : null), ...cuerpo);
+  /* hoja 1 */
+  const h1 = h("div", { class: "eh" }, cab(),
+    h("div", { class: "eh-ks" },
+      kpi("Importe del contrato", m(contrato || null), num(o.contrato) != null ? "capturado a mano" : "de la carátula"),
+      kpi("Estimado acumulado", m(estimado), contrato ? pctTxt(estimado, contrato) + " del contrato" : ""),
+      kpi("Por estimar", contrato ? m(porEstimar) : "—", contrato ? pctTxt(porEstimar, contrato) + " del contrato" : "falta el contrato"),
+      kpi("Cobrado (con IVA)", m(pagadoIVA), facturado ? pctTxt(pagadoIVA, facturado) + " de lo facturado" : ""),
+      kpi("Por cobrar (con IVA)", m(porCobrar), R.atrasoN ? `${R.atrasoN} con atraso +${ATRASO_DIAS} días` : "sin atrasos", R.atrasoN > 0),
+      kpi("Anticipo por amortizar", m(porAmort), R.anticipo ? "de " + MXN.format(R.anticipo) : ""),
+      kpi("Fondo por recuperar", m(Math.max(0, r2(fondoRet - recup))), fondoRet ? "retenido " + MXN.format(fondoRet) : "")),
+    h("div", { class: "eh-g" },
+      panel("Avance del contrato", "Sin IVA · estimado contra el importe del contrato",
+        dona([{ t: "Estimado y cobrado", v: cobradoBase, c: C.verde }, { t: "Estimado por cobrar", v: r2(sumMonto - cobradoBase), c: C.amar }, { t: "Estimado antes de la app", v: previo, c: C.azul }, { t: "Por estimar", v: porEstimar, c: C.track }],
+          contrato ? pctTxt(estimado, contrato) : short(estimado), contrato ? "estimado" : "sin contrato")),
+      panel("Cobranza", "Con IVA · lo facturado en estimaciones",
+        dona([{ t: "Cobrado", v: pagadoIVA, c: C.verde }, { t: "Por cobrar al día", v: porCobrarAlDia, c: C.amar }, { t: `Atraso +${ATRASO_DIAS} días`, v: atrasoM, c: C.rojo }],
+          facturado ? pctTxt(pagadoIVA, facturado) : "—", "cobrado")),
+      panel("Anticipo y fondo de garantía", "Cuánto se ha aplicado de cada uno",
+        R.anticipo ? barraH("Anticipo amortizado", amort, R.anticipo, C.azul, `${MXN.format(amort)} · ${pctTxt(amort, R.anticipo)}`) : h("p", { class: "t-sub", text: "Esta obra no tiene anticipo registrado." }),
+        R.anticipo ? h("div", { class: "eh-sub", text: `Por amortizar ${m(porAmort)} de ${MXN.format(R.anticipo)}` }) : null,
+        fondoRet ? barraH("Fondo recuperado", recup, fondoRet, C.nar, `${MXN.format(recup)} · ${pctTxt(recup, fondoRet)}`) : h("p", { class: "t-sub", text: "Sin fondo de garantía retenido." }),
+        fondoRet ? h("div", { class: "eh-sub", text: `Retenido ${MXN.format(fondoRet)} · por recuperar ${MXN.format(Math.max(0, r2(fondoRet - recup)))}` }) : null,
+        facturado ? barraH("Cobranza", pagadoIVA, facturado, C.verde, `${MXN.format(pagadoIVA)} · ${pctTxt(pagadoIVA, facturado)}`) : null),
+      panel("Curva de avance", "Estimado y cobrado acumulados (sin IVA) contra el contrato", (() => {
+        let accE = previo, accC = 0; const pagosT = recs.flatMap(r => (r.pagos || []).filter(p => p.fecha && p.fecha <= corte).map(p => ({ f: p.fecha, v: r.total > 0 ? (num(p.monto) || 0) / r.total * (num(r.monto) || 0) : 0 })));
+        const fechas = [...new Set([...recs.map(r => r.fechaRegistro).filter(Boolean), ...pagosT.map(p => p.f)])].sort();
+        const puntos = fechas.map(fch => { accE = previo + recs.filter(r => r.fechaRegistro <= fch).reduce((a, r) => a + (num(r.monto) || 0), 0); accC = previo + pagosT.filter(p => p.f <= fch).reduce((a, p) => a + p.v, 0); return { f: fch, e: r2(accE), c: r2(accC), b: previo }; });
+        const cv = curvaSVG(puntos, contrato); cv.classList && cv.classList.add("eh-curva");
+        cv.innerHTML = cv.innerHTML.replaceAll("#151515", C.azul).replaceAll("#151515".toLowerCase(), C.azul).replaceAll("#8A8A86", C.verde).replaceAll("#8a8a86", C.verde);
+        return cv; })())));
+  /* hoja 2: detalle */
+  const tdr = (t, r, cls) => h("td", { class: [r ? "r" : "", cls || ""].join(" ").trim() || null, text: t == null ? "" : String(t) });
+  const h2 = h("div", { class: "eh" }, cab("detalle"),
+    h("div", { class: "eh-pt", style: "margin:4px 0 6px" }, h("b", { text: "Detalle de estimaciones y pagos" })),
+    h("table", { class: "eh-tb" },
+      h("thead", {}, h("tr", {}, ...[["#"], ["Descripción"], ["Periodo"], ["Registro"], ["Monto", 1], ["Amort.", 1], ["Fondo", 1], ["Subtotal", 1], ["IVA", 1], ["Total", 1], ["Pagado", 1], ["Fecha · factura"], ["Por cobrar", 1]].map(([t, r]) => h("th", { class: r ? "r" : null, text: t })))),
+      h("tbody", {}, ...recs.map((r, i) => { const ps = (r.pagos || []).filter(p => !p.fecha || p.fecha <= corte), pend = Math.max(0, pendiente(r, corte));
+        return h("tr", {}, tdr(i + 1), tdr(descOf(r), 0, "ds"), tdr(r.periodo, 0, "pe"), tdr(fmtD(r.fechaRegistro)), tdr(money(r.monto), 1), tdr(money(r.amortizacion), 1), tdr(money(r.fondo), 1), tdr(money(r.subtotal), 1), tdr(money(r.iva), 1), tdr(money(r.total), 1),
+          tdr(MXN.format(pagadoAl(r, corte)), 1), tdr(ps.map(p => [fmtD(p.fecha), p.factura].filter(Boolean).join(" · ")).join(", "), 0, "fp"), tdr(MXN.format(pend), 1, pend > 0.5 ? "pend" : "")); })),
+      h("tfoot", {}, h("tr", {}, tdr("TOTAL"), tdr(""), tdr(""), tdr(""), ...["monto", "amortizacion", "fondo", "subtotal", "iva", "total"].map(k => tdr(MXN.format(r2(recs.reduce((a, r) => a + (num(r[k]) || 0), 0))), 1)),
+        tdr(MXN.format(pagadoIVA), 1), tdr(""), tdr(MXN.format(porCobrar), 1)))),
+    h("p", { class: "eh-nota", text: "Contrato, estimado y por estimar sin IVA (columna «Esta estimación» de cada carátula). Cobrado y por cobrar con IVA. En la curva, lo cobrado se muestra sin IVA para compararlo con lo estimado; lo estimado antes de la app se toma como base." }),
+    h("div", { class: "exp-firmas" }, h("div", { text: "Elaboró · Administración de obra" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })));
+  host.append(h1, h2);
   S.ecoTexto = [`ESTADO DE CUENTA · ${nombre} · corte al ${fmtD(corte)}`, `Contrato: ${m(contrato || null)}`, `Estimado acumulado: ${m(estimado)} (${pctTxt(estimado, contrato)})`, `Por estimar: ${contrato ? m(porEstimar) : "—"}`,
     `Cobrado: ${m(pagadoIVA)} · Por cobrar: ${m(porCobrar)}`, R.anticipo ? `Anticipo por amortizar: ${m(porAmort)} de ${m(R.anticipo)}` : "", fondoRet ? `Fondo de garantía por recuperar: ${m(Math.max(0, fondoRet - recup))}` : ""].filter(Boolean).join("\n");
   $("#exp-title").textContent = "Estado de cuenta · " + nombre; $("#view-exp .eyebrow").textContent = "Estado de cuenta para el cliente"; $("#exp-back").textContent = "← Volver"; $("#exp-copy").hidden = false;
