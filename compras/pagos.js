@@ -35,6 +35,43 @@ function dialogo(o) {
     bx.append(no, der); d.append(t, sub, zona, err, bx); document.body.append(d); d.showModal();
   });
 }
+/* Corregir un pago ya registrado: cuenta, fecha, comprobante, o quitar el pago (solo Dirección / Contabilidad)
+   CyPago.corregir({ oc, proveedor, monto, banco, fecha (yyyy-mm-dd), bancos: [..], tieneComp })
+   → Promise<{ accion: "cambiar", banco, fecha, archivo|null, motivo } | { accion: "quitar", motivo } | null> */
+function corregir(o) {
+  return new Promise(res => {
+    const d = el("dialog", "border:0;border-radius:14px;padding:22px;max-width:540px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:'Source Sans 3',Arial,sans-serif;color:#151515");
+    const t = el("h3", "margin:0 0 4px;font:700 19px Archivo,Arial,sans-serif", "✏️ Corregir pago · " + o.oc);
+    const sub = el("p", "margin:0 0 14px;color:#5F5F5C;font-size:14px", [o.proveedor, o.monto, "registrado con " + (o.banco || "—")].filter(Boolean).join(" · "));
+    const lab = (tx, c) => { const l = el("label", "display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:#5F5F5C"); l.append(tx, c); return l; };
+    const IN = "font:inherit;font-weight:400;font-size:15px;padding:9px 10px;border:1px solid #C9C9C5;border-radius:7px;color:#151515;background:#fff";
+    const sel = el("select", IN); (o.bancos || []).forEach(b => { const op = el("option", null, b); op.value = b; if (b === o.banco) op.selected = true; sel.append(op); });
+    const fe = el("input", IN); fe.type = "date"; fe.value = o.fecha || ""; fe.max = new Date().toISOString().slice(0, 10);
+    const mo = el("input", IN); mo.placeholder = "Ej. se pagó en efectivo, no por Santander";
+    const inp = el("input", "font-size:13px"); inp.type = "file"; inp.accept = ".pdf,application/pdf";
+    const g = el("div", "display:grid;grid-template-columns:1fr 1fr;gap:10px");
+    g.append(lab("Cuenta con la que se pagó", sel), lab("Fecha real del pago", fe));
+    const c3 = lab(o.tieneComp ? "Reemplazar comprobante (opcional, PDF)" : "Subir comprobante (opcional, PDF)", inp); c3.style.gridColumn = "1/-1";
+    const c4 = lab("Motivo de la corrección", mo); c4.style.gridColumn = "1/-1"; g.append(c3, c4);
+    const nota = el("p", "margin:12px 0 0;font-size:12.5px;color:#5F5F5C", "La corrección queda anotada en la OC (quién, cuándo y qué decía antes). El pago se mueve a la cuenta y semana correctas.");
+    const err = el("p", "margin:8px 0 0;color:#A12A1F;font-weight:600"); err.hidden = true;
+    const bx = el("div", "display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px");
+    const no = el("button", BTN + "background:#fff;color:#111", "Cancelar"), qu = el("button", BTN + "background:#fff;color:#A12A1F;border-color:#A12A1F", "Quitar el pago"), ok = el("button", BTN + "background:#1F6B3F;border-color:#1F6B3F;color:#fff", "Guardar corrección");
+    [no, qu, ok].forEach(b => b.type = "button");
+    const fin = v => { d.close(); d.remove(); res(v); };
+    no.onclick = () => fin(null);
+    let armado = false;
+    qu.onclick = () => { if (!armado) { armado = true; qu.textContent = "¿Seguro? La OC regresa a «por pagar»"; return; } fin({ accion: "quitar", motivo: mo.value.trim() }); };
+    ok.onclick = () => { err.hidden = true; const f = inp.files[0] || null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fe.value)) { err.textContent = "Escribe la fecha del pago."; err.hidden = false; return; }
+      if (f && (!/\.pdf$/i.test(f.name) || f.size > MAX)) { err.textContent = "El comprobante tiene que ser PDF de hasta 5 MB."; err.hidden = false; return; }
+      if (sel.value === o.banco && fe.value === o.fecha && !f) { err.textContent = "No cambiaste nada."; err.hidden = false; return; }
+      fin({ accion: "cambiar", banco: sel.value, fecha: fe.value, archivo: f, motivo: mo.value.trim() }); };
+    d.addEventListener("cancel", e => { e.preventDefault(); fin(null); });
+    const der = el("span", "display:flex;gap:8px;flex-wrap:wrap"); der.append(qu, ok); bx.append(no, der);
+    d.append(t, sub, g, nota, err, bx); document.body.append(d); d.showModal();
+  });
+}
 async function subir(sb, oc, f) {
   if (!/\.pdf$/i.test(f.name)) throw new Error("El comprobante tiene que ser PDF."); const ext = "pdf";
   const path = oc.replace(/[^A-Za-z0-9-]/g, "_") + "/pago-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + ext;
@@ -70,5 +107,5 @@ async function ver(b, nombre) {
 }
 async function abrir(sb, m) { await ver(await blob(sb, m), m.nombre || "Comprobante de pago.pdf"); }
 async function blob(sb, m) { const r = await sb.storage.from("pagos").download(m.path); if (r.error) throw new Error(r.error.message); return r.data; }
-window.CyPago = { dialogo, subir, abrir, blob, ver };
+window.CyPago = { dialogo, subir, abrir, blob, ver, corregir };
 })();
