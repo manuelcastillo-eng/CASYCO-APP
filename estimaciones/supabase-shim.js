@@ -64,7 +64,7 @@ const CAMPOS = {
       nombreLargo: "nombre_largo", clave: "clave", codigo: "codigo", division: "division", cliente: "cliente", inicio: "inicio", termino: "termino",
       estadoObra: "estado_obra", fondoPct: "fondo_pct", rhId: "rh_id", direccion: "direccion" },
     defaults: { alias: [], manual: false },
-    hijos: { fondoRecup: { tabla: "est_fondo_recuperaciones", fk: "obra_id", cols: { fecha: "fecha", monto: "monto", factura: "factura", notas: "notas" } } }
+    hijos: { fondoRecup: { tabla: "est_fondo_recuperaciones", fk: "obra_id", cols: { fecha: "fecha", monto: "monto", factura: "factura", notas: "notas", aplica: "aplica" } } }
   },
   residentes: { tabla: "est_residentes", cols: { nombre: "nombre", obra: "obra", tel: "tel", notas: "notas" }, defaults: {}, hijos: {} },
   config: { tabla: "est_config", cols: { }, todoEnData: true, defaults: {}, hijos: {} }
@@ -203,6 +203,8 @@ window.casycoArchivos = {
 /* flujo de cada obra: cobros, nómina y caja chica de RH, materiales de Compras (SQL 09) */
 window.casycoCobranza = async () => { await ready; const { data, error } = await sb.rpc("res_cobranza"); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data || []; };
 window.casycoDisponible = async obra => { await ready; const { data, error } = await sb.rpc("res_disponible", { p_obra: obra }); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data; };
+/* residentes responsables de una obra (usuarios de la app con esa obra asignada · SQL 35) */
+window.casycoResidentesObra = async obra => { await ready; const { data, error } = await sb.rpc("est_residentes_obra", { p_obra: obra }); if (error) return []; return (data || []).map(x => x.nombre).filter(Boolean); };
 window.casycoFlujo = async () => { await ready; const { data, error } = await sb.rpc("flujo_obras"); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data || []; };
 
 /* ---------------- Descargas ---------------- */
@@ -215,7 +217,7 @@ const downloads = { save: async ({ filename, data }) => {
 const user = {
   id: async () => { await ready; return session.user.id; },
   /* Dirección / Contabilidad = administradores; encargados de obra = rol_est "residente" (solo cargan y ven sus cargas) */
-  /* «consulta» (ej. Fer Gutiérrez): ve todo el módulo y carga carátulas, pero no valida, no registra pagos, no edita ni elimina (SQL 34) */
+  /* «consulta» (ej. Fer Gutiérrez): ve todo el módulo, carga carátulas y corrige estimaciones (Editar); no valida, no registra pagos ni elimina (SQL 34 y 35) */
   canEdit: async () => { await ready; return me.rol_est !== "residente" && me.rol_est !== "consulta"; },
   esResidente: async () => { await ready; return me.rol_est === "residente"; },
   esConsulta: async () => { await ready; return me.rol_est === "consulta"; },

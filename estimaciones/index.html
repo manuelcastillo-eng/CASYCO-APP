@@ -358,6 +358,39 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .exp-doc.hojas{background:transparent;border:0;padding:0;align-items:center;gap:24px}
 .exp-doc.hojas>.cg{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.45in .5in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12)}
 .exp-doc.hojas.solo>.cg-page{display:none}
+/* Cargar estimación en pasos (formato del ejemplo) */
+#view-firmar .layout,body.compact #view-firmar .layout{grid-template-columns:1fr}
+#view-firmar .cpanel{background:transparent;border:0;padding:0;gap:12px}
+.cstep{background:var(--surface,#fff);border:1px solid var(--line,#d7dbe3);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.cstep .ch{grid-column:1/-1;margin:0 0 4px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.cstep .cn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1d2c6e;color:#fff;font-size:12px}
+#view-firmar .form.cstep{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+#view-firmar .form.cstep .field.w2{grid-column:span 2}
+#view-firmar .form.cstep .check-line,#view-firmar .form.cstep .contrato-box{grid-column:1/-1}
+#view-firmar .form.cstep .field.cal{justify-content:flex-end}
+.c1{display:flex;flex-direction:column;gap:12px}.c1row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.c1side{display:flex;flex-direction:column;gap:10px}
+.cfin{display:flex;flex-direction:column;gap:10px}.cfin #btn-sign{font-size:15px;padding:12px}
+#f-registra .registra{font-size:13px;padding:12px 14px}#f-registra .registra b{font-size:15px}
+@media (max-width:900px){#view-firmar .form.cstep{grid-template-columns:1fr 1fr}.c1row{grid-template-columns:1fr}}
+/* Divisiones del contrato */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pcard{display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid var(--line,#d7dbe3);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.pcard b{font-size:13.5px}.pcard span{font-size:11px;color:#5F5F5C}.pcard.on{border-color:#eb6834;box-shadow:0 0 0 3px #fde3d4}
+.pcard .pbar{display:block;height:6px;background:#e7e8ec;border-radius:3px;overflow:hidden;margin-top:3px}.pcard .pbar i{display:block;height:100%}
+.tchips{display:flex;gap:6px;flex-wrap:wrap}.tchips button{border:1px solid #c9ced8;border-radius:16px;padding:6px 12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.tchips button small{font-weight:400;opacity:.8}.tchips button.on{background:#1d2c6e;color:#fff;border-color:#1d2c6e}.tchips button.on.fx{background:#b4500e;border-color:#b4500e}
+#tipo-hint.fx{color:#b4500e;font-weight:600}
+.registra{background:#1d2c6e;color:#fff;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}.registra b{font-size:13.5px}.registra.fx{background:#b4500e}
+.cpartes{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.cparte{display:grid;grid-template-columns:1.3fr 1fr 1fr .6fr 1.4fr auto;gap:6px;align-items:center}.cparte input{min-width:0}
+.cparte-h{display:grid;grid-template-columns:1.3fr 1fr 1fr .6fr 1.4fr auto;gap:6px;font-size:10.5px;font-weight:700;color:#5F5F5C}
+.eh-sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:11in;max-width:100%}.eh-sel span{font-size:12px;font-weight:700;color:#5F5F5C;margin-right:4px}
+.eh-sel button.on{background:#1d2c6e;color:#fff;border-color:#1d2c6e}
+.eh-dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px}
+.eh-dk>div{border:1px solid #d7dbe3;background:#f3f4f7;padding:9px 10px;font-size:10.5px;color:#5F5F5C;display:flex;flex-direction:column;gap:3px}
+.eh-dk>div b{font-size:13px}.eh-dk .ln{display:flex;justify-content:space-between;gap:6px}
+.exp-doc .eh-tb tr.dv td{background:#eef1f8!important;font-weight:700}.exp-doc .eh-tb tr.sb td:first-child{padding-left:16px}
 /* Estado de cuenta por obra con formato de reporte ejecutivo */
 .exp-doc.hojas>.eh{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.4in .45in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;color:#151515;display:flex;flex-direction:column;gap:12px}
 .eh-h{display:flex;align-items:center;gap:14px;border-bottom:2px solid #1d2c6e;padding-bottom:8px}.eh-h img{height:40px}
@@ -444,22 +477,26 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
     <!-- FIRMAR -->
     <section id="view-firmar" role="tabpanel" aria-labelledby="tab-firmar">
       <div class="layout">
-        <aside class="panel">
+        <aside class="panel cpanel">
+          <div class="cstep c1">
+            <h3 class="ch"><span class="cn">1</span> PDF de la estimación</h3>
+            <div class="c1row">
           <label class="drop" id="drop" for="file-input">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
             <strong>Sube la estimación en PDF</strong>
             <span>Carátula y cuerpo juntos. Arrastra aquí o toca para elegir.</span>
             <input class="sr" type="file" id="file-input" accept="application/pdf,.pdf" multiple>
           </label>
+              <div class="c1side">
           <ul class="files" id="file-list"></ul>
-
           <fieldset class="seg" id="mode">
             <legend class="eyebrow">¿Cómo la cargas?</legend>
             <label><input type="radio" name="mode" value="registrar" id="mode-registrar" checked><span>Con el PDF de la estimación</span></label>
             <label><input type="radio" name="mode" value="manual" id="mode-manual"><span>Registro manual (anticipo / sin PDF)</span></label>
             <label class="admin-only"><input type="radio" name="mode" value="historial" id="mode-hist"><span>Carga masiva por obra (solo datos)</span></label>
           </fieldset>
-
+              </div>
+            </div>
           <div id="bulk-panel">
             <p class="bulk-help">Sube todas las estimaciones de una obra (una por PDF, carátula incluida). Revisa la tabla de la derecha y registra. Los PDF solo se leen para sacar los datos; no se guardan. Marca cuáles ya pagó el cliente y con qué fecha.</p>
             <div class="field"><label for="bulk-obra">Obra para todas (opcional)</label><input id="bulk-obra" list="dl-obras" autocomplete="off" placeholder="Si se deja vacío, se toma de cada carátula"></div>
@@ -468,7 +505,6 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
             <button class="btn primary" id="btn-bulk" disabled>Registrar estimaciones</button>
             <button class="btn" id="btn-bulk-clear" type="button">Vaciar lista</button>
           </div>
-
           <div class="sign-panel" id="sign-panel">
             <div class="eyebrow">Firmar estimación cargada</div>
             <b id="sign-title"></b>
@@ -480,25 +516,34 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
             <li><b>CONTRATISTA</b> en el bloque ELABORÓ, si la hoja no trae tu nombre.</li>
             <li><b>Pie de la columna "Esta Estimación"</b> en las demás hojas.</li>
           </ol>
-
           <div class="slider">
             <label for="sig-scale" class="eyebrow">Tamaño de firma</label>
             <input type="range" id="sig-scale" min="0.6" max="1.8" step="0.05" value="1">
             <output id="sig-scale-out" for="sig-scale">100%</output>
           </div>
+          </div>
 
-          <div class="form">
-            <div class="field full"><label for="f-obra">Obra</label><input id="f-obra" list="dl-obras" autocomplete="off"><span class="hint" id="obra-hint"></span></div>
+          <div class="form cstep">
+            <h3 class="ch"><span class="cn">2</span> Obra, residente y división</h3>
+            <div class="field w2"><label for="f-obra">Obra</label><input id="f-obra" list="dl-obras" autocomplete="off"><span class="hint" id="obra-hint"></span></div>
+            <div class="field w2"><label for="f-residente">👷 Residente que firma</label><input id="f-residente" list="dl-residentes" autocomplete="off"></div>
             <input id="f-cliente" type="hidden">
-            <div class="field full"><label for="f-residente">Residente que la envía</label><input id="f-residente" list="dl-residentes" autocomplete="off"></div>
-            <div class="field"><label for="f-numero">No. estimación</label><input id="f-numero" inputmode="numeric"></div>
+            <div class="field full" id="f-part-wrap" hidden><label>🧩 División del contrato</label><div id="f-part" class="pcards"></div><span class="hint" id="part-hint"></span></div>
+          </div>
+
+          <div class="form cstep">
+            <h3 class="ch"><span class="cn">3</span> Tipo, número y periodo</h3>
+            <div class="field full"><label>Tipo de estimación</label><div class="tchips" id="f-tchips"><button type="button" data-t="NORMAL">Normal <small>· dentro de contrato</small></button><button type="button" data-t="EXTRAORDINARIA">Extraordinaria <small>· fuera de contrato</small></button><button type="button" data-t="ADICIONAL">Adicional <small>· fuera de contrato</small></button></div><span class="hint" id="tipo-hint"></span></div>
+            <div class="field"><label for="f-numero">No. estimación</label><input id="f-numero" inputmode="numeric"><span class="hint" id="num-hint"></span></div>
             <div class="field"><label for="f-tipo">Tipo</label><input id="f-tipo" list="dl-tipos"></div>
-            <div class="field full"><label for="f-desc">Descripción en estado de cuenta</label><input id="f-desc" placeholder="ESTIMACION 26 NORMAL"></div>
-            <div class="field full"><label for="f-periodo">Periodo</label><input id="f-periodo"></div>
+            <div class="field w2"><label for="f-periodo">Periodo</label><input id="f-periodo"></div>
             <div class="field"><label for="f-fecha">Fecha del documento</label><input id="f-fecha"></div>
             <div class="field"><label for="f-fechareg">Fecha de registro</label><input id="f-fechareg" type="date"></div>
+            <div class="field full"><label for="f-desc">Descripción en estado de cuenta</label><input id="f-desc" placeholder="ESTIMACION 26 NORMAL"></div>
+          </div>
 
-            <div class="group-title">Importes · de la columna "Esta Estimación" de la carátula</div>
+          <div class="form cstep">
+            <h3 class="ch"><span class="cn">4</span> Importes · columna «Esta estimación» de la carátula (sin IVA)</h3>
             <div class="field"><label for="f-monto">Monto estimación</label><input id="f-monto" class="num money" inputmode="decimal"></div>
             <div class="field"><label for="f-amort">Amortización anticipo</label><input id="f-amort" class="num money" inputmode="decimal"></div>
             <div class="field"><label for="f-fondo">Fondo de garantía</label><input id="f-fondo" class="num money" inputmode="decimal"></div>
@@ -507,25 +552,29 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
             <div class="field"><label for="f-ivatasa">Tasa de IVA</label><select id="f-ivatasa"><option value="16">16%</option><option value="0">0% (sin IVA)</option><option value="8">8% (frontera)</option></select></div>
             <div class="field"><label for="f-subtotal">Subtotal (importe de estimación)</label><input id="f-subtotal" class="num money" inputmode="decimal"></div>
             <div class="field"><label for="f-iva">IVA</label><input id="f-iva" class="num money" inputmode="decimal"></div>
-            <div class="field full"><label for="f-total">Total con IVA (por cobrar)</label><input id="f-total" class="num money" inputmode="decimal"></div>
+            <div class="field"><label for="f-total">Total con IVA (por cobrar)</label><input id="f-total" class="num money" inputmode="decimal"></div>
+            <div class="field cal"><button type="button" class="btn sm" id="btn-calc">Calcular subtotal, IVA y total</button></div>
             <div class="check-line" id="f-check"></div>
             <div class="contrato-box" id="f-contrato"></div>
-            <div class="field full"><button type="button" class="btn sm" id="btn-calc">Calcular subtotal, IVA y total</button></div>
             <div class="field full"><label for="f-notas">Notas</label><textarea id="f-notas"></textarea></div>
           </div>
 
-          <div class="form admin-only" id="manual-extra">
-            <div class="group-title">Pago (opcional)</div>
+          <div class="form cstep admin-only" id="manual-extra">
+            <h3 class="ch">💵 Pago (opcional)</h3>
             <label class="check field full" style="flex-direction:row"><input type="checkbox" id="m-pagado"> Ya está pagado</label>
             <div class="field"><label for="m-fpago">Fecha de pago</label><input id="m-fpago" type="date"></div>
             <div class="field"><label for="m-forma">Forma</label><select id="m-forma"><option>Fiscal</option><option>Efectivo</option></select></div>
             <div class="field full"><label for="m-factura">Factura</label><input id="m-factura"></div>
             <div class="field full"><label for="m-comp">Comprobante (opcional: PDF o imagen)</label><input id="m-comp" type="file" accept="application/pdf,image/*"></div>
           </div>
+
+          <div class="cstep cfin">
+            <div class="field full" id="f-registra" hidden></div>
           <label class="check" id="merge-wrap"><input type="checkbox" id="merge"> Unir todo en un solo PDF</label>
           <button class="btn primary" id="btn-sign" disabled>Cargar estimación</button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
           <div class="result" id="result"></div>
+          </div>
         </aside>
 
         <div class="pages" id="pages">
@@ -542,7 +591,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
             <div class="demo" aria-hidden="true"><i style="top:14px"></i><i style="top:24px;right:50px"></i><i style="top:34px;right:30px"></i><img id="demo-sig" alt=""><b></b></div>
             <div>
               <h2>Sube la estimación en PDF</h2>
-              <p>La app lee la carátula y llena los datos de la izquierda: obra, número, periodo y el desglose (monto, amortización, fondo de garantía, subtotal, IVA y total). Revísalos y corrígelos si hace falta antes de cargarla. El PDF solo se lee; no se guarda: en la app quedan los datos.</p>
+              <p>La app lee la carátula y llena los datos de arriba: obra, número, periodo y el desglose (monto, amortización, fondo de garantía, subtotal, IVA y total). Revísalos y corrígelos si hace falta antes de cargarla. El PDF solo se lee; no se guarda: en la app quedan los datos.</p>
             </div>
           </div>
         </div>
@@ -583,6 +632,8 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
         <select id="flt-cliente" hidden><option value="">Todos</option></select>
         <div class="field"><label for="flt-obra">Obra</label><select id="flt-obra"><option value="">Todas</option></select></div>
         <div class="field"><label for="flt-res">Residente</label><select id="flt-res"><option value="">Todos</option></select></div>
+        <div class="field" id="flt-part-wrap" hidden><label for="flt-part">División</label><select id="flt-part"><option value="">Todas</option></select></div>
+        <div class="field"><label for="flt-tipo">Tipo</label><select id="flt-tipo"><option value="">Todos</option><option value="NORMAL">Normal</option><option value="EXTRAORDINARIA">Extraordinaria</option><option value="ADICIONAL">Adicional</option></select></div>
         <div class="field"><label for="flt-rev">Revisión</label><select id="flt-rev"><option value="">Todas</option><option value="pend">Por revisar</option><option value="ok">Revisadas o firmadas</option></select></div>
         <div class="field"><label for="flt-estado">Cobro</label><select id="flt-estado"><option value="">Todos</option><option value="pend">Por cobrar</option><option value="Parcial">Parcial</option><option value="Pagada">Pagadas</option><option value="atraso">Atraso +15 días</option></select></div>
       </div>
@@ -658,7 +709,8 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 </div>
 
 <datalist id="dl-obras"></datalist><datalist id="dl-clientes"></datalist><datalist id="dl-residentes"></datalist>
-<datalist id="dl-tipos"><option>NORMAL</option><option>EXTRAORDINARIA</option><option>ADICIONALES</option><option>EXTRA</option><option>FINIQUITO</option><option>ANTICIPO</option></datalist>
+<datalist id="dl-res-obra"></datalist>
+<datalist id="dl-tipos"><option>NORMAL</option><option>EXTRAORDINARIA</option><option>ADICIONAL</option><option>EXTRA</option><option>FINIQUITO</option><option>ANTICIPO</option></datalist>
 <datalist id="dl-bancos"><option>SANTANDER</option><option>BANORTE</option><option>BBVA</option><option>BANAMEX</option><option>TRANSFERENCIA OTRO BANCO</option></datalist>
 
 <!-- editar / concepto manual -->
@@ -668,6 +720,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
     <div class="form">
       <input id="e-cliente" type="hidden">
       <div class="field full"><label for="e-obra">Obra</label><input id="e-obra" list="dl-obras"></div>
+      <div class="field full" id="e-part-wrap" hidden><label for="e-part">🧩 División del contrato</label><select id="e-part"></select></div>
       <div class="field full"><label for="e-desc">Descripción</label><input id="e-desc" placeholder="ANTICIPO ESTRUCTURA"></div>
       <div class="field"><label for="e-numero">No. estimación</label><input id="e-numero"></div>
       <div class="field"><label for="e-tipo">Tipo</label><input id="e-tipo" list="dl-tipos"></div>
@@ -743,6 +796,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
       <div class="field"><label for="fr-monto">Monto recuperado</label><input id="fr-monto" class="num" inputmode="decimal"></div>
       <div class="field"><label for="fr-factura">Factura</label><input id="fr-factura"></div>
       <div class="field"><label for="fr-notas">Notas</label><input id="fr-notas"></div>
+      <div class="field full"><label for="fr-aplica">Fondo que se recupera</label><select id="fr-aplica"><option value="">Contrato</option></select><span class="hint">El fondo de extraordinarios y adicionales se libera por separado del fondo del contrato.</span></div>
     </div>
     <div class="actions"><button class="btn" value="cancel" formnovalidate>Cerrar</button><button class="btn primary" value="save">Registrar recuperación</button></div>
   </form>
@@ -771,6 +825,8 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
       <div class="field c-obra"><label for="c-contrato">Importe del contrato</label><input id="c-contrato" class="num" inputmode="decimal" placeholder="De la carátula"></div>
       <div class="field c-obra"><label for="c-anticipo">Anticipo</label><input id="c-anticipo" class="num" inputmode="decimal" placeholder="De la carátula"></div>
       <div class="field c-obra"><label for="c-fondopct">Fondo de garantía (%)</label><input id="c-fondopct" class="num" inputmode="decimal" placeholder="Ej. 5"></div>
+      <div class="group-title c-obra">🧩 Divisiones del contrato (opcional) · cada una con su importe, anticipo y fondo de garantía</div>
+      <div class="field full c-obra"><div id="c-partes" class="cpartes"></div><button type="button" class="btn sm" id="c-parte-add">+ Agregar división</button><span class="hint">Si el contrato no está dividido, déjalo vacío y todo sigue igual. Si hay divisiones, el contrato de la obra es la suma de ellas. Residentes: separados por coma.</span></div>
       <div class="field c-obra"><label for="c-ivatasa">IVA de la obra</label><select id="c-ivatasa"><option value="">De cada estimación</option><option value="16">16%</option><option value="8">8% (frontera)</option><option value="0">0%</option></select></div>
       <div class="field full c-obra"><label for="c-fondoprev">Fondo de garantía retenido antes de usar la app</label><input id="c-fondoprev" class="num" inputmode="decimal"></div>
       <div class="field c-obra"><label for="c-inicio">Inicio de obra</label><input id="c-inicio" type="date"></div>
@@ -1264,7 +1320,7 @@ const rank = n => /CARATULA|CARÁTULA|RESUMEN/i.test(n) ? 0 : /CUERPO|GENERADOR|
 const MONEY_FIELDS = { monto: "#f-monto", amortizacion: "#f-amort", fondo: "#f-fondo", sanciones: "#f-sanc", retencion: "#f-ret", subtotal: "#f-subtotal", iva: "#f-iva", total: "#f-total" };
 function fillForm(d) {
   const set = (id, v) => { if (v != null && v !== "") $(id).value = v; };
-  set("#f-obra", d.obra ? canonObra(d.obra) : d.obra); set("#f-numero", d.numero);
+  set("#f-obra", d.obra ? canonObra(d.obra) : d.obra); set("#f-numero", d.numero); if (d.numero) $("#f-numero").dataset.auto = "0";
   S.obraOriginal = d.obra || ""; S.contrato = d.contrato || null; renderContratoBox(); set("#f-tipo", d.tipo);
   set("#f-residente", d.residente); set("#f-periodo", d.periodo); set("#f-fecha", d.fecha);
   if (!$("#f-fechareg").value) $("#f-fechareg").value = today();
@@ -1272,9 +1328,12 @@ function fillForm(d) {
   if (d.sanciones == null && d.monto != null && !$("#f-sanc").value) $("#f-sanc").value = fmtIn(0);
   if (d.retencion == null && d.monto != null && !$("#f-ret").value) $("#f-ret").value = fmtIn(0);
   if (d.ivaTasa != null) $("#f-ivatasa").value = String([0, 8, 16].reduce((a, b) => Math.abs(b - d.ivaTasa) < Math.abs(a - d.ivaTasa) ? b : a, 16));
-  S.descTouched = false; autoDesc(); applyObraCatalog(); checkMoney();
+  S.descTouched = false; autoDesc(); applyObraCatalog(); pintaPartidas(); checkMoney();
 }
-function autoDesc() { if (S.descTouched) return; const n = $("#f-numero").value.trim(), t = $("#f-tipo").value.trim(); $("#f-desc").value = n ? `${isManual() && t ? t.toUpperCase() + " " + n : "ESTIMACION " + n + (t ? " " + t.toUpperCase() : "")}` : (t ? t.toUpperCase() : ""); }
+function autoDesc() { if (!S.descTouched) { const n = $("#f-numero").value.trim(), t = $("#f-tipo").value.trim(); let d = n ? `${isManual() && t ? t.toUpperCase() + " " + n : "ESTIMACION " + n + (t ? " " + t.toUpperCase() : "")}` : (t ? t.toUpperCase() : "");
+  const o = obraOf($("#f-obra").value.trim()), P = o ? partidaDe(o, S.partida) : null; if (P && d) d = String(P.nombre).toUpperCase() + " · " + d;
+  $("#f-desc").value = d; }
+  if (typeof pintaRegistra === "function") pintaRegistra(); }
 $("#f-numero").addEventListener("input", autoDesc); $("#f-tipo").addEventListener("input", autoDesc);
 $("#f-desc").addEventListener("input", () => S.descTouched = true);
 function findObra(name) { return obraOf(name); }
@@ -1289,7 +1348,7 @@ function applyObraCatalog() {
   const raw = $("#f-obra").value.trim(); const o = obraOf(raw);
   if (o) {
     if (norm(o.nombre) !== norm(raw)) $("#f-obra").value = o.nombre;
-    if (o.residente && !$("#f-residente").value) $("#f-residente").value = o.residente;
+    if (o.residente && !$("#f-residente").value) { $("#f-residente").value = o.residente; $("#f-residente").dataset.auto = "1"; }
     hint.append("Obra registrada" + (o.residente ? " · residente " + o.residente : "") + (norm(o.nombre) !== norm(raw) ? ` · "${raw}" se registra como ${o.nombre}` : ""));
   } else if (raw) {
     const sim = similarObra(raw);
@@ -1298,6 +1357,84 @@ function applyObraCatalog() {
   }
 }
 $("#f-obra").addEventListener("change", applyObraCatalog);
+/* ---------- divisiones del contrato (partidas) y tipo de estimación ---------- */
+const PCOL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#6250d6", "#e87ba4"];
+const tipoClase = t => /EXTRA/.test(norm(t || "")) ? "EXTRAORDINARIA" : /ADICION/.test(norm(t || "")) ? "ADICIONAL" : "NORMAL";
+const claseTxt = c => ({ NORMAL: "Normal", EXTRAORDINARIA: "Extraordinaria", ADICIONAL: "Adicional" })[c] || c;
+function partidasDe(o) { return o && Array.isArray(o.partidas) ? o.partidas.filter(p => p && p.nombre) : []; }
+function partidaDe(o, id) { return partidasDe(o).find(p => p.id === id) || null; }
+const esEstim = r => r.tipoReg !== "concepto" && !/ANTICIPO/.test(norm(descOf(r)));
+const recsPartida = (nombreObra, pid) => RECS.filter(r => norm(canonObra(r.obra)) === norm(nombreObra) && (r.partida || "") === (pid || ""));
+const maxNum = (recs, clase) => recs.filter(r => esEstim(r) && tipoClase(r.tipo) === clase).reduce((a, r) => Math.max(a, parseInt(r.numero, 10) || 0), 0);
+S.partida = null;
+const RES_OBRA = {};
+function pintaResidentes(o) {
+  const dl = $("#dl-res-obra"); dl.replaceChildren();
+  if (!o) { $("#f-residente").setAttribute("list", "dl-residentes"); return; }
+  const P = partidaDe(o, S.partida), noms = [];
+  const add = x => { const t = String(x || "").trim(); if (t && !noms.some(n => norm(n) === norm(t))) noms.push(t); };
+  (P && P.residentes || []).forEach(add); (RES_OBRA[o.nombre] || []).forEach(add); add(o.residente);
+  partidasDe(o).forEach(p => (p.residentes || []).forEach(add));
+  CAT.residentes.filter(r => norm(canonObra(r.obra)) === norm(o.nombre)).forEach(r => add(r.nombre));
+  RECS.filter(r => norm(canonObra(r.obra)) === norm(o.nombre)).forEach(r => add(r.residente));
+  noms.forEach(n => dl.append(h("option", { value: n })));
+  $("#f-residente").setAttribute("list", "dl-res-obra");
+  if (noms.length && !ES_RES && (!$("#f-residente").value || $("#f-residente").dataset.auto === "1")) { $("#f-residente").value = noms[0]; $("#f-residente").dataset.auto = "1"; }
+  if (!(o.nombre in RES_OBRA) && window.casycoResidentesObra) { RES_OBRA[o.nombre] = []; window.casycoResidentesObra(o.nombre).then(l => { RES_OBRA[o.nombre] = l || []; if (obraOf($("#f-obra").value.trim()) === o) pintaResidentes(o); }).catch(() => {}); }
+}
+function pintaPartidas() {
+  const o = obraOf($("#f-obra").value.trim()), ps = partidasDe(o), box = $("#f-part"); box.replaceChildren();
+  $("#f-part-wrap").hidden = !ps.length;
+  if (!ps.length) S.partida = null;
+  else {
+    if (S.partida && !ps.some(p => p.id === S.partida)) S.partida = null;
+    [...ps, { id: "", nombre: "Todo el contrato", todo: true }].forEach((p, i) => {
+      const rp = recsPartida(o.nombre, p.id), est = r2(rp.filter(r => esEstim(r) && tipoClase(r.tipo) === "NORMAL").reduce((a, r) => a + (num(r.monto) || 0), 0));
+      const ult = ["NORMAL", "EXTRAORDINARIA", "ADICIONAL"].map(c => { const n = maxNum(rp, c); return n ? claseTxt(c) + " " + n : ""; }).filter(Boolean).join(" · ") || "sin estimaciones";
+      const pc = p.contrato ? est / p.contrato : null, col = PCOL[i % PCOL.length];
+      box.append(h("button", { type: "button", class: "pcard" + (S.partida === p.id ? " on" : ""), onclick: () => { S.partida = p.id; S.descTouched = false; pintaPartidas(); } },
+        h("b", { style: p.todo ? "" : "color:" + col, text: (p.todo ? "" : "■ ") + p.nombre }),
+        h("span", { text: p.todo ? "Estimaciones sin división" : `Contrato ${MXN.format(num(p.contrato) || 0)} · estimado ${pc != null ? (pc * 100).toFixed(1) + "%" : "—"}` }),
+        h("span", { text: "Última: " + ult }),
+        p.todo ? null : h("i", { class: "pbar" }, h("i", { style: `width:${Math.min(100, (pc || 0) * 100)}%;background:${col}` }))));
+    });
+    $("#part-hint").textContent = S.partida == null ? "Elige a qué división va esta estimación." : "";
+  }
+  pintaResidentes(o); pintaTipo();
+}
+function pintaTipo() {
+  const t = $("#f-tipo").value.trim(), c = t ? tipoClase(t) : "", fx = c && c !== "NORMAL";
+  document.querySelectorAll("#f-tchips button").forEach(b => { b.classList.toggle("on", !!t && b.dataset.t === c); b.classList.toggle("fx", b.dataset.t !== "NORMAL"); });
+  const o = obraOf($("#f-obra").value.trim()), P = partidaDe(o, S.partida), th = $("#tipo-hint"); th.className = "hint" + (fx ? " fx" : "");
+  if (fx) th.textContent = "⚠️ Fuera de contrato: no suma al avance del contrato" + (P ? " de " + P.nombre : "") + " ni baja lo «por estimar». Se lleva aparte como «" + claseTxt(c) + (P ? " de " + P.nombre : "") + "», con su propio fondo de garantía (no se suma al del contrato).";
+  else if (P && num(P.anticipo)) { const am = r2(recsPartida(o.nombre, P.id).reduce((a, r) => a + (num(r.amortizacion) || 0), 0)); th.textContent = `Anticipo de ${P.nombre}: ${MXN.format(num(P.anticipo))} · por amortizar ${MXN.format(r2(num(P.anticipo) - am))}` + (P.fondoPct ? ` · fondo ${P.fondoPct}%` : ""); }
+  else th.textContent = "";
+  sugerirNumero(); autoDesc();
+}
+function sugerirNumero() {
+  const o = obraOf($("#f-obra").value.trim()), f = $("#f-numero"), nh = $("#num-hint"); nh.textContent = "";
+  if (!o || !partidasDe(o).length || S.partida == null || !$("#f-tipo").value.trim()) return;
+  const c = tipoClase($("#f-tipo").value), P = partidaDe(o, S.partida), n = maxNum(recsPartida(o.nombre, S.partida), c) + 1;
+  if (!f.value.trim() || f.dataset.auto === "1") { f.value = String(n); f.dataset.auto = "1"; }
+  nh.textContent = `Sugerido: ${n} · siguiente ${claseTxt(c)} de ${P ? P.nombre : "todo el contrato"}`;
+}
+function pintaRegistra() {
+  const box = $("#f-registra"), o = obraOf($("#f-obra").value.trim()); if (!o || !partidasDe(o).length) { box.hidden = true; return; }
+  const c = tipoClase($("#f-tipo").value); box.hidden = false; box.replaceChildren(h("div", { class: "registra" + (c !== "NORMAL" ? " fx" : "") }, h("span", { text: "Se registra como" }), h("b", { text: [o.nombre, $("#f-desc").value.trim() || "—"].join(" · ") })));
+}
+document.querySelectorAll("#f-tchips button").forEach(b => b.addEventListener("click", () => { $("#f-tipo").value = b.dataset.t; S.descTouched = false; $("#f-tipo").dispatchEvent(new Event("input")); }));
+const alCambiarObra = () => { const k = norm(canonObra($("#f-obra").value.trim())); if (k !== S.partObra) { S.partObra = k; S.partida = null; pintaPartidas(); } };
+$("#f-obra").addEventListener("change", alCambiarObra); $("#f-obra").addEventListener("input", () => { if (obraOf($("#f-obra").value.trim())) alCambiarObra(); });
+$("#f-tipo").addEventListener("input", pintaTipo);
+$("#f-numero").addEventListener("input", e => { if (e.isTrusted) $("#f-numero").dataset.auto = "0"; });
+$("#f-residente").addEventListener("input", e => { if (e.isTrusted) $("#f-residente").dataset.auto = "0"; });
+/* datos de división para guardar con la estimación (null = falta elegir) */
+function partidaParaGuardar(obra) {
+  const o = obraOf(obra), ps = partidasDe(o); if (!ps.length) return {};
+  if (S.partida == null) return null;
+  const P = partidaDe(o, S.partida); return { partida: P ? P.id : "", partidaNombre: P ? P.nombre : "" };
+}
+
 
 function readMoney() { const o = {}; for (const [k, id] of Object.entries(MONEY_FIELDS)) o[k] = num($(id).value); return o; }
 function checkMoney() {
@@ -1427,8 +1564,10 @@ $("#btn-sign").addEventListener("click", async () => {
   const m = readMoney();
   if (m.total == null) { setStatus("err", "Falta el total con IVA (por cobrar). Escríbelo o usa Calcular."); $("#f-total").focus(); return; }
   const nk = v => /^\s*\d+\s*$/.test(String(v || "")) ? String(parseInt(v, 10)) : norm(v);
-  const dupKey = norm(canonObra($("#f-obra").value)) + "|" + nk($("#f-numero").value) + "|" + norm($("#f-tipo").value);
-  const dup = $("#f-numero").value.trim() && RECS.find(r => r.tipoReg === "estimacion" && norm(canonObra(r.obra)) + "|" + nk(r.numero) + "|" + norm(r.tipo) === dupKey);
+  const PG = partidaParaGuardar(canonObra($("#f-obra").value.trim()));
+  if (PG === null) { setStatus("err", "Elige a qué división del contrato va esta estimación."); $("#f-part-wrap").scrollIntoView({ block: "center" }); return; }
+  const dupKey = norm(canonObra($("#f-obra").value)) + "|" + (PG.partida || "") + "|" + nk($("#f-numero").value) + "|" + norm(tipoClase($("#f-tipo").value));
+  const dup = $("#f-numero").value.trim() && RECS.find(r => r.tipoReg === "estimacion" && norm(canonObra(r.obra)) + "|" + (r.partida || "") + "|" + nk(r.numero) + "|" + norm(tipoClase(r.tipo)) === dupKey);
   if (dup && S.dupOk !== dupKey) { S.dupOk = dupKey; setStatus("err", `Ya está registrada ${descOf(dup)} de ${dup.obra} (registro del ${fmtD(dup.fechaRegistro)}). Si es otra estimación, presiona el botón de nuevo para registrarla.`); return; }
   const doSign = false;
   S.busy = true; updateSignBtn(); setStatus("info", "Cargando estimación…"); $("#result").replaceChildren();
@@ -1465,7 +1604,7 @@ $("#btn-sign").addEventListener("click", async () => {
       monto: m.monto, amortizacion: m.amortizacion, fondo: m.fondo, sanciones: m.sanciones, retencion: m.retencion, ivaTasa: num($("#f-ivatasa").value), subtotal: m.subtotal, iva: m.iva, total: m.total,
       contrato: S.contrato || null, obraDocumento: S.obraOriginal || "",
       pagos: [], estado: "Cargada", firmadaEnApp: false, notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(), origen: S.files.map(f => f.name),
-      cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString()
+      cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString(), ...PG
     };
     let saved = false;
     if (db) {
@@ -1498,6 +1637,8 @@ async function registrarManual() {
   if (m.total == null && m.monto != null) { $("#btn-calc").click(); m = readMoney(); }
   if (m.total == null) { setStatus("err", "Falta el importe. Escribe el monto y usa Calcular, o escribe el total."); $("#f-monto").focus(); return; }
   const tipo = $("#f-tipo").value.trim().toUpperCase(), numero = $("#f-numero").value.trim();
+  const PG = partidaParaGuardar(obra);
+  if (PG === null) { setStatus("err", "Elige a qué división del contrato va este registro."); $("#f-part-wrap").scrollIntoView({ block: "center" }); return; }
   const desc = $("#f-desc").value.trim().toUpperCase() || tipo || "CONCEPTO";
   const dupKey = "M|" + norm(obra) + "|" + norm(desc) + "|" + r2(m.total);
   const dup = RECS.find(r => norm(canonObra(r.obra)) === norm(obra) && norm(descOf(r)) === norm(desc) && Math.abs((r.total || 0) - m.total) < 0.5);
@@ -1513,7 +1654,7 @@ async function registrarManual() {
     const rec = { tipoReg: "concepto", manual: true, obra, residente, numero, tipo, descripcion: desc, periodo: $("#f-periodo").value.trim(), fechaDoc: $("#f-fecha").value.trim(),
       fechaRegistro: $("#f-fechareg").value || today(), monto: m.monto, amortizacion: m.amortizacion, fondo: m.fondo, sanciones: m.sanciones, retencion: m.retencion, ivaTasa: num($("#f-ivatasa").value),
       subtotal: m.subtotal, iva: m.iva, total: m.total, pagos, estado: ES_RES || ES_CON ? "Cargada" : "Registrada", notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(),
-      cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString() };
+      cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString(), ...PG };
     await db.collection("estimaciones").add(rec);
     if (!ES_RES && !ES_CON) { if (!obraOf(obra)) await upsertCat("obras", obra, { residente }); if (residente) await upsertCat("residentes", residente, { obra }); }
     resetAll(true); $("#m-pagado").checked = false; $("#m-comp").value = "";
@@ -1691,6 +1832,7 @@ function resetAll(keepStatus) {
   $("#obra-hint").textContent = ""; $("#merge").checked = false; checkMoney();
   renderFiles(); renderPages(); updateSignBtn(); if (!keepStatus) setStatus("", "");
   if (ES_RES && MI_NOMBRE) $("#f-residente").value = MI_NOMBRE;
+  S.partida = null; S.partObra = ""; $("#f-numero").dataset.auto = ""; pintaPartidas();
 }
 $("#file-input").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
 const drop = $("#drop");
@@ -1726,13 +1868,14 @@ function refreshLists() {
   $("#dl-clientes").replaceChildren(...allClientes().map(v => h("option", { value: v })));
   $("#dl-residentes").replaceChildren(...allResidentes().map(v => h("option", { value: v })));
   fillSelect($("#flt-cliente"), allClientes(), "Todos"); fillSelect($("#flt-obra"), allObras(), "Todas"); fillSelect($("#flt-res"), allResidentes(), "Todos");
+  { const pn = [...new Set(RECS.map(r => r.partidaNombre).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); fillSelect($("#flt-part"), pn, "Todas"); $("#flt-part-wrap").hidden = !pn.length; }
 }
 function sortRecs(a, b) { return (b.fechaRegistro || "").localeCompare(a.fechaRegistro || "") || (b.createdAt || 0) - (a.createdAt || 0); }
 function filtered() {
-  const q = norm($("#q").value), fc = $("#flt-cliente").value, fo = $("#flt-obra").value, fr = $("#flt-res").value, fe = $("#flt-estado").value, fv = $("#flt-rev").value;
-  return RECS.filter(r => (!fc || r.cliente === fc) && (!fo || canonObra(r.obra) === fo) && (!fr || r.residente === fr) && (!fv || (fv === "pend" ? r.estado === "Cargada" : r.estado !== "Cargada")) &&
+  const q = norm($("#q").value), fc = $("#flt-cliente").value, fo = $("#flt-obra").value, fr = $("#flt-res").value, fe = $("#flt-estado").value, fv = $("#flt-rev").value, fpa = $("#flt-part").value, fti = $("#flt-tipo").value;
+  return RECS.filter(r => (!fpa || r.partidaNombre === fpa) && (!fti || (esEstim(r) && tipoClase(r.tipo) === fti)) && (!fc || r.cliente === fc) && (!fo || canonObra(r.obra) === fo) && (!fr || r.residente === fr) && (!fv || (fv === "pend" ? r.estado === "Cargada" : r.estado !== "Cargada")) &&
     (!fe || (fe === "pend" ? cobro(r) !== "Pagada" : fe === "atraso" ? atrasado(r) : cobro(r) === fe)) &&
-    (!q || norm([descOf(r), r.obra, r.cliente, r.residente, r.numero, r.periodo, r.notas, ...(r.pagos || []).map(p => p.factura)].join(" ")).includes(q))).sort(sortRecs);
+    (!q || norm([descOf(r), r.partidaNombre, r.obra, r.cliente, r.residente, r.numero, r.periodo, r.notas, ...(r.pagos || []).map(p => p.factura)].join(" ")).includes(q))).sort(sortRecs);
 }
 function regStatus(kind, msg) { const el = $("#reg-status"); el.className = "status " + (kind || ""); el.textContent = msg || ""; }
 function renderReg() {
@@ -1767,11 +1910,11 @@ function renderReg() {
       h("td", {}, h("div", { class: "row-actions" },
         (r.archivos || []).some(a => a.url) && r.estado !== "Firmada" ? h("button", { class: "btn sm primary w", onclick: () => firmarRegistro(r) }, "Firmar") : null,
         r.estado === "Cargada" ? h("button", { class: "btn sm w", title: "Marcar como revisada sin firmar", onclick: async () => { if (await upd(r.id, { estado: "Revisada", revisadaPor: MI_NOMBRE, revisadaEn: new Date().toISOString() })) regStatus("ok", `${descOf(r)} · ${r.obra} revisada.`); } }, "Validar") : null,
-        h("button", { class: "btn sm w", onclick: () => openPago(r) }, "Pago"), h("button", { class: "btn sm w", onclick: () => openEdit(r) }, "Editar"), del))));
+        h("button", { class: "btn sm w", onclick: () => openPago(r) }, "Pago"), h("button", { class: "btn sm", onclick: () => openEdit(r) }, "Editar"), del))));
   }
 }
-["#q", "#flt-cliente", "#flt-obra", "#flt-res", "#flt-estado", "#flt-rev"].forEach(id => $(id).addEventListener("input", renderReg));
-async function upd(id, patch, setter = regStatus) { if (ES_CON) { setter("err", "Tu acceso es de solo consulta."); return false; } if (!db) return false; try { await db.doc("estimaciones/" + id).update(patch); return true; } catch (e) { setter("err", "No se guardó el cambio: " + (e.message || e.code)); return false; } }
+["#q", "#flt-cliente", "#flt-obra", "#flt-res", "#flt-estado", "#flt-rev", "#flt-part", "#flt-tipo"].forEach(id => $(id).addEventListener("input", renderReg));
+async function upd(id, patch, setter = regStatus) { if (ES_CON && !S.editPermitida) { setter("err", "Tu acceso es de solo consulta."); return false; } if (!db) return false; try { await db.doc("estimaciones/" + id).update(patch); return true; } catch (e) { setter("err", "No se guardó el cambio: " + (e.message || e.code)); return false; } }
 async function removeRec(r) { if (ES_CON) return;
   if (!db) return;
   try {
@@ -1788,7 +1931,10 @@ async function downloadAsset(a) {
 /* editar / nuevo concepto */
 let editing = null;
 const E_MONEY = { monto: "#e-monto", amortizacion: "#e-amort", fondo: "#e-fondo", sanciones: "#e-sanc", retencion: "#e-ret", subtotal: "#e-subtotal", iva: "#e-iva", total: "#e-total" };
-function openEdit(r, preset) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
+function pintaEPart(sel) { const o = obraOf($("#e-obra").value.trim()), ps = partidasDe(o), s = $("#e-part"); $("#e-part-wrap").hidden = !ps.length;
+  s.replaceChildren(h("option", { value: "" }, "Sin división (todo el contrato)"), ...ps.map(p => h("option", { value: p.id }, p.nombre))); s.value = ps.some(p => p.id === sel) ? sel : ""; }
+$("#e-obra").addEventListener("change", () => pintaEPart($("#e-part").value));
+function openEdit(r, preset) { if (ES_CON && !r) { regStatus("err", "Tu acceso no permite agregar conceptos manuales."); return; }
   editing = r || null;
   const d = r || preset || {};
   $("#dlg-title").textContent = r ? "Editar registro" : "Nuevo concepto manual";
@@ -1796,6 +1942,7 @@ function openEdit(r, preset) { if (ES_CON) { regStatus("err", "Tu acceso es de s
   set("#e-cliente", d.cliente); set("#e-obra", d.obra); set("#e-desc", r ? descOf(r) : d.descripcion); set("#e-numero", d.numero); set("#e-tipo", d.tipo);
   set("#e-residente", d.residente); set("#e-fechareg", d.fechaRegistro || today()); set("#e-periodo", d.periodo); set("#e-notas", d.notas);
   for (const [k, id] of Object.entries(E_MONEY)) set(id, d[k] != null ? fmtIn(d[k]) : "");
+  pintaEPart(d.partida || "");
   $("#dlg-err").textContent = ""; $("#dlg-err").className = "status";
   $("#dlg").showModal();
 }
@@ -1804,13 +1951,17 @@ $("#dlg").addEventListener("close", async () => {
   const data = { cliente: $("#e-cliente").value.trim(), obra: $("#e-obra").value.trim(), descripcion: $("#e-desc").value.trim().toUpperCase(), numero: $("#e-numero").value.trim(),
     tipo: $("#e-tipo").value.trim().toUpperCase(), residente: $("#e-residente").value.trim(), fechaRegistro: $("#e-fechareg").value || today(), periodo: $("#e-periodo").value.trim(), notas: $("#e-notas").value.trim() };
   for (const [k, id] of Object.entries(E_MONEY)) data[k] = num($(id).value);
+  { const o = obraOf(data.obra), P = partidaDe(o, $("#e-part").value); if (partidasDe(o).length || (editing && editing.partida)) { data.partida = P ? P.id : ""; data.partidaNombre = P ? P.nombre : "";
+    const viejo = editing && editing.partidaNombre ? String(editing.partidaNombre).toUpperCase() + " · " : ""; let d = data.descripcion; if (viejo && d.startsWith(viejo)) d = d.slice(viejo.length);
+    if (P && !d.startsWith(String(P.nombre).toUpperCase() + " · ")) d = String(P.nombre).toUpperCase() + " · " + d; data.descripcion = d; } }
   if (data.total == null) { regStatus("err", "No se guardó: falta el total por cobrar."); return; }
   if (!db) { regStatus("err", "El registro no está disponible en esta vista."); return; }
   if (editing) {
     const antes = editing.obra;
-    if (await upd(editing.id, data)) {
+    S.editPermitida = true; const okUpd = await upd(editing.id, data); S.editPermitida = false;
+    if (okUpd) {
       regStatus("ok", `${data.descripcion || "Registro"} actualizado.`);
-      if (antes && data.obra && norm(canonObra(antes)) !== norm(canonObra(data.obra))) await moverObra(antes, data.obra, editing.id);
+      if (!ES_CON && antes && data.obra && norm(canonObra(antes)) !== norm(canonObra(data.obra))) await moverObra(antes, data.obra, editing.id);
     }
   }
   else {
@@ -2146,10 +2297,12 @@ function openFondo(nombre) { if (ES_CON) { regStatus("err", "Tu acceso es de sol
   $("#fondo-sub").textContent = `Retenido ${MXN.format(R.fondoRet)} · recuperado ${MXN.format(R.recup)} · por recuperar ${MXN.format(Math.max(0, R.porRecuperar))}`;
   const ul = $("#fondo-list"); ul.replaceChildren();
   list.forEach((x, i) => ul.append(h("li", {}, h("span", { class: "num", text: x.fecha ? fmtD(x.fecha) : "Sin fecha" }), h("span", { class: "num grow", text: MXN.format(num(x.monto) || 0) }),
-    h("span", { class: "t-sub", text: [x.factura, x.notas].filter(Boolean).join(" · ") }),
+    h("span", { class: "t-sub", text: [apTxt(x.aplica), x.factura, x.notas].filter(Boolean).join(" · ") }),
     h("button", { type: "button", class: "btn sm danger", onclick: async () => { const nl = list.filter((_, j) => j !== i); try { await db.doc(`obras/${R.o.id}`).update({ fondoRecup: nl }); R.o.fondoRecup = nl; openFondo(nombre); } catch (e) { catStatus("err", "No se pudo quitar."); } } }, "Quitar"))));
   if (!list.length) ul.append(h("li", { class: "t-sub" }, "Sin recuperaciones registradas."));
   $("#fr-fecha").value = today(); $("#fr-monto").value = fmtIn(Math.max(0, R.porRecuperar)); $("#fr-factura").value = ""; $("#fr-notas").value = "";
+  { const sl = $("#fr-aplica"); sl.replaceChildren(h("option", { value: "" }, partidasDe(R.o).length ? "Contrato · toda la obra" : "Contrato"), ...partidasDe(R.o).map(p => h("option", { value: "p:" + p.id }, "Contrato · " + p.nombre)), h("option", { value: "fx" }, "Extraordinarios y adicionales")); }
+  const apTxt = a => !a ? "" : a === "fx" ? "Extraordinarios y adicionales" : "Contrato · " + ((partidaDe(R.o, a.slice(2)) || {}).nombre || "");
   if (!$("#dlg-fondo").open) $("#dlg-fondo").showModal();
 }
 $("#dlg-fondo").addEventListener("close", async () => {
@@ -2158,7 +2311,7 @@ $("#dlg-fondo").addEventListener("close", async () => {
   if (!monto) { catStatus("err", "No se registró: falta el monto recuperado."); fondoObra = null; return; }
   try {
     const o = await ensureObraDoc(fondoObra); const cur = (obraOf(fondoObra) || o).fondoRecup || [];
-    await db.doc(`obras/${o.id}`).update({ fondoRecup: [...cur, { fecha: $("#fr-fecha").value || null, monto, factura: $("#fr-factura").value.trim().toUpperCase(), notas: $("#fr-notas").value.trim() }] });
+    await db.doc(`obras/${o.id}`).update({ fondoRecup: [...cur, { fecha: $("#fr-fecha").value || null, monto, factura: $("#fr-factura").value.trim().toUpperCase(), notas: $("#fr-notas").value.trim(), aplica: $("#fr-aplica").value || "" }] });
     catStatus("ok", `Fondo de garantía recuperado en ${fondoObra}: ${MXN.format(monto)}.`);
   } catch (e) { catStatus("err", "No se pudo guardar: " + (e.message || e.code)); }
   fondoObra = null;
@@ -2195,30 +2348,49 @@ function curvaSVG(puntos, contrato) {
   box.append(h("div", { class: "eco-ley" }, h("span", {}, h("i", { style: "background:#151515" }), "Estimado acumulado"), h("span", {}, h("i", { style: "background:#8A8A86" }), "Estimado cobrado acumulado (sin IVA)"), puntos[0].b > 0 ? h("span", {}, h("i", { style: "background:#E6E6E3" }), "Base anterior a la app") : null, contrato ? h("span", {}, h("i", { style: "border-style:dashed;background:#fff" }), "Importe del contrato") : null));
   return box;
 }
-function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
+function abrirEdoObra(nombre, corte, volver, partId) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
   VOLVER_A = volver || "edo";
   corte = corte || today();
   const R = resumenObra(nombre, corte, null), o = R.o || {}, host = $("#exp-doc"); host.replaceChildren();
-  const recs = R.recs.slice().sort((a, b) => (a.fechaRegistro || "").localeCompare(b.fechaRegistro || "") || (a.createdAt || 0) - (b.createdAt || 0));
+  const PS = partidasDe(o), PP = partId && partId !== "__fx" ? PS.find(p => p.id === partId) || null : null;
+  let recs = R.recs.slice().sort((a, b) => (a.fechaRegistro || "").localeCompare(b.fechaRegistro || "") || (a.createdAt || 0) - (b.createdAt || 0));
+  const esFx = r => esEstim(r) && tipoClase(r.tipo) !== "NORMAL", hayFx = recs.some(esFx);
+  const recupDe = ap => r2((o.fondoRecup || []).filter(x => (!x.fecha || x.fecha <= corte) && ap(x.aplica || "")).reduce((a, x) => a + (num(x.monto) || 0), 0));
+  const selector = () => (PS.length || hayFx) ? h("div", { class: "eh-sel noprint" }, h("span", { text: "🧩 Ver:" }),
+    h("button", { type: "button", class: "btn sm" + (!partId ? " on" : ""), onclick: () => abrirEdoObra(nombre, corte, volver) }, PS.length ? "Toda la obra (contrato)" : "Contrato"),
+    ...PS.map(p => h("button", { type: "button", class: "btn sm" + (PP && PP.id === p.id ? " on" : ""), onclick: () => abrirEdoObra(nombre, corte, volver, p.id) }, p.nombre)),
+    h("button", { type: "button", class: "btn sm" + (partId === "__fx" ? " on" : ""), onclick: () => abrirEdoObra(nombre, corte, volver, "__fx") }, "➕ Extraordinarios y adicionales")) : null;
+  if (partId === "__fx") return edoFueraContrato(nombre, corte, R, o, PS, recs.filter(esFx), recupDe(a => a === "fx"), selector());
+  if (PP) recs = recs.filter(r => (r.partida || "") === PP.id);
+  const recsAll = recs; recs = recs.filter(r => !esFx(r));  /* el estado de cuenta del contrato no lleva extraordinarias ni adicionales */
   const m = v => v == null ? "—" : MXN.format(v);
   const td = (t, r) => h("td", { class: r ? "r" : null, text: t == null ? "" : String(t) }), th = (t, r) => h("th", { class: r ? "r" : null, text: t });
+  const sumK = (L, k) => r2(L.reduce((a, r) => a + (num(r[k]) || 0), 0));
+  const pendL = L => r2(L.reduce((a, r) => a + Math.max(0, pendiente(r, corte)), 0)), pagL = L => r2(L.reduce((a, r) => a + pagadoAl(r, corte), 0));
+  const refAtr = corte < today() ? corte : today(), atrL = L => L.filter(r => Math.max(0, pendiente(r, corte)) > 0.5 && diasEntre(r.fechaRegistro, refAtr) > ATRASO_DIAS);
+  /* con divisiones: el avance solo toma las estimaciones NORMALES (extraordinarias y adicionales van fuera de contrato) */
+  const normales = recs.filter(r => esEstim(r) || !PS.length);
   /* avance del contrato (importes sin IVA de la carátula) */
-  const sumMonto = r2(recs.reduce((a, r) => a + (num(r.monto) || 0), 0));
-  const cobradoBase = r2(recs.reduce((a, r) => a + (num(r.monto) || 0) * (r.total > 0 ? Math.min(1, pagadoAl(r, corte) / r.total) : 0), 0));
-  const estimado = Math.max(R.estimado || 0, sumMonto), previo = r2(Math.max(0, estimado - sumMonto));
-  const contrato = R.importe || 0, porEstimar = r2(Math.max(0, contrato - estimado));
-  const pagadoIVA = r2(recs.reduce((a, r) => a + pagadoAl(r, corte), 0)), porCobrar = R.porCobrar;
-  const amort = R.amortizado || 0, porAmort = R.porAmortizar != null ? Math.max(0, R.porAmortizar) : null;
-  const fondoRet = R.fondoRet || 0, recup = R.recup || 0;
+  const sumMonto = sumK(normales, "monto");
+  const cobradoBase = r2(normales.reduce((a, r) => a + (num(r.monto) || 0) * (r.total > 0 ? Math.min(1, pagadoAl(r, corte) / r.total) : 0), 0));
+  const estimado = PS.length ? sumMonto : Math.max(R.estimado || 0, sumMonto), previo = r2(Math.max(0, estimado - sumMonto));
+  const contrato = PP ? (num(PP.contrato) || 0) : (PS.length && num(o.contrato) == null ? r2(PS.reduce((a, p) => a + (num(p.contrato) || 0), 0)) : (R.importe || 0)), porEstimar = r2(Math.max(0, contrato - estimado));
+  const pagadoIVA = pagL(recs), porCobrar = PS.length ? pendL(recs) : R.porCobrar;
+  const antic = PP ? num(PP.anticipo) : (PS.length && num(o.anticipo) == null ? r2(PS.reduce((a, p) => a + (num(p.anticipo) || 0), 0)) : (R.anticipo != null ? R.anticipo : null));
+  const amort = PS.length ? sumK(recs, "amortizacion") : (R.amortizado || 0), porAmort = PS.length ? (antic != null ? Math.max(0, r2(antic - amort)) : null) : (R.porAmortizar != null ? Math.max(0, R.porAmortizar) : null);
+  const fondoRet = PS.length ? sumK(recs, "fondo") : Math.max(0, r2((R.fondoRet || 0) - sumK(recsAll.filter(esFx), "fondo")));
+  const recup = PP ? recupDe(a => a === "p:" + PP.id) : recupDe(a => a !== "fx");
+  const atrN = PS.length ? atrL(recs).length : R.atrasoN, atrM = PS.length ? pendL(atrL(recs)) : (R.atrasoMonto || 0);
+  const titulo = PP ? nombre + " · " + PP.nombre : nombre;
   /* ===== Formato tipo «Reporte ejecutivo»: hoja carta horizontal, indicadores, gráficas 2×2 y detalle ===== */
   host.classList.add("hojas");
   const C = { navy: "#1d2c6e", azul: "#2a78d6", nar: "#eb6834", verde: "#1baf7a", amar: "#eda100", gris: "#9a9a94", track: "#e7e8ec", rojo: "#b42318" };
   const facturado = r2(recs.reduce((a, r) => a + (r.total || 0), 0));
-  const atrasoM = R.atrasoMonto || 0, porCobrarAlDia = r2(Math.max(0, porCobrar - atrasoM));
+  const atrasoM = atrM || 0, porCobrarAlDia = r2(Math.max(0, porCobrar - atrasoM));
   const logoSrc = document.querySelector(".cy-logo img")?.src || "";
   const cab = (sub) => h("div", { class: "eh-h" }, h("img", { src: logoSrc, alt: "DIC" }),
     h("div", { class: "eh-t" }, h("b", { text: "Estado de cuenta de obra" }), h("span", { text: EMPRESA })),
-    h("div", { class: "eh-m" }, h("b", { text: nombre }), h("span", { text: "Cliente: " + (o.cliente || "—") }), h("span", { text: `Corte al ${fmtD(corte)} · ${recs.length} ${recs.length === 1 ? "estimación" : "estimaciones"}${sub ? " · " + sub : ""}` })));
+    h("div", { class: "eh-m" }, h("b", { text: titulo }), h("span", { text: "Cliente: " + (o.cliente || "—") }), h("span", { text: `Corte al ${fmtD(corte)} · ${recs.length} ${recs.length === 1 ? "estimación" : "estimaciones"}${sub ? " · " + sub : ""}` })));
   const kpi = (t, v, sub, alerta) => h("div", { class: "eh-k" + (alerta ? " al" : "") }, h("span", { text: t }), h("b", { text: v }), sub ? h("i", { text: sub }) : null);
   const short = v => { const x = Math.abs(v || 0); return (v < 0 ? "-" : "") + (x >= 1e6 ? "$" + (x / 1e6).toFixed(2) + " M" : x >= 1e3 ? "$" + Math.round(x / 1e3) + " k" : "$" + x.toFixed(0)); };
   /* dona en SVG */
@@ -2241,12 +2413,12 @@ function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("h
   /* hoja 1 */
   const h1 = h("div", { class: "eh" }, cab(),
     h("div", { class: "eh-ks" },
-      kpi("Importe del contrato", m(contrato || null), num(o.contrato) != null ? "capturado a mano" : "de la carátula"),
+      kpi("Importe del contrato", m(contrato || null), PP ? "importe de la división" : PS.length && num(o.contrato) == null ? "suma de las divisiones" : num(o.contrato) != null ? "capturado a mano" : "de la carátula"),
       kpi("Estimado acumulado", m(estimado), contrato ? pctTxt(estimado, contrato) + " del contrato" : ""),
       kpi("Por estimar", contrato ? m(porEstimar) : "—", contrato ? pctTxt(porEstimar, contrato) + " del contrato" : "falta el contrato"),
       kpi("Cobrado (con IVA)", m(pagadoIVA), facturado ? pctTxt(pagadoIVA, facturado) + " de lo facturado" : ""),
-      kpi("Por cobrar (con IVA)", m(porCobrar), R.atrasoN ? `${R.atrasoN} con atraso +${ATRASO_DIAS} días` : "sin atrasos", R.atrasoN > 0),
-      kpi("Anticipo por amortizar", m(porAmort), R.anticipo ? "de " + MXN.format(R.anticipo) : ""),
+      kpi("Por cobrar (con IVA)", m(porCobrar), atrN ? `${atrN} con atraso +${ATRASO_DIAS} días` : "sin atrasos", atrN > 0),
+      kpi("Anticipo por amortizar", m(porAmort), antic ? "de " + MXN.format(antic) : ""),
       kpi("Fondo por recuperar", m(Math.max(0, r2(fondoRet - recup))), fondoRet ? "retenido " + MXN.format(fondoRet) : "")),
     h("div", { class: "eh-g" },
       panel("Avance del contrato", "Sin IVA · estimado contra el importe del contrato",
@@ -2256,8 +2428,8 @@ function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("h
         dona([{ t: "Cobrado", v: pagadoIVA, c: C.verde }, { t: "Por cobrar al día", v: porCobrarAlDia, c: C.amar }, { t: `Atraso +${ATRASO_DIAS} días`, v: atrasoM, c: C.rojo }],
           facturado ? pctTxt(pagadoIVA, facturado) : "—", "cobrado")),
       panel("Anticipo y fondo de garantía", "Cuánto se ha aplicado de cada uno",
-        R.anticipo ? barraH("Anticipo amortizado", amort, R.anticipo, C.azul, `${MXN.format(amort)} · ${pctTxt(amort, R.anticipo)}`) : h("p", { class: "t-sub", text: "Esta obra no tiene anticipo registrado." }),
-        R.anticipo ? h("div", { class: "eh-sub", text: `Por amortizar ${m(porAmort)} de ${MXN.format(R.anticipo)}` }) : null,
+        antic ? barraH("Anticipo amortizado", amort, antic, C.azul, `${MXN.format(amort)} · ${pctTxt(amort, antic)}`) : h("p", { class: "t-sub", text: "Esta obra no tiene anticipo registrado." }),
+        antic ? h("div", { class: "eh-sub", text: `Por amortizar ${m(porAmort)} de ${MXN.format(antic)}` }) : null,
         fondoRet ? barraH("Fondo recuperado", recup, fondoRet, C.nar, `${MXN.format(recup)} · ${pctTxt(recup, fondoRet)}`) : h("p", { class: "t-sub", text: "Sin fondo de garantía retenido." }),
         fondoRet ? h("div", { class: "eh-sub", text: `Retenido ${MXN.format(fondoRet)} · por recuperar ${MXN.format(Math.max(0, r2(fondoRet - recup)))}` }) : null,
         facturado ? barraH("Cobranza", pagadoIVA, facturado, C.verde, `${MXN.format(pagadoIVA)} · ${pctTxt(pagadoIVA, facturado)}`) : null),
@@ -2275,20 +2447,98 @@ function abrirEdoObra(nombre, corte, volver) { $("#exp-doc").classList.remove("h
     h("table", { class: "eh-tb" },
       h("thead", {}, h("tr", {}, ...[["#"], ["Descripción"], ["Periodo"], ["Registro"], ["Monto", 1], ["Amort.", 1], ["Fondo", 1], ["Subtotal", 1], ["IVA", 1], ["Total", 1], ["Pagado", 1], ["Fecha · factura"], ["Por cobrar", 1]].map(([t, r]) => h("th", { class: r ? "r" : null, text: t })))),
       h("tbody", {}, ...recs.map((r, i) => { const ps = (r.pagos || []).filter(p => !p.fecha || p.fecha <= corte), pend = Math.max(0, pendiente(r, corte));
-        return h("tr", {}, tdr(i + 1), tdr(descOf(r), 0, "ds"), tdr(r.periodo, 0, "pe"), tdr(fmtD(r.fechaRegistro)), tdr(money(r.monto), 1), tdr(money(r.amortizacion), 1), tdr(money(r.fondo), 1), tdr(money(r.subtotal), 1), tdr(money(r.iva), 1), tdr(money(r.total), 1),
+        return h("tr", {}, tdr(i + 1), tdr(descOf(r) + (PS.length && !PP && !r.partidaNombre ? " · sin división" : ""), 0, "ds"), tdr(r.periodo, 0, "pe"), tdr(fmtD(r.fechaRegistro)), tdr(money(r.monto), 1), tdr(money(r.amortizacion), 1), tdr(money(r.fondo), 1), tdr(money(r.subtotal), 1), tdr(money(r.iva), 1), tdr(money(r.total), 1),
           tdr(MXN.format(pagadoAl(r, corte)), 1), tdr(ps.map(p => [fmtD(p.fecha), p.factura].filter(Boolean).join(" · ")).join(", "), 0, "fp"), tdr(MXN.format(pend), 1, pend > 0.5 ? "pend" : "")); })),
       h("tfoot", {}, h("tr", {}, tdr("TOTAL"), tdr(""), tdr(""), tdr(""), ...["monto", "amortizacion", "fondo", "subtotal", "iva", "total"].map(k => tdr(MXN.format(r2(recs.reduce((a, r) => a + (num(r[k]) || 0), 0))), 1)),
         tdr(MXN.format(pagadoIVA), 1), tdr(""), tdr(MXN.format(porCobrar), 1)))),
     h("p", { class: "eh-nota", text: "Contrato, estimado y por estimar sin IVA (columna «Esta estimación» de cada carátula). Cobrado y por cobrar con IVA. En la curva, lo cobrado se muestra sin IVA para compararlo con lo estimado; lo estimado antes de la app se toma como base." }),
     h("div", { class: "exp-firmas" }, h("div", { text: "Elaboró · Administración de obra" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })));
-  host.append(h1, h2);
-  S.ecoTexto = [`ESTADO DE CUENTA · ${nombre} · corte al ${fmtD(corte)}`, `Contrato: ${m(contrato || null)}`, `Estimado acumulado: ${m(estimado)} (${pctTxt(estimado, contrato)})`, `Por estimar: ${contrato ? m(porEstimar) : "—"}`,
-    `Cobrado: ${m(pagadoIVA)} · Por cobrar: ${m(porCobrar)}`, R.anticipo ? `Anticipo por amortizar: ${m(porAmort)} de ${m(R.anticipo)}` : "", fondoRet ? `Fondo de garantía por recuperar: ${m(Math.max(0, fondoRet - recup))}` : ""].filter(Boolean).join("\n");
-  $("#exp-title").textContent = "Estado de cuenta · " + nombre; $("#view-exp .eyebrow").textContent = "Estado de cuenta para el cliente"; $("#exp-back").textContent = "← Volver"; $("#exp-copy").hidden = false;
+  /* hoja de divisiones (solo obras con contrato dividido) */
+  let hD = null;
+  if (PS.length) {
+    const lista = PP ? [PP] : [...PS, ...(recsAll.some(r => !r.partida) ? [{ id: "", nombre: "Sin división (todo el contrato)", sin: true }] : [])];
+    const filasD = [], cards = [];
+    lista.forEach((P, i) => {
+      const L = recsAll.filter(r => (r.partida || "") === P.id), col = P.sin ? "#9a9a94" : PCOL[PS.indexOf(P) % PCOL.length];
+      const N = L.filter(r => esEstim(r) && tipoClase(r.tipo) === "NORMAL"), X = L.filter(r => esEstim(r) && tipoClase(r.tipo) === "EXTRAORDINARIA"), A = L.filter(r => esEstim(r) && tipoClase(r.tipo) === "ADICIONAL"), O = L.filter(r => !esEstim(r));
+      const ct = num(P.contrato) || 0, est = sumK(N, "monto"), av = ct ? est / ct : null, Lc = L.filter(r => !esFx(r));
+      cards.push(h("div", {}, h("b", { style: "color:" + col, text: "■ " + P.nombre }),
+        h("div", { class: "ln" }, h("span", { text: "Contrato " + (ct ? MXN.format(ct) : "—") }), h("span", { text: "Estimado " + MXN.format(est) + (av != null ? " · " + (av * 100).toFixed(1) + "%" : "") })),
+        h("i", { class: "pbar", style: "display:block;height:8px;background:#e7e8ec" }, h("i", { style: `display:block;height:100%;width:${Math.min(100, (av || 0) * 100)}%;background:${col}` })),
+        h("div", { class: "ln" }, h("span", { text: "Cobrado " + MXN.format(pagL(Lc)) }), h("span", { text: "Por cobrar " + MXN.format(pendL(Lc)) })),
+        P.anticipo ? h("div", { class: "ln" }, h("span", { text: "Anticipo " + MXN.format(num(P.anticipo)) }), h("span", { text: "Por amortizar " + MXN.format(Math.max(0, r2(num(P.anticipo) - sumK(L, "amortizacion")))) })) : null,
+        (X.length || A.length) ? h("div", { class: "ln" }, h("span", { text: "Fuera de contrato" }), h("span", { text: MXN.format(r2(sumK(X, "monto") + sumK(A, "monto"))) })) : null));
+      filasD.push(h("tr", { class: "dv" }, tdr(P.nombre), tdr(ct ? MXN.format(ct) : "—", 1), tdr(MXN.format(est), 1), tdr(av != null ? (av * 100).toFixed(1) + "%" : "—", 1), tdr(ct ? MXN.format(Math.max(0, r2(ct - est))) : "—", 1),
+        tdr(MXN.format(sumK(Lc, "amortizacion")), 1), tdr(MXN.format(sumK(Lc, "fondo")), 1), tdr(MXN.format(pagL(Lc)), 1), tdr(MXN.format(pendL(Lc)), 1)));
+      [["Normales · contrato", N], ["Anticipo y otros conceptos", O], ["Extraordinarias · aparte, fuera de contrato", X], ["Adicionales · aparte, fuera de contrato", A]].forEach(([t, G]) => { if (!G.length) return;
+        filasD.push(h("tr", { class: "sb", style: /aparte/.test(t) ? "color:#b4500e;font-style:italic" : "" }, tdr(`${t} (${G.length})`), tdr(""), tdr(MXN.format(sumK(G, "monto")), 1), tdr(""), tdr(""), tdr(MXN.format(sumK(G, "amortizacion")), 1), tdr(MXN.format(sumK(G, "fondo")), 1), tdr(MXN.format(pagL(G)), 1), tdr(MXN.format(pendL(G)), 1))); });
+    });
+    hD = h("div", { class: "eh" }, cab(PP ? "" : "por división"),
+      h("div", { class: "eh-pt", style: "margin:4px 0 2px" }, h("b", { text: PP ? "Contrato y fuera de contrato · " + PP.nombre : "Resumen por división del contrato" }), h("span", { text: "El % de avance y lo por estimar solo toman las estimaciones normales. Extraordinarias y adicionales van fuera del contrato." })),
+      h("div", { class: "eh-dk" }, ...cards),
+      h("table", { class: "eh-tb" }, h("thead", {}, h("tr", {}, ...[["División / tipo"], ["Contrato", 1], ["Estimado", 1], ["% avance", 1], ["Por estimar", 1], ["Amortización", 1], ["Fondo", 1], ["Cobrado c/IVA", 1], ["Por cobrar c/IVA", 1]].map(([t, r]) => h("th", { class: r ? "r" : null, text: t })))),
+        h("tbody", {}, ...filasD),
+        h("tfoot", {}, h("tr", {}, tdr("TOTAL CONTRATO" + (PP ? " · " + PP.nombre : "")), tdr(MXN.format(contrato), 1), tdr(MXN.format(estimado), 1), tdr(contrato ? pctTxt(estimado, contrato) : "—", 1), tdr(MXN.format(porEstimar), 1), tdr(MXN.format(sumK(recs, "amortizacion")), 1), tdr(MXN.format(sumK(recs, "fondo")), 1), tdr(MXN.format(pagadoIVA), 1), tdr(MXN.format(porCobrar), 1)),
+          (() => { const F = recsAll.filter(esFx); return F.length ? h("tr", { style: "font-weight:400" }, tdr("Fuera de contrato (extraordinarias y adicionales) · aparte"), tdr(""), tdr(MXN.format(sumK(F, "monto")), 1), tdr(""), tdr(""), tdr(MXN.format(sumK(F, "amortizacion")), 1), tdr(MXN.format(sumK(F, "fondo")), 1), tdr(MXN.format(pagL(F)), 1), tdr(MXN.format(pendL(F)), 1)) : null; })())));
+  }
+  const sel = selector();
+  host.append(...[sel, h1, hD, h2].filter(Boolean));
+  S.ecoTexto = [`ESTADO DE CUENTA · ${titulo} · corte al ${fmtD(corte)}`, `Contrato: ${m(contrato || null)}`, `Estimado acumulado: ${m(estimado)} (${pctTxt(estimado, contrato)})`, `Por estimar: ${contrato ? m(porEstimar) : "—"}`,
+    `Cobrado: ${m(pagadoIVA)} · Por cobrar: ${m(porCobrar)}`, antic ? `Anticipo por amortizar: ${m(porAmort)} de ${m(antic)}` : "", fondoRet ? `Fondo de garantía por recuperar: ${m(Math.max(0, fondoRet - recup))}` : ""].filter(Boolean).join("\n");
+  $("#exp-title").textContent = "Estado de cuenta · " + titulo; $("#view-exp .eyebrow").textContent = "Estado de cuenta para el cliente"; $("#exp-back").textContent = "← Volver"; $("#exp-copy").hidden = false;
   for (const t of TABS) $("#view-" + t).hidden = true; $("#view-exp").hidden = false; window.scrollTo(0, 0);
 }
 
 /* ---------- expediente completo de una obra ---------- */
+/* estado de cuenta de lo que va FUERA DEL CONTRATO: extraordinarias y adicionales de todas las divisiones (con su propio fondo de garantía) */
+function edoFueraContrato(nombre, corte, R, o, PS, F, recupFx, sel) {
+  const host = $("#exp-doc"); host.replaceChildren(); host.classList.add("hojas");
+  const sumK = (L, k) => r2(L.reduce((a, r) => a + (num(r[k]) || 0), 0));
+  const pendL = L => r2(L.reduce((a, r) => a + Math.max(0, pendiente(r, corte)), 0)), pagL = L => r2(L.reduce((a, r) => a + pagadoAl(r, corte), 0));
+  const tdr = (t, r, cls) => h("td", { class: [r ? "r" : "", cls || ""].join(" ").trim() || null, text: t == null ? "" : String(t) });
+  const X = F.filter(r => tipoClase(r.tipo) === "EXTRAORDINARIA"), A = F.filter(r => tipoClase(r.tipo) === "ADICIONAL");
+  const fondo = sumK(F, "fondo"), titulo = nombre + " · fuera de contrato", logoSrc = document.querySelector(".cy-logo img")?.src || "";
+  const cab = sub => h("div", { class: "eh-h" }, h("img", { src: logoSrc, alt: "DIC" }),
+    h("div", { class: "eh-t" }, h("b", { text: "Estado de cuenta · extraordinarios y adicionales" }), h("span", { text: EMPRESA })),
+    h("div", { class: "eh-m" }, h("b", { text: titulo }), h("span", { text: "Cliente: " + (o.cliente || "—") }), h("span", { text: `Corte al ${fmtD(corte)} · ${F.length} ${F.length === 1 ? "estimación" : "estimaciones"}${sub ? " · " + sub : ""}` })));
+  const kpi = (t, v, sub) => h("div", { class: "eh-k" }, h("span", { text: t }), h("b", { text: v }), sub ? h("i", { text: sub }) : null);
+  const grupos = [...PS.map((p, i) => ({ id: p.id, nombre: p.nombre, col: PCOL[i % PCOL.length] })), { id: "", nombre: PS.length ? "Sin división" : nombre, col: "#9a9a94" }]
+    .map(g => ({ ...g, L: F.filter(r => (r.partida || "") === g.id) })).filter(g => g.L.length);
+  const filas = [];
+  grupos.forEach(g => {
+    filas.push(h("tr", { class: "dv" }, tdr(g.nombre), tdr(MXN.format(sumK(g.L, "monto")), 1), tdr(MXN.format(sumK(g.L, "amortizacion")), 1), tdr(MXN.format(sumK(g.L, "fondo")), 1), tdr(MXN.format(sumK(g.L, "subtotal")), 1), tdr(MXN.format(sumK(g.L, "total")), 1), tdr(MXN.format(pagL(g.L)), 1), tdr(MXN.format(pendL(g.L)), 1)));
+    [["Extraordinarias", g.L.filter(r => tipoClase(r.tipo) === "EXTRAORDINARIA")], ["Adicionales", g.L.filter(r => tipoClase(r.tipo) === "ADICIONAL")]].forEach(([t, G]) => { if (!G.length) return;
+      filas.push(h("tr", { class: "sb" }, tdr(`${t} (${G.length})`), tdr(MXN.format(sumK(G, "monto")), 1), tdr(MXN.format(sumK(G, "amortizacion")), 1), tdr(MXN.format(sumK(G, "fondo")), 1), tdr(MXN.format(sumK(G, "subtotal")), 1), tdr(MXN.format(sumK(G, "total")), 1), tdr(MXN.format(pagL(G)), 1), tdr(MXN.format(pendL(G)), 1))); });
+  });
+  const h1 = h("div", { class: "eh" }, cab(),
+    h("div", { class: "eh-ks", style: "grid-template-columns:repeat(6,1fr)" },
+      kpi("Extraordinarias", MXN.format(sumK(X, "monto")), `${X.length} estimaci${X.length === 1 ? "ón" : "ones"} · sin IVA`),
+      kpi("Adicionales", MXN.format(sumK(A, "monto")), `${A.length} estimaci${A.length === 1 ? "ón" : "ones"} · sin IVA`),
+      kpi("Total fuera de contrato", MXN.format(sumK(F, "monto")), "no cuenta contra el contrato"),
+      kpi("Cobrado (con IVA)", MXN.format(pagL(F)), ""),
+      kpi("Por cobrar (con IVA)", MXN.format(pendL(F)), ""),
+      kpi("Fondo de garantía por recuperar", MXN.format(Math.max(0, r2(fondo - recupFx))), `retenido ${MXN.format(fondo)} · recuperado ${MXN.format(recupFx)}`)),
+    h("div", { class: "eh-pt", style: "margin:4px 0 2px" }, h("b", { text: "Por división y tipo" }), h("span", { text: "Se manejan aparte del contrato original: no suman al avance, no bajan lo por estimar y su fondo de garantía se libera por separado." })),
+    F.length ? h("table", { class: "eh-tb" }, h("thead", {}, h("tr", {}, ...[["División / tipo"], ["Monto", 1], ["Amortización", 1], ["Fondo", 1], ["Subtotal", 1], ["Total c/IVA", 1], ["Cobrado", 1], ["Por cobrar", 1]].map(([t, r]) => h("th", { class: r ? "r" : null, text: t })))),
+      h("tbody", {}, ...filas),
+      h("tfoot", {}, h("tr", {}, tdr("TOTAL FUERA DE CONTRATO"), tdr(MXN.format(sumK(F, "monto")), 1), tdr(MXN.format(sumK(F, "amortizacion")), 1), tdr(MXN.format(fondo), 1), tdr(MXN.format(sumK(F, "subtotal")), 1), tdr(MXN.format(sumK(F, "total")), 1), tdr(MXN.format(pagL(F)), 1), tdr(MXN.format(pendL(F)), 1))))
+      : h("p", { class: "t-sub", text: "Esta obra todavía no tiene estimaciones extraordinarias ni adicionales." }));
+  const orden = r => [PS.findIndex(p => p.id === (r.partida || "")) + 1 || 99, tipoClase(r.tipo), String(parseInt(r.numero, 10) || 0).padStart(5, "0")].join("|");
+  const L2 = F.slice().sort((a, b) => orden(a).localeCompare(orden(b)));
+  const h2 = h("div", { class: "eh" }, cab("detalle"),
+    h("div", { class: "eh-pt", style: "margin:4px 0 6px" }, h("b", { text: "Detalle de extraordinarias y adicionales" })),
+    h("table", { class: "eh-tb" }, h("thead", {}, h("tr", {}, ...[["División"], ["Tipo"], ["Est."], ["Periodo"], ["Registro"], ["Monto", 1], ["Fondo", 1], ["Total c/IVA", 1], ["Pagado", 1], ["Fecha · factura"], ["Por cobrar", 1]].map(([t, r]) => h("th", { class: r ? "r" : null, text: t })))),
+      h("tbody", {}, ...L2.map(r => { const ps = (r.pagos || []).filter(p => !p.fecha || p.fecha <= corte), pd = Math.max(0, pendiente(r, corte));
+        return h("tr", {}, tdr(r.partidaNombre || (PS.length ? "Sin división" : "—")), tdr(claseTxt(tipoClase(r.tipo))), tdr(r.numero), tdr(r.periodo, 0, "pe"), tdr(fmtD(r.fechaRegistro)), tdr(money(r.monto), 1), tdr(money(r.fondo), 1), tdr(money(r.total), 1), tdr(MXN.format(pagadoAl(r, corte)), 1),
+          tdr(ps.map(p => [fmtD(p.fecha), p.factura].filter(Boolean).join(" · ")).join(", "), 0, "fp"), tdr(MXN.format(pd), 1, pd > 0.5 ? "pend" : "")); })),
+      h("tfoot", {}, h("tr", {}, tdr("TOTAL"), tdr(""), tdr(""), tdr(""), tdr(""), tdr(MXN.format(sumK(F, "monto")), 1), tdr(MXN.format(fondo), 1), tdr(MXN.format(sumK(F, "total")), 1), tdr(MXN.format(pagL(F)), 1), tdr(""), tdr(MXN.format(pendL(F)), 1)))),
+    h("p", { class: "eh-nota", text: "Importes sin IVA salvo donde se indica. Las estimaciones extraordinarias y adicionales no forman parte del contrato original; su fondo de garantía se retiene y se libera por separado." }),
+    h("div", { class: "exp-firmas" }, h("div", { text: "Elaboró · Administración de obra" }), h("div", { text: "Revisó · Contabilidad" }), h("div", { text: "Autorizó · Dirección" })));
+  host.append(...[sel, h1, F.length ? h2 : null].filter(Boolean));
+  S.ecoTexto = [`EXTRAORDINARIOS Y ADICIONALES · ${nombre} · corte al ${fmtD(corte)}`, `Extraordinarias: ${MXN.format(sumK(X, "monto"))} · Adicionales: ${MXN.format(sumK(A, "monto"))}`, `Cobrado: ${MXN.format(pagL(F))} · Por cobrar: ${MXN.format(pendL(F))}`, `Fondo por recuperar: ${MXN.format(Math.max(0, r2(fondo - recupFx)))}`].join("\n");
+  $("#exp-title").textContent = "Estado de cuenta · " + titulo; $("#view-exp .eyebrow").textContent = "Fuera del contrato original"; $("#exp-back").textContent = "← Volver"; $("#exp-copy").hidden = false;
+  for (const t of TABS) $("#view-" + t).hidden = true; $("#view-exp").hidden = false; window.scrollTo(0, 0);
+}
 function abrirEdoGeneral(nombre, corte, volver) { $("#exp-doc").classList.remove("hojas", "solo"); $("#exp-solo").hidden = true;
   VOLVER_A = volver || "cat"; corte = corte || today();
   const R = resumenObra(nombre, corte, null), o = R.o || {}, host = $("#exp-doc"); host.replaceChildren();
@@ -2708,6 +2958,27 @@ function pintaAbrev() { const nom = $("#c-nombre").value, v = ($("#c-abrev").val
   $("#c-abrev").placeholder = abrevSugerida(nom) || "GP42";
   $("#c-abrev-h").innerHTML = otra ? "⚠ «" + v + "» ya la usa " + otra.nombre.replace(/[<&]/g, "") + ": elige otra." : "Folios de contratistas: OC-<b>" + (v || "ABREV").replace(/[<&]/g, "") + "</b>-001" + ($("#c-abrev").value.trim() ? "" : " (sugerida)"); }
 $("#c-abrev").addEventListener("input", pintaAbrev); $("#c-nombre").addEventListener("input", pintaAbrev);
+/* editor de divisiones del contrato en la ficha de la obra */
+function parteFila(p) {
+  p = p || {}; const inp = (k, v, ph, cls) => h("input", { "data-k": k, value: v == null ? "" : v, placeholder: ph, class: cls || null, inputmode: cls ? "decimal" : null });
+  const row = h("div", { class: "cparte", "data-id": p.id || "" },
+    inp("nombre", p.nombre, "Cimentación"), inp("contrato", p.contrato != null ? fmtIn(p.contrato) : "", "Importe s/IVA", "num"), inp("anticipo", p.anticipo != null ? fmtIn(p.anticipo) : "", "Anticipo", "num"),
+    inp("fondoPct", p.fondoPct != null ? p.fondoPct : "", "Fondo %", "num"), inp("residentes", (p.residentes || []).join(", "), "Residente(s)"),
+    h("button", { type: "button", class: "btn sm danger", title: "Quitar división", onclick: () => row.remove() }, "✕"));
+  return row;
+}
+function pintaPartesCat(lista) {
+  const box = $("#c-partes"); box.replaceChildren();
+  if ((lista || []).length) box.append(h("div", { class: "cparte-h" }, h("span", { text: "División" }), h("span", { text: "Importe contratado" }), h("span", { text: "Anticipo" }), h("span", { text: "Fondo %" }), h("span", { text: "Residente(s)" }), h("span", {})));
+  (lista || []).forEach(p => box.append(parteFila(p)));
+}
+$("#c-parte-add").addEventListener("click", () => { if (!$("#c-partes .cparte-h")) $("#c-partes").prepend(h("div", { class: "cparte-h" }, h("span", { text: "División" }), h("span", { text: "Importe contratado" }), h("span", { text: "Anticipo" }), h("span", { text: "Fondo %" }), h("span", { text: "Residente(s)" }), h("span", {}))); const r = parteFila(); $("#c-partes").append(r); r.querySelector("input").focus(); });
+function leerPartesCat() {
+  return [...document.querySelectorAll("#c-partes .cparte")].map(row => { const g = k => row.querySelector(`[data-k="${k}"]`).value.trim();
+    const nombre = g("nombre"); if (!nombre) return null;
+    return { id: row.dataset.id || (slug(nombre) + "-" + Math.random().toString(36).slice(2, 6)), nombre, contrato: num(g("contrato")), anticipo: num(g("anticipo")), fondoPct: num(g("fondoPct")),
+      residentes: g("residentes").split(/[,;]+/).map(x => x.trim()).filter(Boolean) }; }).filter(Boolean);
+}
 function openCat(col, item, presetName) { if (ES_CON) { regStatus("err", "Tu acceso es de solo consulta."); return; }
   catEdit = { col, item };
   document.querySelectorAll("#dlg-cat .c-obra").forEach(e => e.hidden = col !== "obras");
@@ -2717,7 +2988,7 @@ function openCat(col, item, presetName) { if (ES_CON) { regStatus("err", "Tu acc
   $("#cat-title").textContent = (item ? "Editar " : "Nuevo ") + { clientes: "cliente", obras: "obra", residentes: "residente" }[col];
   $("#c-cliente-wrap").hidden = col !== "obras"; $("#c-res-wrap").hidden = col !== "obras"; $("#c-tel-wrap").hidden = col !== "residentes";
   $("#c-nombre").value = item?.nombre || presetName || ""; $("#c-abrev").value = item?.abrev || ""; $("#c-cliente").value = item?.cliente || ""; $("#c-residente").value = item?.residente || ""; $("#c-tel").value = item?.tel || ""; $("#c-notas").value = item?.notas || "";
-  if (col === "obras") pintaAbrev();
+  if (col === "obras") { pintaAbrev(); pintaPartesCat(item?.partidas || []); }
   $("#dlg-cat").showModal();
 }
 document.querySelectorAll("[data-cat-new]").forEach(b => b.addEventListener("click", () => openCat(b.dataset.catNew, null)));
@@ -2734,6 +3005,8 @@ $("#dlg-cat").addEventListener("close", async () => {
     data.nombreLargo = $("#c-largo").value.trim(); data.clave = $("#c-clave").value.trim().toUpperCase(); data.abrev = ($("#c-abrev").value.trim() || abrevSugerida(nombre)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); data.division = $("#c-division").value || "HOTELERIA";
     data.cliente = $("#c-cliente").value.trim(); data.rfcCliente = $("#c-rfc").value.trim().toUpperCase(); data.direccion = $("#c-dir").value.trim(); data.razonSocial = $("#c-razon").value.trim().toUpperCase(); data.supervision = $("#c-supervision").value.trim(); data.ordenesCambio = num($("#c-ordenes").value); data.fondoPct = num($("#c-fondopct").value); data.ivaTasa = $("#c-ivatasa").value === "" ? null : num($("#c-ivatasa").value);
     data.inicio = $("#c-inicio").value || ""; data.termino = $("#c-termino").value || ""; data.estadoObra = $("#c-estado").value || "activa";
+    data.partidas = leerPartesCat();
+    if (data.partidas.length) { if (data.contrato == null) data.contrato = r2(data.partidas.reduce((a, p) => a + (num(p.contrato) || 0), 0)) || null; if (data.anticipo == null) data.anticipo = r2(data.partidas.reduce((a, p) => a + (num(p.anticipo) || 0), 0)) || null; }
   }
   if (col === "residentes") data.tel = $("#c-tel").value.trim();
   try {
