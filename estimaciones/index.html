@@ -359,16 +359,26 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .exp-doc.hojas>.cg{width:11in;max-width:100%;min-height:8.5in;box-sizing:border-box;background:#fff;padding:.45in .5in;border:1px solid #d6d6d3;box-shadow:0 3px 16px rgba(0,0,0,.12)}
 .exp-doc.hojas.solo>.cg-page{display:none}
 /* Cargar estimación en pasos (formato del ejemplo) */
-#view-firmar .layout,body.compact #view-firmar .layout{grid-template-columns:1fr}
+/* Opción A: datos en vertical a la izquierda + PDF fijo a la derecha */
+#view-firmar .layout,body.compact #view-firmar .layout{grid-template-columns:minmax(430px,560px) minmax(0,1fr);gap:14px}
+@media (max-width:1100px){#view-firmar .layout,body.compact #view-firmar .layout{grid-template-columns:1fr}}
+#view-firmar .pages.visor{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:#3a3f4a;border-radius:12px;padding:10px;gap:12px}
+#view-firmar .pages.visor .filehead h2,#view-firmar .pages.visor .filehead span{color:#fff}
+#view-firmar .pages.visor .sheet-card{width:var(--vz,100%);margin:0 auto;max-width:none}
+.vbar{position:sticky;top:-10px;z-index:3;display:flex;gap:6px;align-items:center;background:#3a3f4a;color:#fff;padding:4px 0 6px;font-size:12px}
+.vbar button{background:#59606e;color:#fff;border:0;border-radius:5px;padding:4px 10px;font:inherit;cursor:pointer}.vbar .sp{flex:1}
+.vley{color:#dfe3ea;font-size:11px}
+#view-firmar .field input.leido,#view-firmar .field select.leido{border-color:#1baf7a;background:#effaf4}
+#view-firmar .field input.dudoso{border-color:#eb6834;background:#fff4ec}
 #view-firmar .cpanel{background:transparent;border:0;padding:0;gap:12px}
 .cstep{background:var(--surface,#fff);border:1px solid var(--line,#d7dbe3);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .cstep .ch{grid-column:1/-1;margin:0 0 4px;font-size:14.5px;display:flex;align-items:center;gap:8px}
 .cstep .cn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1d2c6e;color:#fff;font-size:12px}
-#view-firmar .form.cstep{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
-#view-firmar .form.cstep .field.w2{grid-column:span 2}
+#view-firmar .form.cstep{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+#view-firmar .form.cstep .field.w2{grid-column:1/-1}
 #view-firmar .form.cstep .check-line,#view-firmar .form.cstep .contrato-box{grid-column:1/-1}
 #view-firmar .form.cstep .field.cal{justify-content:flex-end}
-.c1{display:flex;flex-direction:column;gap:12px}.c1row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.c1{display:flex;flex-direction:column;gap:10px}.c1row{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
 .c1side{display:flex;flex-direction:column;gap:10px}
 .cfin{display:flex;flex-direction:column;gap:10px}.cfin #btn-sign{font-size:15px;padding:12px}
 #f-registra .registra{font-size:13px;padding:12px 14px}#f-registra .registra b{font-size:15px}
@@ -380,7 +390,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .pcard .pbar{display:block;height:6px;background:#e7e8ec;border-radius:3px;overflow:hidden;margin-top:3px}.pcard .pbar i{display:block;height:100%}
 .pcard.pnew{border-style:dashed;justify-content:center;background:#f8faff}.pcard.pnew b{color:#1d2c6e}
 .pform{grid-column:1/-1;border:2px solid #1d2c6e;border-radius:10px;padding:10px 12px;background:#f8faff;display:flex;flex-direction:column;gap:8px}
-.pform-g{display:grid;grid-template-columns:1.4fr 1fr 1fr .6fr;gap:8px}.pform-g label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#5F5F5C}
+.pform-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pform-g label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#5F5F5C}
 .pform-g input{font:inherit;font-weight:400;padding:7px 9px;border:1px solid #c9ced8;border-radius:6px}.pform-b{display:flex;gap:8px;align-items:center}
 .rchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}.rchips span{font-size:11px;color:#5F5F5C}
 .rchips button{border:1px solid #c9ced8;border-radius:14px;padding:3px 10px;background:#fff;font:inherit;font-size:12px;cursor:pointer;color:inherit}.rchips button.on{background:#1d2c6e;color:#fff;border-color:#1d2c6e}
@@ -1324,6 +1334,12 @@ async function addFiles(list) { const _av = document.getElementById("res-aviso")
 const rank = n => /CARATULA|CARÁTULA|RESUMEN/i.test(n) ? 0 : /CUERPO|GENERADOR|DETALLE/i.test(n) ? 1 : 2;
 
 const MONEY_FIELDS = { monto: "#f-monto", amortizacion: "#f-amort", fondo: "#f-fondo", sanciones: "#f-sanc", retencion: "#f-ret", subtotal: "#f-subtotal", iva: "#f-iva", total: "#f-total" };
+/* verde = la app lo leyó de la carátula · naranja = no lo encontró, revísalo */
+function marcaLeidos(d) {
+  const M = { obra: "#f-obra", numero: "#f-numero", tipo: "#f-tipo", periodo: "#f-periodo", fecha: "#f-fecha", ...MONEY_FIELDS };
+  for (const [k, id] of Object.entries(M)) { const el = $(id); if (!el) continue; el.classList.remove("leido", "dudoso"); if (d && d[k] != null && d[k] !== "") el.classList.add("leido"); else if (d && ["monto", "amortizacion", "fondo", "subtotal", "total"].includes(k)) el.classList.add("dudoso"); }
+}
+document.addEventListener("input", e => { if (e.isTrusted && e.target && e.target.closest && e.target.closest("#view-firmar .form")) e.target.classList.remove("dudoso"); });
 function fillForm(d) {
   const set = (id, v) => { if (v != null && v !== "") $(id).value = v; };
   set("#f-obra", d.obra ? canonObra(d.obra) : d.obra); set("#f-numero", d.numero); if (d.numero) $("#f-numero").dataset.auto = "0";
@@ -1331,6 +1347,7 @@ function fillForm(d) {
   set("#f-residente", d.residente); set("#f-periodo", d.periodo); set("#f-fecha", d.fecha);
   if (!$("#f-fechareg").value) $("#f-fechareg").value = today();
   for (const [k, id] of Object.entries(MONEY_FIELDS)) if (d[k] != null) $(id).value = fmtIn(d[k]);
+  marcaLeidos(d);
   if (d.sanciones == null && d.monto != null && !$("#f-sanc").value) $("#f-sanc").value = fmtIn(0);
   if (d.retencion == null && d.monto != null && !$("#f-ret").value) $("#f-ret").value = fmtIn(0);
   if (d.ivaTasa != null) $("#f-ivatasa").value = String([0, 8, 16].reduce((a, b) => Math.abs(b - d.ivaTasa) < Math.abs(a - d.ivaTasa) ? b : a, 16));
@@ -1504,8 +1521,14 @@ function svgIcon(inner) { const s = document.createElementNS("http://www.w3.org/
 let renderToken = 0;
 async function renderPages() {
   const token = ++renderToken, host = $("#pages");
-  host.querySelectorAll(".file-block").forEach(n => n.remove());
+  host.querySelectorAll(".file-block,.vbar").forEach(n => n.remove());
   $("#empty").hidden = S.files.length > 0;
+  host.classList.toggle("visor", S.files.length > 0 && !isBulk());
+  if (S.files.length && !isBulk()) { const zt = h("span", { text: Math.round((S.vz || 0.8) * 100) + "%" });
+    const z = d => { S.vz = Math.max(0.4, Math.min(1.6, Math.round(((S.vz || 0.8) + d) * 10) / 10)); host.style.setProperty("--vz", (S.vz * 100) + "%"); zt.textContent = Math.round(S.vz * 100) + "%"; };
+    host.style.setProperty("--vz", ((S.vz || 0.8) * 100) + "%");
+    host.prepend(h("div", { class: "vbar" }, h("b", { text: "📄 Vista del PDF" }), h("span", { class: "sp" }), h("button", { type: "button", onclick: () => z(-0.1) }, "−"), zt, h("button", { type: "button", onclick: () => z(0.1) }, "+"),
+      h("button", { type: "button", onclick: () => { host.scrollTop = 0; } }, "⤒ Carátula"), h("span", { class: "vley", text: "🟩 leído del PDF · 🟧 revísalo" }))); }
   const jobs = [];
   for (const f of S.files) {
     const block = h("div", { class: "file-block", style: "display:flex;flex-direction:column;gap:12px" }, h("div", { class: "filehead" }, h("h2", { text: f.name }), h("span", { text: `${f.pages.length} hoja${f.pages.length === 1 ? "" : "s"}` })));
@@ -1870,7 +1893,7 @@ function resetAll(keepStatus) {
   $("#obra-hint").textContent = ""; $("#merge").checked = false; checkMoney();
   renderFiles(); renderPages(); updateSignBtn(); if (!keepStatus) setStatus("", "");
   if (ES_RES && MI_NOMBRE) $("#f-residente").value = MI_NOMBRE;
-  S.partida = null; S.partObra = ""; $("#f-numero").dataset.auto = ""; pintaPartidas();
+  S.partida = null; S.partObra = ""; $("#f-numero").dataset.auto = ""; pintaPartidas(); marcaLeidos(null);
 }
 $("#file-input").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
 const drop = $("#drop");
