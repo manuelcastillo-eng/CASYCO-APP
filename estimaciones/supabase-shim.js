@@ -54,7 +54,7 @@ const CAMPOS = {
       subtotal: "subtotal", ivaTasa: "iva_tasa", iva: "iva", total: "total", estado: "estado", firmadaEnApp: "firmada_en_app",
       manual: "manual", historial: "historial", notas: "notas", contrato: "contrato", archivos: "archivos", origen: "origen" },
     defaults: { tipo_reg: "estimacion", manual: false, historial: false, archivos: [], origen: [] },
-    hijos: { pagos: { tabla: "est_pagos", fk: "estimacion_id", cols: { fecha: "fecha", monto: "monto", forma: "forma", banco: "banco", factura: "factura" } } }
+    hijos: { pagos: { tabla: "est_pagos", fk: "estimacion_id", cols: { fecha: "fecha", monto: "monto", forma: "forma", banco: "banco", factura: "factura", facturaPdf: "factura_pdf", facturaXml: "factura_xml" } } }
   },
   obras: {
     tabla: "est_obras",
@@ -192,11 +192,17 @@ const assets = {
 /* para descargar: convierte "sb:ruta" en una liga temporal */
 window.casycoArchivos = {
   url: async ref => { await ready; const ruta = String(ref || "").replace(/^sb:/, ""); const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(ruta, 300); if (error) fail(error); return data.signedUrl; },
-  bytes: async ruta => { await ready; const { data, error } = await sb.storage.from(BUCKET).download(ruta); if (error) return null; return new Uint8Array(await data.arrayBuffer()); }
+  bytes: async ruta => { await ready; const { data, error } = await sb.storage.from(BUCKET).download(ruta); if (error) return null; return new Uint8Array(await data.arrayBuffer()); },
+  /* factura del pago (PDF / XML): facturas/<estimación>/<fecha>-<archivo> · la ven Dirección, Contabilidad y los residentes de la obra (SQL 31) */
+  subirFactura: async (estId, f) => { await ready; const ruta = "facturas/" + String(estId).replace(/\//g, "_") + "/" + new Date().toISOString().replace(/[:.]/g, "-") + "-" + String(f.name || "factura").replace(/[^A-Za-z0-9._-]/g, "_");
+    const { error } = await sb.storage.from(BUCKET).upload(ruta, f, { contentType: f.type || (/\.xml$/i.test(f.name) ? "text/xml" : "application/pdf"), upsert: false }); if (error) fail(error);
+    return { path: ruta, nombre: f.name, tam: f.size, fecha: new Date().toISOString().slice(0, 10) }; },
+  blob: async ruta => { await ready; const { data, error } = await sb.storage.from(BUCKET).download(ruta); if (error) fail(error); return data; }
 };
 
 /* flujo de cada obra: cobros, nómina y caja chica de RH, materiales de Compras (SQL 09) */
 window.casycoCobranza = async () => { await ready; const { data, error } = await sb.rpc("res_cobranza"); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data || []; };
+window.casycoDisponible = async obra => { await ready; const { data, error } = await sb.rpc("res_disponible", { p_obra: obra }); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data; };
 window.casycoFlujo = async () => { await ready; const { data, error } = await sb.rpc("flujo_obras"); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data || []; };
 
 /* ---------------- Descargas ---------------- */

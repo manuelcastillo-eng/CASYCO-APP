@@ -526,6 +526,7 @@ body.residente .admin-only{display:none!important}
         <div class="summary" id="cob-band" style="margin:10px 0"></div>
         <ul class="env-list" id="cob-list"></ul>
       </div>
+      <div class="env-card" id="res-disp" hidden style="margin-top:16px"></div>
     </section>
 
     <!-- REGISTRO -->
@@ -671,6 +672,8 @@ body.residente .admin-only{display:none!important}
       <div class="field"><label for="p-monto">Monto por banco (transferencia)</label><input id="p-monto" class="num" inputmode="decimal"></div>
       <div class="field"><label for="p-banco">Banco donde entró</label><input id="p-banco" list="dl-bancos" placeholder="SANTANDER, BANORTE…"></div>
       <div class="field"><label for="p-factura">No. de factura (obligatorio si es por banco)</label><input id="p-factura" placeholder="AFAD530"></div>
+      <div class="field"><label for="p-fpdf">Factura en PDF (la ven los residentes de la obra)</label><input id="p-fpdf" type="file" accept=".pdf,application/pdf"></div>
+      <div class="field"><label for="p-fxml">Factura XML</label><input id="p-fxml" type="file" accept=".xml,text/xml,application/xml"></div>
       <div class="field"><label for="p-efectivo">Monto en efectivo</label><input id="p-efectivo" class="num" inputmode="decimal" placeholder="0.00"></div>
       <p class="status err" id="pago-err" style="grid-column:1/-1;margin:0" hidden></p>
     </div>
@@ -755,6 +758,7 @@ body.residente .admin-only{display:none!important}
 <script src="../globos.js" charset="utf-8" defer></script>
 <script src="../compras/avisos.js" charset="utf-8" defer></script>
 <script src="supabase-shim.js"></script>
+<script src="../compras/pagos.js" charset="utf-8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -1607,8 +1611,49 @@ async function cargarCobranza() {
     return h("li", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)" },
       h("span", { class: "num", text: x.fecha_registro ? fmtD(String(x.fecha_registro).slice(0, 10)) : "" }), h("b", { text: x.obra || "" }), h("span", { class: "grow", text: x.descripcion || ("Estimación " + (x.numero || "")) }),
       h("span", { class: "num", text: MXN.format(t) }),
+      ...(Array.isArray(x.pagos) ? x.pagos : []).flatMap(pg => botonesFactura({ facturaPdf: pg.factura_pdf, facturaXml: pg.factura_xml }).map(b => { b.title = "Factura " + (pg.factura || "") + " · pago " + (pg.fecha ? fmtD(String(pg.fecha).slice(0, 10)) : ""); return b; })),
       h("span", { class: "chip " + (c === "Pagada" ? "Pagada" : c === "Parcial" ? "Parcial" : "Firmada"), text: c === "Pagada" ? "Pago en cuenta " + (x.ultimo_pago ? fmtD(String(x.ultimo_pago).slice(0, 10)) : "") : c === "Parcial" ? "Pago parcial · faltan " + MXN.format(t - p) : "Pendiente de pago" })); })
     : [h("li", { class: "t-sub", text: "Aún no hay estimaciones registradas de tu obra." })]));
+  cargarDisponible([...new Set(L.map(x => x.obra).filter(Boolean))]);
+}
+/* ---------- 💰 Disponible para material (SQL 33 · res_disponible) ----------
+   De cada cobro (sin IVA) se apartan utilidad, oficina central e indirecto de campo; luego la mano de obra de la quincena
+   (real, o proyectada con la plantilla si la quincena no ha terminado), la caja chica y el material pagado. */
+const qKey = f => { const d = String(f).slice(0, 10); return d.slice(0, 7) + (Number(d.slice(8, 10)) <= 15 ? "-1" : "-2"); };
+const MES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const qLbl = k => (k.endsWith("-1") ? "1ra" : "2da") + " quincena " + MES_C[Number(k.slice(5, 7)) - 1] + " " + k.slice(0, 4);
+function calcDisponible(D) {
+  const P = D.pct || {}, pu = Number(P.utilidad) || 0, po = Number(P.oficina) || 0, pc = Number(P.campo) || 0, hoyK = qKey(today()), Q = {};
+  const q = k => Q[k] = Q[k] || { k, cobrado: 0, sub: 0, mano: 0, caja: 0, material: 0, cobros: [] };
+  (D.cobros || []).forEach(c => { const m = Number(c.monto) || 0, sub = c.forma === "Efectivo" ? m : m / (1 + (Number(c.ivaTasa) || 0) / 100), x = q(qKey(c.fecha)); x.cobrado += m; x.sub += sub; x.cobros.push({ est: c.estimacion, fecha: c.fecha, monto: m, sub }); });
+  (D.flujo || []).forEach(f => { const m = Number(f.monto) || 0, x = q(qKey(f.fecha)); if (f.tipo === "material") x.material += m; else if (f.tipo === "nomina" || f.tipo === "quincenal") x.mano += m; else x.caja += m; });
+  q(hoyK); const proy = r2((Number(D.nominaSemanal) || 0) * 2);
+  let acum = 0; const L = Object.values(Q).sort((a, b) => a.k.localeCompare(b.k)).map(x => {
+    x.util = x.sub * pu / 100; x.ofi = x.sub * po / 100; x.campo = x.sub * pc / 100;
+    x.proy = x.k === hoyK && proy > x.mano; if (x.proy) x.manoUsa = proy; else x.manoUsa = x.mano;
+    x.saldo = x.sub - x.util - x.ofi - x.campo - x.manoUsa - x.caja - x.material; acum += x.saldo; x.acum = acum; return x; });
+  const comp = Number(D.comprometido) || 0;
+  return { L, pu, po, pc, comp, proy, disponible: acum - comp, T: L.reduce((a, x) => ({ sub: a.sub + x.sub, apartado: a.apartado + x.util + x.ofi + x.campo, mano: a.mano + x.manoUsa + x.caja, material: a.material + x.material }), { sub: 0, apartado: 0, mano: 0, material: 0 }) };
+}
+async function cargarDisponible(obras) {
+  const box = $("#res-disp"); if (!box || !window.casycoDisponible) return; const cards = [];
+  for (const ob of obras) { let D; try { D = await window.casycoDisponible(ob); } catch (e) { continue; } if (!D || !D.activo) continue;
+    const C = calcDisponible(D), td = (t, st) => h("td", { class: "num", style: "padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;" + (st || ""), text: t });
+    const neg = v => v < -0.5 ? "color:#A12A1F;font-weight:700" : "";
+    cards.push(h("div", { style: "margin-bottom:14px" },
+      h("div", { class: "eyebrow", text: "Lo que queda de lo cobrado para comprar material · " + ob }), h("h2", { style: "margin:0 0 6px" }, "💰 Disponible para material"),
+      h("div", { class: "summary", style: "margin:10px 0" }, ...[["Cobrado sin IVA", C.T.sub], ["Apartado (utilidad " + C.pu + "% · oficina " + C.po + "% · campo " + C.pc + "%)", -C.T.apartado], ["Mano de obra y caja chica", -C.T.mano], ["Material pagado", -C.T.material], ["Comprometido (OC autorizadas por pagar)", -C.comp], ["DISPONIBLE HOY", C.disponible]]
+        .map(([a, b], i) => h("div", { class: "stat", style: i === 5 ? "background:" + (b < 0 ? "#FCEDEB" : "#E7F4EC") + ";border-radius:8px" : "" }, h("div", { class: "eyebrow", text: a }), h("div", { class: "v num", style: i === 5 ? "font-size:1.35em;" + (b < 0 ? "color:#A12A1F" : "color:#14532D") : "", text: MXN.format(b) })))),
+      h("div", { style: "overflow-x:auto" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:12.5px" },
+        h("thead", {}, h("tr", {}, ...["Quincena", "Cobrado s/IVA", "Utilidad", "Oficina", "Campo", "Mano de obra", "Caja chica", "Material", "Saldo", "Acumulado"].map((x, i) => h("th", { style: "text-align:" + (i ? "right" : "left") + ";font-size:10.5px;text-transform:uppercase;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--line)", text: x })))),
+        h("tbody", {}, ...C.L.slice().reverse().map(x => h("tr", {},
+          h("td", { style: "padding:5px 6px;border-bottom:1px solid var(--line)" }, h("b", { text: qLbl(x.k) }), ...x.cobros.map(c => h("div", { class: "t-sub", text: "↳ " + c.est + " · " + fmtD(String(c.fecha).slice(0, 10)) + " · " + MXN.format(c.monto) }))),
+          td(x.sub ? MXN.format(x.sub) : "—"), td(x.util ? "−" + MXN.format(x.util) : "—"), td(x.ofi ? "−" + MXN.format(x.ofi) : "—"), td(x.campo ? "−" + MXN.format(x.campo) : "—"),
+          td(x.manoUsa ? "−" + MXN.format(x.manoUsa) + (x.proy ? " *" : "") : "—", x.proy ? "color:#7A4A00" : ""), td(x.caja ? "−" + MXN.format(x.caja) : "—"), td(x.material ? "−" + MXN.format(x.material) : "—"),
+          td(MXN.format(x.saldo), neg(x.saldo)), td(MXN.format(x.acum), "font-weight:700;" + neg(x.acum))))))),
+      h("p", { class: "t-sub", style: "margin-top:6px" }, "* Mano de obra proyectada de la quincena en curso con la plantilla actual (" + (D.personas || 0) + " personas, " + MXN.format(C.proy) + " por quincena) hasta que se pague la nómina real. Disponible hoy = acumulado − lo comprometido en órdenes de compra autorizadas que aún no se pagan.")));
+  }
+  box.hidden = !cards.length; box.replaceChildren(...cards);
 }
 function resetAll(keepStatus) {
   S.files = []; S.lastOut = []; S.descTouched = false; S.envioRef = null; S.contrato = null; S.obraOriginal = ""; S.dupOk = null; renderContratoBox(); $("#result").replaceChildren();
@@ -1766,16 +1811,28 @@ async function moverObra(antes, nueva, recId) {
 
 /* pagos */
 let pagoRec = null;
+/* factura (PDF / XML) de cada pago: se ve en pantalla y se puede descargar */
+function botonesFactura(p) { const b = (m, t) => m && m.path ? h("button", { type: "button", class: "btn sm", title: "Ver " + (m.nombre || t), onclick: () => verFactura(m) }, t) : null;
+  return [b(p.facturaPdf, "📄 PDF"), b(p.facturaXml, "🧾 XML")].filter(Boolean); }
+async function verFactura(m) { try { const bl = await window.casycoArchivos.blob(m.path); await window.CyPago.ver(bl, m.nombre); } catch (e) { alert("No se pudo abrir la factura: " + (e.message || e)); } }
+function adjuntarFactura(r, i) {
+  const inp = h("input", { type: "file", accept: ".pdf,.xml,application/pdf,text/xml", multiple: true });
+  inp.addEventListener("change", async () => { const fs = [...inp.files]; if (!fs.length) return; const pagos = (r.pagos || []).map(x => Object.assign({}, x)), p = pagos[i];
+    try { for (const f of fs) { const m = await window.casycoArchivos.subirFactura(r.id, f); if (/\.xml$/i.test(f.name)) p.facturaXml = m; else p.facturaPdf = m; } }
+    catch (e) { alert("No se pudo subir: " + (e.message || e)); return; }
+    if (await upd(r.id, { pagos })) { r.pagos = pagos; openPago(r); regStatus("ok", "Factura guardada en el pago de " + descOf(r) + ". Ya la ven los residentes de la obra."); } });
+  inp.click(); }
 function openPago(r) {
   pagoRec = r;
   $("#pago-sub").textContent = `${r.obra || ""} · ${descOf(r)} — total ${money(r.total)}, por cobrar ${MXN.format(Math.max(0, pendiente(r)))}`;
   const ul = $("#pago-list"); ul.replaceChildren();
   (r.pagos || []).forEach((p, i) => ul.append(h("li", {}, h("span", { class: "num", text: p.fecha ? fmtD(p.fecha) : "Sin fecha" }), h("span", { class: "chip " + formaOf(p).toLowerCase(), text: formaOf(p) }), h("span", { class: "num grow", text: MXN.format(num(p.monto) || 0) }),
-    h("span", { class: "t-sub", text: [p.banco, p.factura].filter(Boolean).join(" · ") }),
+    h("span", { class: "t-sub", text: [p.banco, p.factura].filter(Boolean).join(" · ") }), ...botonesFactura(p),
+    formaOf(p) === "Fiscal" && (!p.facturaPdf || !p.facturaXml) ? h("button", { type: "button", class: "btn sm", title: "Subir el PDF y/o XML de la factura de este pago", onclick: () => adjuntarFactura(r, i) }, "📎 Factura") : null,
     h("button", { type: "button", class: "btn sm danger", onclick: async () => { const pagos = r.pagos.filter((_, j) => j !== i); if (await upd(r.id, { pagos })) { r.pagos = pagos; openPago(r); } } }, "Quitar"))));
   if (!(r.pagos || []).length) ul.append(h("li", { class: "t-sub" }, "Sin pagos registrados."));
   $("#pago-err").hidden = true;
-  $("#p-fecha").value = today(); $("#p-monto").value = fmtIn(Math.max(0, pendiente(r))); $("#p-banco").value = (r.pagos || []).filter(p => formaOf(p) === "Fiscal").slice(-1)[0]?.banco || ""; $("#p-factura").value = ""; $("#p-efectivo").value = "";
+  $("#p-fecha").value = today(); $("#p-monto").value = fmtIn(Math.max(0, pendiente(r))); $("#p-banco").value = (r.pagos || []).filter(p => formaOf(p) === "Fiscal").slice(-1)[0]?.banco || ""; $("#p-factura").value = ""; $("#p-efectivo").value = ""; $("#p-fpdf").value = ""; $("#p-fxml").value = "";
   if (!$("#dlg-pago").open) $("#dlg-pago").showModal();
 }
 $("#dlg-pago").addEventListener("close", async () => {
@@ -1785,7 +1842,11 @@ $("#dlg-pago").addEventListener("close", async () => {
   const falta = !monto && !efe ? "Falta el monto del pago." : monto && !bancoP ? "Indica el banco donde entró la transferencia (Santander, Banorte…)." : monto && !facturaP ? "Indica el número de factura del pago por banco." : "";
   if (falta) { $("#pago-err").textContent = falta; $("#pago-err").hidden = false; const r0 = pagoRec; setTimeout(() => { if (!$("#dlg-pago").open) { $("#dlg-pago").showModal(); } pagoRec = r0; }, 0); return; }
   const nuevos = [];
-  if (monto) nuevos.push({ fecha, monto, forma: "Fiscal", banco: bancoP, factura: facturaP });
+  let fPdf = null, fXml = null;
+  try { const a = $("#p-fpdf").files[0], b = $("#p-fxml").files[0];
+    if (a && monto) fPdf = await window.casycoArchivos.subirFactura(pagoRec.id, a); if (b && monto) fXml = await window.casycoArchivos.subirFactura(pagoRec.id, b); }
+  catch (e) { regStatus("err", "No se pudo subir la factura: " + (e.message || e) + ". El pago no se registró."); pagoRec = null; return; }
+  if (monto) nuevos.push(Object.assign({ fecha, monto, forma: "Fiscal", banco: bancoP, factura: facturaP }, fPdf ? { facturaPdf: fPdf } : {}, fXml ? { facturaXml: fXml } : {}));
   if (efe) nuevos.push({ fecha, monto: efe, forma: "Efectivo", banco: "EFECTIVO", factura: "" });
   const pagos = [...(pagoRec.pagos || []), ...nuevos];
   if (await upd(pagoRec.id, { pagos })) { const msg = `Pago validado en ${descOf(pagoRec)}: ${monto ? bancoP + " " + MXN.format(monto) + " · factura " + facturaP : ""}${monto && efe ? " · " : ""}${efe ? "efectivo " + MXN.format(efe) : ""}.`; regStatus("ok", msg); edoStatus("ok", msg); }
@@ -1851,7 +1912,8 @@ function renderEdo() {
   if (!d || !RECS.length) { host.append(h("div", { class: "edo" }, h("div", { class: "reg-empty" }, h("strong", { text: "Sin datos para el estado de cuenta" }), "Registra estimaciones para armar el corte quincenal."))); return; }
   const doc = h("div", { class: "edo" },
     h("div", { class: "edo-head" },
-      h("div", {}, h("div", { class: "eyebrow", text: EMPRESA }), h("h3", { text: "ESTADO DE CUENTA OBRAS" }), h("div", { class: "who", text: d.cli })),
+      h("div", { style: "display:flex;gap:14px;align-items:center" }, h("img", { src: "../logo-dic.png", alt: "DIC", style: "height:46px;display:block" }),
+        h("div", {}, h("div", { class: "eyebrow", text: EMPRESA }), h("h3", { text: "ESTADO DE CUENTA OBRAS" }), h("div", { class: "who", text: d.cli }))),
       h("div", { class: "meta" }, d.q.label, h("b", { text: "Corte al " + fmtD(d.q.corte) }))));
   if (!d.obras.length) doc.append(h("div", { class: "reg-empty" }, h("strong", { text: "Sin movimientos a esta fecha" }), "Elige otra quincena u otra obra."));
   if (d.obras.length) {
@@ -2433,8 +2495,11 @@ async function buildReportPdf(D) {
     y -= 10;
   };
   const section = t => { need(40); text(t, M, y, 11, B, navy); y -= 14; };
+  const lgB = await fetch("../logo-dic.png").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  const LG = lgB ? await doc.embedPng(lgB).catch(() => null) : null;
   newPage();
-  text("Reporte ejecutivo de obras", M, y - 6, 18, B, ink); y -= 22;
+  if (LG) { const lh = 38, lw = lh * LG.width / LG.height; page.drawImage(LG, { x: M, y: y - lh + 4, width: lw, height: lh }); text("Reporte ejecutivo de obras", M + lw + 14, y - 14, 18, B, ink); text("DESARROLLO E INGENIERÍA CASYCO S. de R.L. de C.V.", M + lw + 14, y - 28, 8, B, mut); y -= 46; }
+  else { text("Reporte ejecutivo de obras", M, y - 6, 18, B, ink); y -= 22; }
   text(`Para: ${REPCFG.socios || "Socios"}   ·   Elaboró: Ing. Manuel Castillo   ·   Generado el ${fmtD(today())}`, M, y, 8.5, F, mut); y -= 18;
   const kpis = [["Estimado en la quincena", D.estimadoQ, `${D.nNuevas} estimación(es)`], ["Cobrado en la quincena", D.cobFiscalQ + D.cobEfectivoQ, `fiscal ${MXN.format(D.cobFiscalQ)} · efectivo ${MXN.format(D.cobEfectivoQ)}`],
     ["Por cobrar", D.porCobrar, `cobrado total ${MXN.format(D.cobFiscal + D.cobEfectivo)}`], [`Atraso +${ATRASO_DIAS} días`, D.atrasoMonto, `${D.atrasoN} estimación(es)`],
