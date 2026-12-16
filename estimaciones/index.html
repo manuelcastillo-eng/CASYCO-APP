@@ -1160,6 +1160,8 @@ function extract(ans, fileNames) {
   hit = find(/^OBRA\s?:/);
   if (hit) { const lab = hit.L.n.match(/OBRA\s?:/)[0]; out.obra = rightText(hit.an, hit.L, lab, 40).replace(/\s*PROPIETARI.*$/i, "").trim(); }
   if (!out.obra) { const L = all.find(({ L }) => L.items[0] && L.items[0].n === "OBRA" && L.items.length > 1); if (L) out.obra = rightText(L.an, L.L, "OBRA", 40).replace(/\s*PROPIETARI.*$/i, "").trim(); }
+  /* carátula sin llenar: «(Nombre de la Obra y Direccion)» no es una obra */
+  if (out.obra && (/^\(.*\)$/.test(out.obra.trim()) || /NOMBRE DE LA OBRA/i.test(norm(out.obra)))) out.obra = "";
   hit = find(/CONCEPTO DE:?/);
   if (hit) out.concepto = rightText(hit.an, hit.L, hit.L.n.includes("CONCEPTO DE:") ? "CONCEPTO DE:" : "CONCEPTO DE", 40);
   for (const { L, an } of all) {
@@ -1171,18 +1173,54 @@ function extract(ans, fileNames) {
   }
   const text = ans.map(an => an.lines.map(L => L.n).join("\n")).join("\n");
   const MES = "ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE";
-  let m = text.match(new RegExp(`DEL? (\\d{1,2} DE (?:${MES})(?: DEL? \\d{4})?) AL (\\d{1,2} DE (?:${MES}) DEL? \\d{4})`));
-  if (m) out.periodo = `Del ${m[1].toLowerCase()} al ${m[2].toLowerCase()}`;
-  m = text.match(new RegExp(`\\b(\\d{1,2}) DE (${MES}) DEL? (\\d{4})`));
+  /* periodo en cualquier formato (ver leePeriodo) */
+  const LP = leePeriodo(text); if (LP) { out.periodo = LP.txt; out.periodoFin = LP.fin; }
+  let m;
+  /* fecha del documento: la que sigue a «FECHA»; si no, la primera fecha completa que no sea parte del periodo */
+  m = text.match(new RegExp(`FECHA[^\\d]{0,20}(\\d{1,2}) DE (${MES}) DEL? (\\d{4})`)) || text.replace(/PERIODO[^\n]*/g, " ").match(new RegExp(`\\b(\\d{1,2}) DE (${MES}) DEL? (\\d{4})`)) || text.match(new RegExp(`\\b(\\d{1,2}) DE (${MES}) DEL? (\\d{4})`));
   if (m) out.fecha = `${m[1]} de ${m[2].toLowerCase()} de ${m[3]}`;
-  if (!out.periodo) { m = text.match(/(\d{1,2}[-\/]\d{1,3}[-\/]\d{4}) AL (\d{1,2}[-\/]\d{1,3}[-\/]\d{4})/); if (m) out.periodo = `${m[1]} al ${m[2]}`; }
   if (!out.fecha) { m = text.match(/FECHA\s+(\d{1,2}[-\/]\d{1,3}[-\/]\d{4})/) || text.match(/\b(\d{1,2}[-\/]\d{1,3}[-\/]\d{4})\b(?! AL)/); if (m) out.fecha = m[1]; }
-  out.fechaIso = parseFecha(out.fecha) || parseFecha(out.periodo ? out.periodo.split(/ al /i).pop() : "");
-  m = text.match(/\b(NORMAL|EXTRAORDINARIA|ADICIONALES|ADITIVA|DEDUCTIVA|FINIQUITO)\b/) || fileNames.map(norm).join(" ").match(/\b(NORMAL|EXTRAORDINARIA|ADICIONALES|ADITIVA|FINIQUITO)\b/);
+  out.fechaIso = parseFecha(out.fecha) || out.periodoFin || parseFecha(out.periodo ? out.periodo.split(/ al /i).pop() : "");
+  m = text.match(/\b(NORMAL|EXTRAORDINARIA|ADICIONALES|ADICIONAL|EXCEDENTES?|ADITIVA|DEDUCTIVA|FINIQUITO)\b/) || fileNames.map(norm).join(" ").match(/\b(NORMAL|EXTRAORDINARIA|ADICIONALES|ADICIONAL|EXCEDENTES?|ADITIVA|FINIQUITO)\b/);
   if (m) out.tipo = m[1];
   return out;
 }
 
+/* Lee el periodo de la carátula en cualquier formato:
+   «DEL 24 DE OCTUBRE AL 08 DE NOVIEMBRE DEL 2025» · «24 DE OCTUBRE 08 DE NOVIEMBRE DEL 2025» · «15-05-2026 AL 30-05-2026»
+   «15/05/26 - 30/05/26» · «15.05.2026 A 30.05.2026» · «DEL 15 AL 30 DE MAYO DEL 2026» · «15 MAY 2026 AL 30 MAY 2026» · «15-MAY-2026 AL 30-MAY-2026» …
+   Regresa { txt, ini, fin } (ini/fin en aaaa-mm-dd) o null. */
+function leePeriodo(texto) {
+  const MESES_P = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+  const AB = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+  const t = " " + String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, " ") + " ";
+  const MES = "(?:SEPTIEMBRE|SETIEMBRE|SEPT|" + MESES_P.join("|") + "|" + AB.join("|") + ")\\.?";
+  const mesN = s => { s = String(s).replace(/\./g, ""); if (/^\d+$/.test(s)) return +s; if (s === "SETIEMBRE" || s === "SEPT") return 9; let i = MESES_P.indexOf(s); if (i < 0) i = AB.indexOf(s); return i >= 0 ? i + 1 : 0; };
+  const anio = y => { if (!y) return 0; y = +y; return y < 100 ? 2000 + y : y; };
+  const iso = (d, m, y) => (d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 2000 && y <= 2100) ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null;
+  const SEPR = "\\s*(?:\\bAL\\b|\\bA\\b|-|\\bHASTA\\b|\\bY\\b)?\\s*";
+  // fecha: 15-05-2026 · 15/05/26 · 15.05.2026 · 15 DE MAYO DEL 2026 · 15 MAYO 2026 · 15-MAY-2026 · 15 DE MAYO (sin año)
+  const F = `(\\d{1,2})(?:[-/.]\\s*(\\d{1,2})|[-/.\\s]*(?:DE\\s+)?(${MES}))(?:(?:\\s+(?:DE|DEL)\\s+|[-/.\\s]\\s*)(\\d{4}|\\d{2}(?!\\d)))?`;
+  const cands = [];
+  // 1) dos fechas completas (con o sin separador)
+  const re1 = new RegExp(`(?:\\bDEL?\\s+)?${F}${SEPR}${F}(?![\\d])`, "g");
+  let m; while ((m = re1.exec(t))) {
+    const m1 = mesN(m[2] || m[3]), m2 = mesN(m[6] || m[7]), y2 = anio(m[8]) || anio(m[4]);
+    let y1 = anio(m[4]) || y2; if (!m[4] && (m1 > m2 || (m1 === m2 && +m[1] > +m[5]))) y1 = y2 - 1;  /* «del 28 de diciembre al 10 de enero del 2027» */
+    const a = iso(+m[1], m1, y1), b = iso(+m[5], m2, y2);
+    if (a && b && a <= b && (m[4] || m[8])) cands.push({ a, b, s: m[0], idx: m.index });
+  }
+  // 2) «DEL 15 AL 30 DE MAYO DEL 2026» / «15 AL 30 MAYO 2026»
+  const re2 = new RegExp(`(?:\\bDEL?\\s+)?(\\d{1,2})\\s*(?:\\bAL\\b|\\bA\\b|-)\\s*(\\d{1,2})(?:\\s+DE)?\\s+(${MES})(?:\\s+(?:DE|DEL)\\s+|\\s+)(\\d{4})`, "g");
+  while ((m = re2.exec(t))) { const mm = mesN(m[3]), y = anio(m[4]); const a = iso(+m[1], mm, y), b = iso(+m[2], mm, y); if (a && b && a <= b) cands.push({ a, b, s: m[0], idx: m.index }); }
+  if (!cands.length) return null;
+  // preferir el que está cerca de la palabra PERIODO
+  const ip = t.search(/PERIODO/);
+  cands.sort((x, y) => (ip >= 0 ? Math.abs(x.idx - ip) - Math.abs(y.idx - ip) : x.idx - y.idx));
+  const c = cands[0], MN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const f = s => { const [y, mo, d] = s.split("-"); return `${+d} de ${MN[+mo - 1]} de ${y}`; };
+  return { txt: `Del ${f(c.a)} al ${f(c.b)}`, ini: c.a, fin: c.b };
+}
 function parseFecha(s) {
   if (!s) return null; const t = norm(s); const MN = MESES.map(norm);
   let m = t.match(new RegExp(`(\\d{1,2}) DE (${MN.join("|")}|SETIEMBRE) DEL? (\\d{4})`));
@@ -1382,7 +1420,8 @@ function applyObraCatalog() {
 $("#f-obra").addEventListener("change", applyObraCatalog);
 /* ---------- divisiones del contrato (partidas) y tipo de estimación ---------- */
 const PCOL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#6250d6", "#e87ba4"];
-const tipoClase = t => /EXTRA/.test(norm(t || "")) ? "EXTRAORDINARIA" : /ADICION/.test(norm(t || "")) ? "ADICIONAL" : "NORMAL";
+/* «EXCEDENTE» (cantidades excedentes) se toma como Adicional */
+const tipoClase = t => /EXTRA/.test(norm(t || "")) ? "EXTRAORDINARIA" : /ADICION|EXCEDENT/.test(norm(t || "")) ? "ADICIONAL" : "NORMAL";
 const claseTxt = c => ({ NORMAL: "Normal", EXTRAORDINARIA: "Extraordinaria", ADICIONAL: "Adicional" })[c] || c;
 function partidasDe(o) { return o && Array.isArray(o.partidas) ? o.partidas.filter(p => p && p.nombre) : []; }
 function partidaDe(o, id) { return partidasDe(o).find(p => p.id === id) || null; }
