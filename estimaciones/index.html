@@ -378,6 +378,12 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .pcard{display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid var(--line,#d7dbe3);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
 .pcard b{font-size:13.5px}.pcard span{font-size:11px;color:#5F5F5C}.pcard.on{border-color:#eb6834;box-shadow:0 0 0 3px #fde3d4}
 .pcard .pbar{display:block;height:6px;background:#e7e8ec;border-radius:3px;overflow:hidden;margin-top:3px}.pcard .pbar i{display:block;height:100%}
+.pcard.pnew{border-style:dashed;justify-content:center;background:#f8faff}.pcard.pnew b{color:#1d2c6e}
+.pform{grid-column:1/-1;border:2px solid #1d2c6e;border-radius:10px;padding:10px 12px;background:#f8faff;display:flex;flex-direction:column;gap:8px}
+.pform-g{display:grid;grid-template-columns:1.4fr 1fr 1fr .6fr;gap:8px}.pform-g label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#5F5F5C}
+.pform-g input{font:inherit;font-weight:400;padding:7px 9px;border:1px solid #c9ced8;border-radius:6px}.pform-b{display:flex;gap:8px;align-items:center}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}.rchips span{font-size:11px;color:#5F5F5C}
+.rchips button{border:1px solid #c9ced8;border-radius:14px;padding:3px 10px;background:#fff;font:inherit;font-size:12px;cursor:pointer;color:inherit}.rchips button.on{background:#1d2c6e;color:#fff;border-color:#1d2c6e}
 .tchips{display:flex;gap:6px;flex-wrap:wrap}.tchips button{border:1px solid #c9ced8;border-radius:16px;padding:6px 12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:inherit}
 .tchips button small{font-weight:400;opacity:.8}.tchips button.on{background:#1d2c6e;color:#fff;border-color:#1d2c6e}.tchips button.on.fx{background:#b4500e;border-color:#b4500e}
 #tipo-hint.fx{color:#b4500e;font-weight:600}
@@ -526,7 +532,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
           <div class="form cstep">
             <h3 class="ch"><span class="cn">2</span> Obra, residente y división</h3>
             <div class="field w2"><label for="f-obra">Obra</label><input id="f-obra" list="dl-obras" autocomplete="off"><span class="hint" id="obra-hint"></span></div>
-            <div class="field w2"><label for="f-residente">👷 Residente que firma</label><input id="f-residente" list="dl-residentes" autocomplete="off"></div>
+            <div class="field w2"><label for="f-residente">👷 Residente que firma</label><input id="f-residente" list="dl-residentes" autocomplete="off"><div class="rchips" id="f-rchips"></div></div>
             <input id="f-cliente" type="hidden">
             <div class="field full" id="f-part-wrap" hidden><label>🧩 División del contrato</label><div id="f-part" class="pcards"></div><span class="hint" id="part-hint"></span></div>
           </div>
@@ -1328,7 +1334,7 @@ function fillForm(d) {
   if (d.sanciones == null && d.monto != null && !$("#f-sanc").value) $("#f-sanc").value = fmtIn(0);
   if (d.retencion == null && d.monto != null && !$("#f-ret").value) $("#f-ret").value = fmtIn(0);
   if (d.ivaTasa != null) $("#f-ivatasa").value = String([0, 8, 16].reduce((a, b) => Math.abs(b - d.ivaTasa) < Math.abs(a - d.ivaTasa) ? b : a, 16));
-  S.descTouched = false; autoDesc(); applyObraCatalog(); pintaPartidas(); checkMoney();
+  S.descTouched = false; autoDesc(); applyObraCatalog(); S.partObra = norm(canonObra($("#f-obra").value.trim())); S.partida = null; pintaPartidas(); checkMoney();
 }
 function autoDesc() { if (!S.descTouched) { const n = $("#f-numero").value.trim(), t = $("#f-tipo").value.trim(); let d = n ? `${isManual() && t ? t.toUpperCase() + " " + n : "ESTIMACION " + n + (t ? " " + t.toUpperCase() : "")}` : (t ? t.toUpperCase() : "");
   const o = obraOf($("#f-obra").value.trim()), P = o ? partidaDe(o, S.partida) : null; if (P && d) d = String(P.nombre).toUpperCase() + " · " + d;
@@ -1370,37 +1376,69 @@ S.partida = null;
 const RES_OBRA = {};
 function pintaResidentes(o) {
   const dl = $("#dl-res-obra"); dl.replaceChildren();
-  if (!o) { $("#f-residente").setAttribute("list", "dl-residentes"); return; }
+  if (!o) { $("#f-residente").setAttribute("list", "dl-residentes"); $("#f-rchips").replaceChildren(); return; }
   const P = partidaDe(o, S.partida), noms = [];
   const add = x => { const t = String(x || "").trim(); if (t && !noms.some(n => norm(n) === norm(t))) noms.push(t); };
   (P && P.residentes || []).forEach(add); (RES_OBRA[o.nombre] || []).forEach(add); add(o.residente);
   partidasDe(o).forEach(p => (p.residentes || []).forEach(add));
-  CAT.residentes.filter(r => norm(canonObra(r.obra)) === norm(o.nombre)).forEach(r => add(r.nombre));
-  RECS.filter(r => norm(canonObra(r.obra)) === norm(o.nombre)).forEach(r => add(r.residente));
   noms.forEach(n => dl.append(h("option", { value: n })));
+  const rc = $("#f-rchips"); rc.replaceChildren(...(noms.length ? [h("span", { text: "Residentes de " + o.nombre + ":" })] : []), ...noms.map(n => h("button", { type: "button", class: norm(n) === norm($("#f-residente").value) ? "on" : "", onclick: () => { $("#f-residente").value = n; $("#f-residente").dataset.auto = "0"; pintaResidentes(o); } }, n)));
   $("#f-residente").setAttribute("list", "dl-res-obra");
   if (noms.length && !ES_RES && (!$("#f-residente").value || $("#f-residente").dataset.auto === "1")) { $("#f-residente").value = noms[0]; $("#f-residente").dataset.auto = "1"; }
+  $("#f-rchips").querySelectorAll("button").forEach(b => b.classList.toggle("on", norm(b.textContent) === norm($("#f-residente").value)));
   if (!(o.nombre in RES_OBRA) && window.casycoResidentesObra) { RES_OBRA[o.nombre] = []; window.casycoResidentesObra(o.nombre).then(l => { RES_OBRA[o.nombre] = l || []; if (obraOf($("#f-obra").value.trim()) === o) pintaResidentes(o); }).catch(() => {}); }
 }
 function pintaPartidas() {
   const o = obraOf($("#f-obra").value.trim()), ps = partidasDe(o), box = $("#f-part"); box.replaceChildren();
-  $("#f-part-wrap").hidden = !ps.length;
-  if (!ps.length) S.partida = null;
-  else {
-    if (S.partida && !ps.some(p => p.id === S.partida)) S.partida = null;
-    [...ps, { id: "", nombre: "Todo el contrato", todo: true }].forEach((p, i) => {
-      const rp = recsPartida(o.nombre, p.id), est = r2(rp.filter(r => esEstim(r) && tipoClase(r.tipo) === "NORMAL").reduce((a, r) => a + (num(r.monto) || 0), 0));
-      const ult = ["NORMAL", "EXTRAORDINARIA", "ADICIONAL"].map(c => { const n = maxNum(rp, c); return n ? claseTxt(c) + " " + n : ""; }).filter(Boolean).join(" · ") || "sin estimaciones";
-      const pc = p.contrato ? est / p.contrato : null, col = PCOL[i % PCOL.length];
-      box.append(h("button", { type: "button", class: "pcard" + (S.partida === p.id ? " on" : ""), onclick: () => { S.partida = p.id; S.descTouched = false; pintaPartidas(); } },
-        h("b", { style: p.todo ? "" : "color:" + col, text: (p.todo ? "" : "■ ") + p.nombre }),
-        h("span", { text: p.todo ? "Estimaciones sin división" : `Contrato ${MXN.format(num(p.contrato) || 0)} · estimado ${pc != null ? (pc * 100).toFixed(1) + "%" : "—"}` }),
-        h("span", { text: "Última: " + ult }),
-        p.todo ? null : h("i", { class: "pbar" }, h("i", { style: `width:${Math.min(100, (pc || 0) * 100)}%;background:${col}` }))));
-    });
-    $("#part-hint").textContent = S.partida == null ? "Elige a qué división va esta estimación." : "";
-  }
+  const puedeCrear = !!o && !!o.id && (!!window.casycoAgregarPartida || (!ES_RES && !ES_CON));
+  $("#f-part-wrap").hidden = !o;
+  if (!o) { S.partida = null; pintaResidentes(o); pintaTipo(); return; }
+  if (S.partida && !ps.some(p => p.id === S.partida)) S.partida = null;
+  /* si el nombre del PDF dice la división (ej. «ESTIMACION ESTRUCTURA GP-42.pdf»), se elige sola */
+  let detectada = false;
+  if (ps.length && S.partida == null) { const txt = norm([...(S.files || []).map(f => f.name), S.obraOriginal || ""].join(" "));
+    const hit = ps.filter(p => txt.includes(norm(p.nombre))); if (hit.length === 1) { S.partida = hit[0].id; detectada = true; } }
+  [...ps, ...(ps.length ? [{ id: "", nombre: "Todo el contrato", todo: true }] : [])].forEach((p, i) => {
+    const rp = recsPartida(o.nombre, p.id), est = r2(rp.filter(r => esEstim(r) && tipoClase(r.tipo) === "NORMAL").reduce((a, r) => a + (num(r.monto) || 0), 0));
+    const ult = ["NORMAL", "EXTRAORDINARIA", "ADICIONAL"].map(c => { const n = maxNum(rp, c); return n ? claseTxt(c) + " " + n : ""; }).filter(Boolean).join(" · ") || "sin estimaciones";
+    const pc = p.contrato ? est / p.contrato : null, col = PCOL[i % PCOL.length];
+    box.append(h("button", { type: "button", class: "pcard" + (S.partida === p.id ? " on" : ""), onclick: () => { S.partida = p.id; S.descTouched = false; $("#f-numero").dataset.auto = $("#f-numero").dataset.auto || "1"; pintaPartidas(); } },
+      h("b", { style: p.todo ? "" : "color:" + col, text: (p.todo ? "" : "■ ") + p.nombre }),
+      h("span", { text: p.todo ? "Estimaciones sin división" : `Contrato ${MXN.format(num(p.contrato) || 0)} · estimado ${pc != null ? (pc * 100).toFixed(1) + "%" : "—"}` }),
+      h("span", { text: "Última: " + ult }),
+      p.todo ? null : h("i", { class: "pbar" }, h("i", { style: `width:${Math.min(100, (pc || 0) * 100)}%;background:${col}` }))));
+  });
+  if (puedeCrear) box.append(h("button", { type: "button", class: "pcard pnew", onclick: () => nuevaDivision(o) }, h("b", { text: "➕ Nueva división" }), h("span", { text: ps.length ? "Agregar otra división a " + o.nombre : "Dividir el contrato de " + o.nombre + " (Cimentación, Estructura…)" })));
+  $("#part-hint").textContent = !ps.length ? (puedeCrear ? "Esta obra no tiene divisiones: la estimación va a todo el contrato. Si el contrato está dividido, crea la división aquí." : "Esta obra no tiene divisiones.")
+    : S.partida == null ? "Elige a qué división va esta estimación." : detectada ? "✔ División detectada por el nombre del PDF. Cámbiala si no es la correcta." : "";
   pintaResidentes(o); pintaTipo();
+}
+/* alta rápida de una división desde «Cargar estimación» (Dirección / Contabilidad) */
+function nuevaDivision(o) {
+  const box = $("#f-part"); if (box.querySelector(".pform")) return;
+  const sug = (() => { const t = norm((S.files || []).map(f => f.name).join(" ")); const M = [["CIMENTACION", "Cimentación"], ["ESTRUCTURA", "Estructura"], ["ALBANILERIA", "Albañilerías"], ["ACABADOS", "Acabados"], ["INSTALACION", "Instalaciones"]]; const x = M.find(([k]) => t.includes(k)); return x ? x[1] : ""; })();
+  const inp = (ph, cls, v) => h("input", { placeholder: ph, class: cls || null, inputmode: cls ? "decimal" : null, value: v || "" });
+  const fN = inp("Nombre (ej. Estructura)", null, sug), fC = inp("Importe contratado sin IVA", "num"), fA = inp("Anticipo", "num"), fF = inp("Fondo %", "num", "5");
+  const msg = h("span", { class: "hint" });
+  const form = h("div", { class: "pform" }, h("b", { text: "➕ Nueva división de " + o.nombre }),
+    h("div", { class: "pform-g" }, h("label", {}, "División", fN), h("label", {}, "Importe contratado", fC), h("label", {}, "Anticipo", fA), h("label", {}, "Fondo de garantía %", fF)),
+    h("div", { class: "pform-b" }, h("button", { type: "button", class: "btn sm primary", onclick: async () => {
+      const nombre = fN.value.trim(); if (!nombre) { msg.textContent = "Escribe el nombre de la división."; fN.focus(); return; }
+      if (partidasDe(o).some(p => norm(p.nombre) === norm(nombre))) { msg.textContent = "Ya existe esa división."; return; }
+      let nueva = { id: slug(nombre) + "-" + Math.random().toString(36).slice(2, 6), nombre, contrato: num(fC.value), anticipo: num(fA.value), fondoPct: num(fF.value), residentes: [$("#f-residente").value.trim()].filter(Boolean) };
+      try {
+        if (window.casycoAgregarPartida) {   /* cualquiera que carga estimaciones (SQL 36) */
+          nueva = await window.casycoAgregarPartida(o.nombre, nueva); o.partidas = [...(o.partidas || []).filter(p => p.id !== nueva.id), nueva];
+        } else {
+          const lista = [...(o.partidas || []), nueva], upd = { partidas: lista };
+          if (num(o.contrato) == null || (o.partidas || []).length) { const sc = r2(lista.reduce((a, p) => a + (num(p.contrato) || 0), 0)); if (sc) upd.contrato = sc; }
+          if (num(o.anticipo) == null || (o.partidas || []).length) { const sa = r2(lista.reduce((a, p) => a + (num(p.anticipo) || 0), 0)); if (sa) upd.anticipo = sa; }
+          await db.doc(`obras/${o.id}`).update(upd); Object.assign(o, upd);
+        }
+        S.partida = nueva.id; S.descTouched = false; pintaPartidas(); setStatus("ok", `División «${nueva.nombre}» lista en ${o.nombre}.` + (ES_RES || ES_CON ? "" : " Puedes completarla después en Obras › Editar.")); }
+      catch (e) { msg.textContent = "No se pudo guardar: " + (e.message || e.code); } } }, "Guardar división"),
+      h("button", { type: "button", class: "btn sm", onclick: () => form.remove() }, "Cancelar"), msg));
+  box.append(form); fN.focus();
 }
 function pintaTipo() {
   const t = $("#f-tipo").value.trim(), c = t ? tipoClase(t) : "", fx = c && c !== "NORMAL";

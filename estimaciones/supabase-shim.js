@@ -205,6 +205,9 @@ window.casycoCobranza = async () => { await ready; const { data, error } = await
 window.casycoDisponible = async obra => { await ready; const { data, error } = await sb.rpc("res_disponible", { p_obra: obra }); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data; };
 /* residentes responsables de una obra (usuarios de la app con esa obra asignada · SQL 35) */
 window.casycoResidentesObra = async obra => { await ready; const { data, error } = await sb.rpc("est_residentes_obra", { p_obra: obra }); if (error) return []; return (data || []).map(x => x.nombre).filter(Boolean); };
+/* crear una división del contrato desde «Cargar estimación» (cualquiera con acceso · SQL 36) */
+window.casycoAgregarPartida = async (obra, p) => { await ready; const { data, error } = await sb.rpc("est_agregar_partida", { p_obra: obra, p_nombre: p.nombre, p_contrato: p.contrato ?? null, p_anticipo: p.anticipo ?? null, p_fondo: p.fondoPct ?? null, p_residente: (p.residentes || [])[0] || "" });
+  if (error) { const x = new Error(/est_agregar_partida/.test(error.message || "") ? "Falta correr el SQL 36 en Supabase" : error.message); x.code = error.code; throw x; } return data; };
 window.casycoFlujo = async () => { await ready; const { data, error } = await sb.rpc("flujo_obras"); if (error) { const x = new Error(error.message); x.code = error.code; throw x; } return data || []; };
 
 /* ---------------- Descargas ---------------- */
