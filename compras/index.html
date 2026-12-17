@@ -71,6 +71,7 @@ a{color:#1E3A8A}a:hover{color:#15171C}
 <script src="menu.js" charset="utf-8"></script>
 <script src="avisos.js" charset="utf-8" defer></script>
 <script src="pagos.js"></script>
+<script src="bancos.js" charset="utf-8"></script>
 <script src="chat-oc.js" charset="utf-8"></script>
 <script src="../guard.js" data-modulo="compras"></script>
 <script>
@@ -90,7 +91,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.AUTORIZA = { HOTELERIA: 'Manuel Castillo', INDUSTRIAL: 'Jesús Castillo' };
-    this.PAGA = { 'SANTANDER': 'Manuel Castillo', 'PERSONAL ACTINVER': 'Manuel Castillo', 'PERSONAL BBVA': 'Manuel Castillo', 'PERSONAL BANORTE': 'Manuel Castillo', 'CUENTA PERSONAL': 'Manuel Castillo', 'PERSONAL JESUS': 'Jesús Castillo', 'EFECTIVO': 'Manuel Castillo', 'BANORTE': 'Dulce Castillo', 'SIN REGISTRO': 'Sin registro' };
+    this.PAGA = { 'SANTANDER': 'Manuel Castillo', 'SANTANDER 3952': 'Manuel Castillo', 'PERSONAL ACTINVER': 'Manuel Castillo', 'PERSONAL BBVA': 'Manuel Castillo', 'PERSONAL BANORTE': 'Manuel Castillo', 'CUENTA PERSONAL': 'Manuel Castillo', 'PERSONAL JESUS': 'Jesús Castillo', 'EFECTIVO': 'Manuel Castillo', 'BANORTE': 'Dulce Castillo', 'SIN REGISTRO': 'Sin registro' };
     /* cuentas personales: a quién y a qué banco se le reembolsa lo que pagó por CASYCO («CUENTA PERSONAL» = pagos anteriores de Manuel sin banco) */
     this.CTAS_PERS = [
       { k: 'PERSONAL ACTINVER', titular: 'Manuel Castillo', banco: 'ACTINVER', label: 'Manuel · Actinver' },
@@ -904,7 +905,7 @@ class Component extends DCLogic {
     const BKN = BKS[bkKey];
     const bkNombre = BKN === 'SANTANDER' ? 'Santander' : 'Banorte';
     const bkPaga = this.PAGA[BKN];
-    const bkRows = rows.filter(r => r.bucket === 'PAGADO' && r.banco === BKN).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago) || a.oc.localeCompare(b.oc));
+    const bkRows = rows.filter(r => r.bucket === 'PAGADO' && (BKN === 'SANTANDER' ? /^SANTANDER/.test(r.banco || '') : r.banco === BKN)).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago) || a.oc.localeCompare(b.oc));
     const bkTot = sum(bkRows);
     const cq = curQ.split('|'), cqS = cq[0] + (cq[1] === 'q1' ? '-01' : '-16'), cqE = cq[0] + (cq[1] === 'q1' ? '-15' : '-31');
     const bkQ = bkRows.filter(r => r.fechaPago >= cqS && r.fechaPago <= cqE);
@@ -982,6 +983,17 @@ class Component extends DCLogic {
       tAcumStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:18px;font-weight:700;margin-top:6px;color:' + (tAcum < 0 ? '#F87171' : '#86EFAC'),
       tSaldoStyle: 'font-family:\'IBM Plex Mono\',monospace;font-size:18px;font-weight:700;margin-top:6px;color:' + (tSaldo < 0 ? '#F87171' : '#86EFAC'),
       isPersonal: st.tab === 'personal' && !st.report,
+      /* estado de cuenta por lote (bancos.js) */
+      bkMount: el => { if (!el || !window.CyBancos) return; const esSan = BKN === 'SANTANDER';
+        window.CyBancos.montar(el, { sb, clave: bkKey, titulo: 'Cuenta ' + bkNombre, depositos: true, puedeEditar: ['direccion', 'contabilidad'].indexOf(st.rol) >= 0, esDueno: !!st.esDueno, quien: st.quien || 'Direccion',
+          cuentas: esSan ? [{ k: 'SANTANDER', label: 'Santander ····8024 · Desarrollo e Ingeniería Casyco', match: r => r.banco === 'SANTANDER' }, { k: 'SANTANDER 3952', label: 'Santander ····3952 · Casyco Santander', match: r => r.banco === 'SANTANDER 3952' }]
+            : [{ k: BKN, label: bkNombre, match: r => r.banco === BKN }],
+          rows: rows.filter(r => r.bucket === 'PAGADO'), upd: (id, p) => this.upd(id, p), fd: d => this.fd(d), money: v => this.money(v), bancoTxt: b => b === 'SANTANDER' ? 'Santander 8024' : b === 'SANTANDER 3952' ? 'Santander 3952' : b }); },
+      compMount: el => { if (el && window.CyBancos) window.CyBancos.recibidas(el, { sb, fd: d => this.fd(d), money: v => this.money(v) }); },
+      persMount: el => { if (!el || !window.CyBancos) return;
+        window.CyBancos.montar(el, { sb, clave: 'personal', titulo: 'Cuentas personales', depositos: false, puedeEditar: ['direccion', 'contabilidad'].indexOf(st.rol) >= 0, esDueno: !!st.esDueno, quien: st.quien || 'Direccion',
+          cuentas: this.CTAS_PERS.map(c => ({ k: c.k, label: c.label, match: r => r.banco === c.k })),
+          rows: rows.filter(r => r.bucket === 'PAGADO'), upd: (id, p) => this.upd(id, p), fd: d => this.fd(d), money: v => this.money(v), bancoTxt: b => b }); },
       persMesVal: persMes, onPersMes: (e) => this.setState({ persMes: e.target.value, persSel: {} }), persObraVal: persObra, persObrasOpc, onPersObra: (e) => this.setState({ persObra: e.target.value, persSel: {} }),
       persMesTxt: persMes ? this.mesLargo(persMes) : '', persSaldoAntTxt: this.money(saldoAnt), hasSaldoAnt: !!persMes,
       persTotLbl: persMes ? 'Pagado en ' + this.mesLargo(persMes) : 'Pagado con cuentas personales', persDevLbl: persMes ? 'Devuelto en ' + this.mesLargo(persMes) : 'Devuelto', persPendLbl: persMes ? 'Por devolver al cierre de ' + this.mesLargo(persMes) : 'Saldo por devolver',
@@ -1333,7 +1345,8 @@ ${(v.ppFilt || []).map((r) => html`
 <td style="white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">${r.flTxt}</span><br /><span style="font-size: 12px; color: #5B5F68">aut. ${r.faTxt} · ${r.autoriza}</span></td>
 <td><span style="${r.alarmStyle}">${r.alarmTxt}</span></td>
 <td>${v.canPagar ? html`<select class="in" aria-label="${'Cuenta de pago ' + r.oc}" value="${r.bancoSel}" onChange="${r.onBanco}" style="min-width: 170px">
-<option value="SANTANDER">SANTANDER</option>
+<option value="SANTANDER">SANTANDER ····8024 · DESARROLLO E ING. CASYCO</option>
+<option value="SANTANDER 3952">SANTANDER ····3952 · CASYCO SANTANDER</option>
 <option value="BANORTE">BANORTE</option>
 <option value="EFECTIVO">EFECTIVO</option>
 <option value="PERSONAL ACTINVER">CTA. PERSONAL MANUEL · ACTINVER</option>
@@ -1350,6 +1363,7 @@ ${(v.ppFilt || []).map((r) => html`
 </table>
 </div>
 ` : null}
+<section style="margin-top: 32px"><div ref=${v.compMount}></div></section>
 ` : null}
 
 
@@ -1844,7 +1858,7 @@ ${v.isBanco ? html`
 <h2 style="margin: 0; font-size: 20px">Estado de cuenta · pagos con cuenta ${v.bkNombre}</h2>
 <p style="margin: 4px 0 0; font-size: 14px; color: #5B5F68">Paga: ${v.bkPaga}. Cada OC que se registre como pagada con esta cuenta aparece aquí sola.</p>
 </div>
-<button type="button" onClick="${v.repBanco}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 6px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Generar reporte ejecutivo</button>
+<span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" onClick="${() => { const e = document.getElementById('cy-lotes'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #1E3A8A; border-radius: 6px; background: #FFFFFF; color: #1E3A8A; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">🧾 Comprobación por lote ↓</button><button type="button" onClick="${v.repBanco}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 6px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Generar reporte ejecutivo</button></span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px">
 <div style="background: #15171C; color: #F3F2EE; border-radius: 8px; padding: 18px">
@@ -1877,20 +1891,8 @@ ${(v.bkObras || []).map((o) => html`<tr><td style="font-weight: 600">${o.name}</
 </table>
 </div>
 </section>
-<section style="flex: 999 1 560px; min-width: 0">
-<h3 style="margin: 0 0 12px; font-size: 17px">Movimientos · lo más reciente arriba</h3>
-<div style="max-height: 65vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px">
-<table class="t tc">
-<thead><tr><th>Fecha pago</th><th>OC</th><th>Obra · proveedor</th><th style="text-align: right">Monto</th><th style="text-align: right">Acumulado</th></tr></thead>
-<tbody>
-${(v.bkMovs || []).map((m) => html`
-<tr><td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${m.fechaTxt}</td><td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600">${m.oc}</td><td style="overflow-wrap: anywhere"><span style="font-weight: 600">${m.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${m.proveedor}</span></td><td class="n">${m.montoTxt}</td><td class="n" style="font-weight: 700">${m.acumTxt}</td></tr>
-`)}
-</tbody>
-</table>
 </div>
-</section>
-</div>
+<section id="cy-lotes" style="margin-top: 24px"><div ref=${v.bkMount}></div></section>
 ` : null}
 
 
@@ -1979,6 +1981,7 @@ ${(v.persObras || []).map((o) => html`
 </div>
 ${v.persDevEmpty ? html`
 <p style="font-size: 13px; color: #5B5F68; margin: 12px 0 0">Aún no hay devoluciones registradas.</p>
+<section style="margin-top: 24px"><div ref=${v.persMount}></div></section>
 ` : null}
 <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px">
 ${(v.persDev || []).map((r) => html`
@@ -2126,7 +2129,7 @@ window.__rolesApi = {
 let __arrancada = false;
 /* el menú agrupado navega con #sección (index.html#finanzas, #santander…) */
 const TABS_HASH = ['filtro', 'finanzas', 'semana', 'depositos', 'personal', 'santander', 'banorte', 'catalogos', 'captura'];
-function irHash() { const t = decodeURIComponent(location.hash.slice(1)); if (__inst && TABS_HASH.indexOf(t) >= 0 && __inst.state.tab !== t) __inst.setState({ tab: t, report: null }); }
+function irHash() { const t = decodeURIComponent(location.hash.slice(1)); if (t === 'comprobaciones' && __inst) { if (__inst.state.tab !== 'filtro') __inst.setState({ tab: 'filtro', report: null }); let n = 0; const iv = setInterval(() => { const e = document.getElementById('comprobaciones'); if (e || ++n > 30) { clearInterval(iv); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 200); return; } if (__inst && TABS_HASH.indexOf(t) >= 0 && __inst.state.tab !== t) __inst.setState({ tab: t, report: null }); }
 window.addEventListener('hashchange', irHash);
 async function arrancar(session) {
   loginEl.hidden = true; appEl.hidden = false;
@@ -2139,6 +2142,7 @@ async function arrancar(session) {
   // Residentes de obra: no capturan en Compras; ven el seguimiento de las OCs de su obra (solo lectura)
   if (!sinFuncion && !(rr && rr.data)) { try { const me = await sb.from('app_usuarios').select('rol_rh').eq('user_id', session.user.id).maybeSingle(); if (me.data && me.data.rol_rh === 'residente') { location.replace('residente.html'); return; } } catch (e) {} }
   __inst.setState({ rol: sinFuncion ? 'direccion' : ((rr && !rr.error && rr.data) ? rr.data : '') });
+  try { const me2 = await sb.from('app_usuarios').select('rol_rh').eq('user_id', session.user.id).maybeSingle(); if (me2.data && me2.data.rol_rh === 'dueno') __inst.setState({ esDueno: true, quien: 'Manuel Castillo' }); } catch (e) {}
   if (rr && rr.data === 'direccion') window.__rolesApi.cargar();
   if (window.CyChat) window.CyChat.init({ sb, email: session.user.email || '', rol: __inst.state.rol, alCambiar: () => __inst && __inst.forceUpdate(),
     ctxDe: (oc) => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === String(oc).toUpperCase()); return r ? { obra: r.obra, proveedor: r.proveedor, montoTxt: __inst.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' } : null; } });

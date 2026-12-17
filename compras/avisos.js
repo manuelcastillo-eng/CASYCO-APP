@@ -3,6 +3,7 @@
    - Encargados de obra: sus estimaciones ya revisadas o firmadas (últimos 10 días).
    - Compras / Contabilidad: requisiciones nuevas que subieron los residentes.
    - Compras: OCs que Dirección regresó para corregir.
+   - Compras / Contabilidad: comprobaciones de pago por lote que generó Dirección.
    - Dirección: OCs nuevas por autorizar.   · Contabilidad: OCs liberadas por pagar.
    «Nuevo» = llegó después de la última vez que abriste los avisos (se recuerda en este navegador). Se revisa cada minuto. */
 (function () {
@@ -35,7 +36,12 @@ async function cargar() {
     if (!r.error && r.data) (r.data.requisiciones || []).filter(x => x.estado === "NUEVA" && !(x.ocs || []).length).forEach(x => L.push({ k: "req", t: ts((x.tiempos || {}).subida), titulo: "Requisición " + x.id + " · " + x.obra,
       sub: (x.lineas || []).length + " renglones · " + (x.subio || x.solicita || "") + " · prioridad " + String(x.prioridad || "").split(" ")[0].toLowerCase(), url: base + "ordenes.html?req=" + encodeURIComponent(x.id) }));
   }
-  if (!rol) { items = L.sort((a, b) => String(b.t).localeCompare(String(a.t))); pinta(); return; }
+  /* Compras / Contabilidad: comprobaciones de pago por lote que generó Dirección (últimos 15 días) */
+  if (["compras", "contabilidad"].includes(rol)) { try {
+    const c = await sb.from("docs").select("data").eq("coleccion", "config").eq("id", "comprobaciones").maybeSingle(), lim = new Date(Date.now() - 15 * 864e5).toISOString().slice(0, 10);
+    (((c.data && c.data.data) || {}).lista || []).filter(x => String(x.fecha || "") >= lim).forEach(x => L.push({ k: "comp", t: ts(x.fecha), titulo: "Comprobación del lote " + x.lote, sub: (x.n || "") + " OCs · " + M(x.total) + " · " + (x.cuenta || ""), url: base + "index.html#comprobaciones" }));
+  } catch (e) {} }
+  if (!rol) { items = ventana(L).sort((a, b) => String(b.t).localeCompare(String(a.t))); pinta(); return; }
   const q = await sb.from("docs").select("id,data").eq("coleccion", "ocs").in("data->>estatus", ["PENDIENTE", "REVISION", "AUTORIZADO"]);
   const ocs = (!q.error && q.data) || [];
   ocs.forEach(({ id, data: d }) => { const t = d.tiempos || {}, corr = d.corregir && !d.corregir.hecha;
@@ -54,10 +60,12 @@ async function cargar() {
     const oc = m.oc || k, url = base + "index.html?chat=" + encodeURIComponent(oc), txt = (m.txt || (m.adj ? "📎 " + (m.adj.nombre || "archivo") : "")).slice(0, 90);
     if (m.rol === "direccion" && ["compras", "contabilidad"].includes(rol)) L.push({ k: "chat", t: ts(m.t), titulo: nom(m.nombre) + " preguntó sobre " + oc, sub: txt, url });
     if (m.rol !== "direccion" && rol === "direccion") L.push({ k: "chat", t: ts(m.t), titulo: nom(m.nombre) + " respondió sobre " + oc, sub: txt, url }); });
-  items = L.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+  items = ventana(L).sort((a, b) => String(b.t).localeCompare(String(a.t)));
   pinta();
 }
-const ICO = { req: "📥", aut: "✅", cor: "↩️", pag: "💳", chat: "💬", est: "📑" };
+/* Dirección: la campanita solo muestra lo de las últimas 24 horas (para no acumular cientos de avisos) */
+const ventana = L => { if (rol !== "direccion") return L; const lim = new Date(Date.now() - 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19); return L.filter(x => String(x.t || "") >= lim); };
+const ICO = { req: "📥", aut: "✅", cor: "↩️", pag: "💳", chat: "💬", est: "📑", comp: "🧾" };
 let bot, cuenta, panel, toast;
 function pinta() {
   const nuevos = items.filter(x => x.t > visto);
@@ -69,8 +77,8 @@ function pinta() {
   if (primero && nuevos.length) { primero = false; aviso(nuevos); } else if (primero) primero = false;
 }
 function aviso(nuevos) {
-  const n = { req: 0, aut: 0, cor: 0, pag: 0, chat: 0, est: 0 }; nuevos.forEach(x => n[x.k]++);
-  const partes = [n.req && n.req + (n.req === 1 ? " requisición nueva" : " requisiciones nuevas") + " de obra", n.aut && n.aut + (n.aut === 1 ? " OC nueva" : " OCs nuevas") + " por autorizar", n.cor && n.cor + " OC regresada(s) para corregir", n.pag && n.pag + " OC liberada(s) por pagar", n.chat && n.chat + (n.chat === 1 ? " mensaje" : " mensajes") + " en el chat de OCs", n.est && n.est + (n.est === 1 ? " aviso" : " avisos") + " de estimaciones"].filter(Boolean);
+  const n = { req: 0, aut: 0, cor: 0, pag: 0, chat: 0, est: 0, comp: 0 }; nuevos.forEach(x => n[x.k]++);
+  const partes = [n.req && n.req + (n.req === 1 ? " requisición nueva" : " requisiciones nuevas") + " de obra", n.aut && n.aut + (n.aut === 1 ? " OC nueva" : " OCs nuevas") + " por autorizar", n.cor && n.cor + " OC regresada(s) para corregir", n.pag && n.pag + " OC liberada(s) por pagar", n.chat && n.chat + (n.chat === 1 ? " mensaje" : " mensajes") + " en el chat de OCs", n.est && n.est + (n.est === 1 ? " aviso" : " avisos") + " de estimaciones", n.comp && n.comp + (n.comp === 1 ? " comprobación" : " comprobaciones") + " de pago por lote"].filter(Boolean);
   if (toast) toast.remove();
   toast = el("div", "position:fixed;top:84px;right:18px;z-index:2147483100;max-width:360px;background:#111;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.3);font:600 14px 'Source Sans 3',Arial,sans-serif;display:flex;gap:10px;align-items:flex-start");
   const t = el("div", "flex:1"); t.append(el("div", "font-size:12px;opacity:.7;font-weight:700;letter-spacing:.04em", "🔔 AVISOS"), el("div", "margin-top:2px", "Tienes " + partes.join(" y ") + "."));
