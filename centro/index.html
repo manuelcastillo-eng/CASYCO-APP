@@ -137,7 +137,26 @@ async function leer() {
   try { const f = await sb.from("docs").select("data").eq("coleccion", "config").eq("id", "flujo").maybeSingle(); const d = (f.data && f.data.data) || {};
     const v = (k, x) => d[k] != null && d[k] !== "" ? n(d[k]) : x; S.pct = { util: v("pctUtilidad", 15), ofc: v("pctOfc", 10), campo: v("pctCampo", 10) }; S.flujoCfg = d;
     S.reg = d.regalias && typeof d.regalias === "object" ? d.regalias : {}; S.regDef = v("regDef", 5); } catch (e) {}
-  S._ofc = {};
+  S._ofc = {}; S.D0 = S.D; aplicaInicio();
+}
+/* Inicio del control de recursos (SQL 37): el reparto del dinero solo cuenta lo cobrado y lo pagado desde esa fecha.
+   Las estimaciones se quedan completas (avance y estado de cuenta). «Ver historial completo» quita el filtro. */
+const r2c = v => Math.round((v || 0) * 100) / 100;
+function aplicaInicio() {
+  S.inicio = (S.flujoCfg && S.flujoCfg.inicioControl) || "2026-12-15";
+  const D = S.D0 || {}, ini = S.inicio, desde = f => f && String(f).slice(0, 10) >= ini;
+  S.D = S.histo ? D : Object.assign({}, D, { pagos: (D.pagos || []).filter(p => desde(p.fecha)), rh: (D.rh || []).filter(r => desde(r.fecha)),
+    ocs: (D.ocs || []).filter(x => !x.fechaPago || desde(x.fechaPago)) });
+}
+function bandaInicio() {
+  const fecha = h("input", { type: "date", value: S.inicio, disabled: !S.dueno, title: "Inicio del control de recursos", onchange: async e => { const v = e.target.value; if (!v) return;
+    try { const f = await sb.from("docs").select("data").eq("coleccion", "config").eq("id", "flujo").maybeSingle(); const d = Object.assign({}, (f.data && f.data.data) || {}, { inicioControl: v });
+      const { error } = await sb.from("docs").upsert({ coleccion: "config", id: "flujo", data: d }, { onConflict: "coleccion,id" }); if (error) throw error;
+      S.flujoCfg = d; aplicaInicio(); render(); toast("Inicio del control: " + fmtD(v)); } catch (err) { toast("No se guardó: " + (err.message || err)); } } });
+  return h("div", { class: "noprint", style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8E8;border:1px solid #E5C77A;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px" },
+    h("b", { text: "📅 Control de recursos desde" }), fecha,
+    h("span", { style: "color:#5F5F5C", text: S.histo ? "Viendo TODO el historial (solo consulta; puede mostrar saldos que ya no existen en el banco)." : "Cobros, nómina, caja chica y materiales anteriores no entran al reparto. Las estimaciones anteriores sí cuentan para el avance y el estado de cuenta." }),
+    h("label", { style: "margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer" }, h("input", { type: "checkbox", checked: !!S.histo, onchange: e => { S.histo = e.target.checked; aplicaInicio(); render(); } }), "Ver historial completo"));
 }
 async function guardar(col, id, data) { const { error } = await sb.from("cc_docs").upsert({ col, id, data, updated_at: new Date().toISOString() }, { onConflict: "col,id" }); if (error) { toast("No se guardó: " + error.message); throw error; } }
 async function borrar(col, id) { const { error } = await sb.from("cc_docs").delete().eq("col", col).eq("id", id); if (error) toast("No se borró: " + error.message); }
@@ -211,7 +230,7 @@ function calc(nombre, corte) {
   const sum = (t, f) => PARTIDAS.filter(p => t ? p.t === t : p.t !== "U").reduce((a, p) => a + L[p.k][f], 0);
   const directo = sum("D", "ej"), indirecto = sum("I", "ej"), costo = directo + indirecto;
   const presCosto = sum("", "pres"), proyCosto = sum("", "proy");
-  return { o, nombre, cobradoSin, regPct: rp, contrato, estimado, porEstimar: Math.max(0, contrato - estimado), cobrado, cobradoIVA, porCobrarIVA: Math.max(0, facturado - cobradoIVA), L, directo, indirecto, costo, comp: sum("", "comp"), porAut: sum("", "por"),
+  return { o, nombre, cobradoSin, regPct: rp, contrato, estimado, porEstimar: Math.max(0, contrato - estimado), cobrado, cobradoIVA, porCobrarIVA: Math.max(0, r2c((D.estimaciones || []).filter(e => e.obra === nombre && en(e.fecha)).reduce((a, e) => a + Math.max(0, n(e.total) - n(e.pagado)), 0)))  /* lo pendiente real, aunque el control empiece después */, L, directo, indirecto, costo, comp: sum("", "comp"), porAut: sum("", "por"),
     presCosto, utilMeta: n(pr.utilidad) * (1 + tasa) || (contrato && presCosto ? contrato - presCosto : null), utilReal: cobrado - costo, margen: cobrado ? (cobrado - costo) / cobrado : null,
     utilProy: contrato ? contrato - proyCosto : null, avance: contrato ? estimado / contrato : null, ocs, ofcPct, nEst: est.length };
 }
@@ -221,7 +240,7 @@ const obrasLista = () => (S.D.obras || []).filter(o => S.ver === "todas" || (o.e
 /* ---------- pantallas ---------- */
 function render() {
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
-  const m = $("#main"); m.replaceChildren(); ({ todas: vTodas, obra: vObra, ind: vInd, socios: vSocios })[S.tab](m);
+  const m = $("#main"); m.replaceChildren(); if (S.D0) m.append(bandaInicio()); ({ todas: vTodas, obra: vObra, ind: vInd, socios: vSocios })[S.tab](m);
 }
 const band = items => h("div", { class: "band" }, ...items.map(([a, b, c, cls]) => h("div", { class: cls || null }, h("span", { text: a }), h("b", { text: b }), c ? h("i", { text: c }) : null)));
 const td = (t, cls) => h("td", { class: cls || null }, t == null ? "" : t);
