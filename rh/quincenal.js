@@ -74,7 +74,7 @@ window.RHQ_setup = function (A) {
       .sort((a, b) => (gr(a) - gr(b)) || sortName(a).localeCompare(sortName(b), "es"));
     function gr(e) { const P = st.nq[e.id]; return P && P.cargos && P.cargos.some(c => c.t === "admon") ? 0 : 1; }
     const marca = (e, d) => { const wk = iso(mondayOf(d)), i = (d.getDay() + 6) % 7; return (((st.aq.weeks[e.obraId + "__" + wk] || {}).marcas || {})[e.id] || {})["d" + i] || null; };
-    const lunesNL = (e, d) => { if (d.getDay() !== 6 || !A.horOf(e.obraId).sinSabSiFaltaLunes) return false; const x = marca(e, addDays(d, -5)); return !!(x && x.c === "F"); };
+    const lunesNL = (e, d) => { if (d.getDay() !== 6 || !A.horOf(e.obraId).sinSabSiFaltaLunes) return false; const x = marca(e, addDays(d, -5)); return !!(x && x.c === "F" && !(x.j && x.jus && x.jus.path)); };
     const head = el("tr", null, el("th", { text: "#" }), el("th", { text: "Colaborador" }), el("th", { text: "División" }), el("th", { text: "Obras (% del sueldo)" }));
     dias.forEach(d => { const th = el("th", { class: "day" }, el("span", { class: "dn", text: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][d.getDay()] }), el("span", { class: "dd", text: String(d.getDate()) }));
       if (A.canWrite() && d.getDay() !== 0) th.append(el("button", { class: "allA", type: "button", title: "Marcar asistencia a todos los que no tienen registro este día", text: "todos A", onclick: () => todosA(L, d) }));
@@ -198,8 +198,8 @@ window.RHQ_setup = function (A) {
         for (let i = 0; i < NDIAS; i++) { const x = m["d" + i]; if (!x || !x.c) continue; const fecha = iso(addDays(mon, i)); if (!enRango(fecha)) continue; marcados++; conMarca.add(fecha); DIA[fecha] = x.c === "F" ? (x.j ? "FJ" : "F") : x.c; if (x.c === "A" || x.c === "R") lab++;
           const ob = x.ob || w.obraId;
           if (x.c === "F") { f++; if (x.j) fj++;
-            /* regla contra el «San Lunes»: si falta el lunes, el sábado no labora y no se paga */
-            if (i === 0 && A.horOf(w.obraId).sinSabSiFaltaLunes && enRango(iso(addDays(mon, SAT))) && !(m["d" + SAT] && m["d" + SAT].c === "F")) { nl++; conMarca.add(iso(addDays(mon, SAT))); DIA[iso(addDays(mon, SAT))] = "NL"; }
+            /* regla contra el «San Lunes»: si falta el lunes, el sábado no labora y no se paga (salvo falta justificada con justificante subido) */
+            if (i === 0 && !(x.j && x.jus && x.jus.path) && A.horOf(w.obraId).sinSabSiFaltaLunes && enRango(iso(addDays(mon, SAT))) && !(m["d" + SAT] && m["d" + SAT].c === "F")) { nl++; conMarca.add(iso(addDays(mon, SAT))); DIA[iso(addDays(mon, SAT))] = "NL"; }
             continue; }
           if (x.c === "V") { vac++; continue; }
           if (x.c === "R" && x.hora) { const k = retardo(x.hora, e, i, ob); ret++; retMin += k.minDesc; }

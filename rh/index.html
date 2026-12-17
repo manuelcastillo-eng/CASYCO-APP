@@ -381,7 +381,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div id="aq-root" hidden></div>
     <div id="a-disp" class="disp"></div>
     <div id="a-banco"></div>
-    <div class="legend"><span class="cell A">A</span>Asistencia <span class="cell F">F</span>Falta injustificada <span class="cell FJ">FJ</span>Falta justificada <span class="cell R">R</span>Retardo <span class="cell A">A<sub>S</sub></span>Salió antes <span class="cell V">V</span>Vacaciones <span class="cell NL">NL</span>Sábado sin laborar (faltó el lunes; regla de la obra) <span class="cell A">A<sup>+2</sup></span>Con horas extra</div>
+    <div class="legend"><span class="cell A">A</span>Asistencia <span class="cell F">F</span>Falta injustificada <span class="cell FJ">FJ</span>Falta justificada <span class="cell R">R</span>Retardo <span class="cell A">A<sub>S</sub></span>Salió antes <span class="cell V">V</span>Vacaciones <span class="cell NL">NL</span>Sábado sin laborar (faltó el lunes sin justificante; regla de la obra) <span class="cell A">A<sup>+2</sup></span>Con horas extra</div>
   </section>
 
   <!-- NÓMINA QUINCENAL (administración, residentes y directores) · la arma quincenal.js -->
@@ -651,7 +651,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       </div>
       <div class="f"><label for="d-motivo">Motivo</label><select id="d-motivo"></select></div>
       <div id="d-jst" hidden class="dlg" style="padding:0">
-        <label class="chk-line"><input type="checkbox" id="d-jchk"> ¿Presentó justificante? (receta, constancia o incapacidad del IMSS)</label>
+        <label class="chk-line"><input type="checkbox" id="d-jchk"> ¿Presentó justificante? (receta, incapacidad del IMSS, constancia o comprobante del permiso)</label>
         <div class="f" id="d-jfile-wrap" hidden><label for="d-jfile">📎 Foto o PDF del justificante</label><input id="d-jfile" type="file" accept="image/*,application/pdf"></div>
         <p class="hint" id="d-jinfo"></p>
       </div>
@@ -746,7 +746,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <label class="full" style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="h-scom"> El sábado también hay hora de comida</label>
     </div>
     <span class="label">Reglas</span>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 8px"><input type="checkbox" id="h-lun" style="margin-top:3px"> <span><b>Contra el «San Lunes»:</b> si falta el lunes, justificada o no, el sábado no labora</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 8px"><input type="checkbox" id="h-lun" style="margin-top:3px"> <span><b>Contra el «San Lunes»:</b> si falta el lunes, el sábado no labora; solo si es falta justificada con justificante subido, el sábado sí labora</span></label>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0 8px"><input type="checkbox" id="h-banco" style="margin-top:3px"> <span><b>⏱️ Banco de horas (tiempo por tiempo):</b> el residente decide si las horas extra se pagan o se guardan, y si un retardo o una salida se descuenta o se cubre con las horas guardadas (1 h = 1 h)</span></label>
     <div class="fgrid">
       <div class="f"><label for="h-tol">Tolerancia de retardo (min)</label><input id="h-tol" type="number" min="0" max="60" step="1"></div>
@@ -1310,7 +1310,7 @@ function cellState(e,i,m){const date=iso(addDays(st.sel.monday,i));
   if(e.fechaIngreso&&date<e.fechaIngreso)return{off:true,why:"Aún no ingresaba"};
   if(e.estado==="baja"&&e.fechaBaja&&date>e.fechaBaja)return{off:true,why:"Dado de baja"};
   if(i===SAT&&!isGen(e)&&!sabOf(st.sel.obra||e.obraId))return{off:true,why:"En esta obra no se labora el sábado"};
-  if(i===SAT&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId)){const x=m.d0;if(x&&x.c==="F")return{nl:true};}return{};}
+  if(i===SAT&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId)){const x=m.d0;if(x&&x.c==="F"&&!(x.j&&x.jus&&x.jus.path))return{nl:true};}return{};}
 /* Cálculo de una fila. onlyOb: cuenta solo días trabajados en esa obra (personal General visto desde una obra). */
 function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{}};
   for(let i=0;i<NDIAS;i++){const x=m["d"+i];if(!x||!x.c)continue;
@@ -1327,7 +1327,7 @@ function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{
   r.imp=Math.max(0,r.imp);return r;}
 function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(e,i,m);
   if(cs.off)return el("button",{class:"cell off",type:"button",disabled:true,title:cs.why,text:"·"});
-  if(cs.nl)return el("button",{class:"cell NL",type:"button",disabled:true,title:"Faltó el lunes (justificada o no): el sábado no labora (regla de esta obra)",text:"NL"});
+  if(cs.nl)return el("button",{class:"cell NL",type:"button",disabled:true,title:"Faltó el lunes sin justificante subido: el sábado no labora (regla de esta obra)",text:"NL"});
   const ob=isGen(e)?x.ob:null;
   if(viewOb&&(x.c==="A"||x.c==="R")&&ob!==viewOb)return el("button",{class:"cell other",type:"button",disabled:true,title:"Trabajó en "+obraName(ob),text:clave(ob)});
   if(viewOb&&x.c==="F")return el("button",{class:"cell other",type:"button",disabled:true,title:"Falta (se registra en General CASYCO)",text:"·"});
@@ -1465,7 +1465,7 @@ const puedeQuitar=()=>!!(st.isAdmin&&st.canWrite);
 const SB=()=>window.casycoSB||null;
 async function urlJust(j){const sb=SB();if(!sb||!j||!j.path)throw new Error("No se pudo abrir el justificante.");const r=await sb.storage.from("rh-justificantes").createSignedUrl(j.path,600);if(r.error||!r.data)throw new Error((r.error&&r.error.message)||"No se pudo abrir el justificante.");return r.data.signedUrl;}
 async function verJust(j){try{const a=el("a",{href:await urlJust(j),target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();}catch(x){toast(x.message||String(x));}}
-function updJust(){const d=st.day;const show=dc==="F"&&$("#d-j").checked&&JUST_MOT.includes($("#d-motivo").value);$("#d-jst").hidden=!show;$("#d-jfile-wrap").hidden=!(show&&$("#d-jchk").checked);
+function updJust(){const d=st.day;const show=dc==="F"&&$("#d-j").checked;$("#d-jst").hidden=!show;$("#d-jfile-wrap").hidden=!(show&&$("#d-jchk").checked);
   const x=d?(d.m["d"+d.i]||{}):{};const inf=$("#d-jinfo");inf.innerHTML="";
   if(show&&$("#d-jchk").checked&&x.jus&&x.jus.path)inf.append("📎 Ya tiene justificante: "+(x.jus.nombre||"archivo")+" ",el("button",{class:"btn ghost small",type:"button",text:"Ver",onclick:()=>verJust(x.jus)})," (si subes otro, se reemplaza)");}
 const tieneJust=()=>{const d=st.day;const x=d?(d.m["d"+d.i]||{}):{};return $("#d-jchk").checked&&(!!($("#d-jfile").files||[])[0]||!!(x.jus&&x.jus.path));};
@@ -1487,7 +1487,7 @@ function updDayCalc(){const d=st.day;if(!d)return;const e=d.emp;const ob=dayOb()
   if(dc==="F"){updJust();const j=$("#d-j").checked;const box=$("#d-fcalc");box.innerHTML="";
     const lun=d.i===0&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId);
     if(j){const jm=JUST_MOT.includes($("#d-motivo").value);
-      box.append(el("div",{text:"Falta justificada: queda registrada y no cuenta para baja."}),el("div",{class:"mono",text:!jm?"No se paga el día (solo se pagan enfermedad o incapacidad del IMSS con justificante).":tieneJust()?"✅ Con justificante: el día SE PAGA.":"Sin justificante: justificada pero NO se paga el día."}));if(lun)box.append(el("div",{class:"err",text:"Regla de esta obra: faltó el lunes, aunque sea justificada el sábado no labora."}));return;}
+      box.append(el("div",{text:"Falta justificada: queda registrada y no cuenta para baja."}),el("div",{class:"mono",text:!jm?"No se paga el día (solo se pagan enfermedad o incapacidad del IMSS con justificante).":tieneJust()?"✅ Con justificante: el día SE PAGA.":"Sin justificante: justificada pero NO se paga el día."}));if(lun)box.append(tieneJust()?el("div",{class:"mono",style:"color:#14532D;font-weight:700",text:"✅ Regla de esta obra: falta justificada CON justificante subido → el sábado SÍ labora."}):el("div",{class:"err",text:"Regla de esta obra: sin justificante subido el sábado NO labora. Sube el justificante para que pueda trabajar el sábado."}));return;}
     const mes=fnjMonth(e.id,d.fecha,e.id+"__"+d.fecha)+1;const sem=fnjWeek(d.m,d.i)+1;
     box.append(el("div",{class:"mono",text:"Faltas injustificadas en el mes con esta: "+mes+" (con "+LIMITE_FNJ_MES+" es baja)"}),el("div",{class:"mono",text:"Faltas injustificadas en la semana con esta: "+sem}));
     if(sem>=LIMITE_FNJ_SEM)box.append(el("div",{class:"err",text:"Son "+LIMITE_FNJ_SEM+" faltas injustificadas en la semana: al guardar se registra la baja."}));
@@ -1534,15 +1534,15 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
   if(d.lockF&&dc!=="F"){err.textContent="Solo RH o Manuel pueden quitar una falta ya guardada.";err.hidden=false;return;}
   if(dc==="A"){mark={c:"A"};if(he)mark.he=he;if(isGen(e))mark.ob=ob;}
   else if(dc==="F"){const j=$("#d-j").checked;mark={c:"F",j,motivo:$("#d-motivo").value,nota:$("#d-nota").value.trim()};
-    const jm=j&&JUST_MOT.includes(mark.motivo)&&$("#d-jchk").checked;let jus=jm&&prevX.jus&&prevX.jus.path?prevX.jus:null;const f=($("#d-jfile").files||[])[0];
-    if(jm&&f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
+    const jc=j&&$("#d-jchk").checked,jm=jc&&JUST_MOT.includes(mark.motivo);let jus=jc&&prevX.jus&&prevX.jus.path?prevX.jus:null;const f=($("#d-jfile").files||[])[0];
+    if(jc&&f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
       if(f.size>10*1048576){err.textContent="El justificante pesa "+(f.size/1048576).toFixed(1)+" MB; el máximo es 10 MB.";err.hidden=false;return;}
       const sb=SB();if(!sb){err.textContent="No se pudo subir el justificante en esta vista.";err.hidden=false;return;}
       const path=(st.sel.obra||e.obraId)+"/"+e.id+"/"+d.fecha+"-"+Date.now()+"."+(ext||"jpg");
       const up=await sb.storage.from("rh-justificantes").upload(path,f,{contentType:f.type||(ext==="pdf"?"application/pdf":"image/jpeg"),upsert:true});
       if(up.error){err.textContent="No se pudo subir el justificante: "+up.error.message;err.hidden=false;return;}
       jus={path,nombre:f.name,en:new Date().toISOString()};}
-    if(jm&&!jus){err.textContent="Sube la foto o el PDF del justificante, o desmarca “¿Presentó justificante?” (entonces no se paga el día).";err.hidden=false;return;}
+    if(jc&&!jus){err.textContent="Sube la foto o el PDF del justificante, o desmarca “¿Presentó justificante?” (entonces no se paga el día y, si es lunes en obra con regla del sábado, no labora el sábado).";err.hidden=false;return;}
     mark.jus=jus;mark.pag=!!(jm&&jus);
     inc={...base,tipo:"F",justificada:j,motivo:mark.motivo,nota:mark.nota,minutos:0,descuento:0,pagada:mark.pag,justificante:jus};}
   else if(dc==="R"){const hr=$("#d-hora").value;if(!hr){err.textContent="Captura la hora de llegada (con AM o PM).";err.hidden=false;return;}
@@ -1599,7 +1599,7 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
         logChange(e,"Baja","Baja automática por reglamento: "+mot,[{campo:"Estado",antes:"Activo",despues:"Baja"}],{fecha:d.fecha});toast("Baja automática: "+fullName(e)+" · "+mot+".");
         await avisoFalta(e,d,mark,mot);await revisarAbandono(e,d,mark);}
       else if(d.i===0&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId))toast("Registrado. Faltó el lunes: "+fullName(e)+" no labora el sábado (regla de esta obra).");else toast("Falta registrada.");}
-    else if(inc&&inc.tipo==="F"&&d.i===0&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId))toast("Registrado. Faltó el lunes (justificada): "+fullName(e)+" no labora el sábado (regla de esta obra).");
+    else if(inc&&inc.tipo==="F"&&d.i===0&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId))toast(mark.jus&&mark.jus.path?"Registrado. Falta justificada con justificante: "+fullName(e)+" sí puede laborar el sábado.":"Registrado. Faltó el lunes sin justificante: "+fullName(e)+" no labora el sábado (regla de esta obra).");
     else toast("Registro guardado.");}
   catch(x){err.textContent=writeErr(x);err.hidden=false;}finally{$("#d-save").disabled=false;}
 });
@@ -2272,7 +2272,7 @@ function repAsis(){const ob=st.sel.obra,mon=st.sel.monday,wk=iso(mon);return{tit
   const body=vacia?secHTML("Asistencia",`<div class="rp-blk" style="border:2px solid #1a1a1a;padding:10px 12px;font-weight:700">${isPaus(ob)?"OBRA PAUSADA"+(po.estadoMotivo?" · "+esc(po.estadoMotivo):"")+(po.estadoDesde?" · desde "+esc(fmtD(po.estadoDesde)):"")+". ":""}Sin asistencia, nómina ni gastos en esta semana.</div><div class="rp-obs">Personal asignado a la obra: ${own.length+gen.length} colaborador(es), sin días laborados.</div>`):secHTML("Asistencia",tblHTML(H,rows))+secHTML("Incidencias de la semana",tblHTML([{t:"Fecha"},{t:"Colaborador"},{t:"Tipo"},{t:"Motivo / llegada"},{t:"Descuento",c:"n"}],incs.map(x=>({cells:[fmtD(x.fecha),x.nombre,x.tipo==="S"?"Salida anticipada":x.tipo==="R"?"Retardo":x.justificada?"Falta justificada":"Falta injustificada",x.tipo==="R"?"Llegó "+(x.horaLlegada||"?")+" ("+(x.minutos||0)+" min)":(x.motivo||"")+(x.nota?" · "+x.nota:""),x.tipo==="R"?money(x.descuento):"—"]})),{empty:"Sin faltas ni retardos."}));
   return repShell({titulo:"LISTA DE ASISTENCIA SEMANAL",sub:obraName(ob)+" · "+semLbl(mon),land:true,kv:[["Obra:",obraName(ob)],["Periodo:","Semana "+isoWeek(mon)+" · "+fmtD(wk)+" al "+fmtD(iso(addDays(mon,6)))],["Horario:",isG?"El de la obra de cada día":horTxt(h)+(horSet(ob)?"":" (pendiente de validar)")]],
     kpi:[["Colaboradores",String(own.length+gen.length)],["Días trabajados",String(T.dias)],["Faltas",String(T.f)],["Retardos",String(T.r)],["Horas extra",num(T.he,1)],["Importe estimado",money(T.imp)]],body,
-    firmas:[[obraResp(ob)||"Residente de obra","ELABORÓ"],[st.rep.reviso,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],foot:"A = asistencia · F = falta injustificada · FJ = falta justificada · R = retardo · NL = sábado sin laborar (faltó el lunes, regla de la obra) · +n = horas extra · · = no aplica."},logo);}};}
+    firmas:[[obraResp(ob)||"Residente de obra","ELABORÓ"],[st.rep.reviso,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],foot:"A = asistencia · F = falta injustificada · FJ = falta justificada · R = retardo · NL = sábado sin laborar (faltó el lunes sin justificante, regla de la obra) · +n = horas extra · · = no aplica."},logo);}};}
 $("#a-rep").onclick=()=>{if(!st.sel.obra){toast("Elige una obra.");return;}openReport(repAsis());};
 
 /* Reporte: plantilla e incidencias */
