@@ -383,6 +383,23 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 .cfin{display:flex;flex-direction:column;gap:10px}.cfin #btn-sign{font-size:15px;padding:12px}
 #f-registra .registra{font-size:13px;padding:12px 14px}#f-registra .registra b{font-size:15px}
 @media (max-width:900px){#view-firmar .form.cstep{grid-template-columns:1fr 1fr}.c1row{grid-template-columns:1fr}}
+/* Estado de cuenta: obras en menús desplegables */
+.solo-print{display:none}@media print{.solo-print{display:block}}
+.acc-bar{display:flex;gap:8px;justify-content:flex-end;margin:14px 0 8px}
+.edo-acc{display:flex;flex-direction:column;gap:8px}
+.acc-d.acc1{border:1px solid var(--line,#d7dbe3);border-radius:10px;background:#fff;overflow:hidden}
+.acc-h{display:grid;grid-template-columns:22px minmax(150px,1.5fr) repeat(6,minmax(80px,1fr)) 150px;gap:8px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none}
+.acc-h::-webkit-details-marker{display:none}.acc-h .arr::before{content:"▸";color:#1d2c6e}details[open]>.acc-h .arr::before{content:"▾"}
+.acc1>.acc-h{background:#fff}.acc1[open]>.acc-h{background:#f3f4f7}.acc1>.acc-h .nm b{font-size:14.5px}
+.acc-h .n{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.acc-h .n small{display:block;font-size:9.5px;color:#5F5F5C;text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+.acc-h .n.am{color:#1d2c6e;font-weight:700}.acc-btns{display:flex;gap:4px;justify-content:flex-end}
+.acc2{border-top:1px solid #e2e4ea}.acc2>.acc-h{padding-left:30px;grid-template-columns:22px minmax(150px,1.5fr) repeat(6,minmax(80px,1fr)) 150px}.acc2>.acc-h .nm{font-weight:700}
+.acc2>.acc-h .n small,.acc3>.acc-h .n small{display:none}
+.acc3{border-top:1px solid #eef0f4;background:#fbfbfd}.acc3>.acc-h{padding-left:52px}.acc3>.acc-h .nm{font-weight:700;font-size:12.5px}.acc-h .nm.fx{color:#b4500e;font-style:italic}
+.acc-h .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.acc-t{margin:0 12px 10px 52px}
+.acc1>.acc-t{margin:0 12px 12px 30px}
+@media print{.acc-d{border:0!important}.acc-h{cursor:default}.acc-h .arr{display:none}}
 /* Divisiones del contrato */
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .pcard{display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid var(--line,#d7dbe3);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
@@ -677,6 +694,8 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
       <div class="filters">
         <div class="field"><label for="edo-q">Quincena</label><select id="edo-q"></select></div>
         <div class="field"><label for="edo-obra">Obra</label><select id="edo-obra"><option value="">Todas</option></select></div>
+        <div class="field"><label for="edo-part">División</label><select id="edo-part"><option value="">Todas</option></select></div>
+        <div class="field"><label for="edo-tipo">Tipo</label><select id="edo-tipo"><option value="">Todos</option><option value="NORMAL">Normales</option><option value="EXTRAORDINARIA">Extraordinarias</option><option value="ADICIONAL">Adicionales</option></select></div>
       </div>
       <div id="edo-doc"></div>
       <p class="status" id="edo-status" role="status" aria-live="polite" style="margin-top:12px"></p>
@@ -1912,7 +1931,7 @@ async function cargarDisponible(obras) {
     const C = calcDisponible(D), td = (t, st) => h("td", { class: "num", style: "padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;" + (st || ""), text: t });
     const neg = v => v < -0.5 ? "color:#A12A1F;font-weight:700" : "";
     cards.push(h("div", { style: "margin-bottom:14px" },
-      h("div", { class: "eyebrow", text: "Lo que queda de lo cobrado para comprar material · " + ob }), h("h2", { style: "margin:0 0 6px" }, "💰 Disponible para material"),
+      h("div", { class: "eyebrow", text: "Lo que queda de lo cobrado para comprar material · " + ob }), h("h2", { style: "margin:0 0 6px" }, "💰 Disponible para material"), D.inicio ? h("p", { class: "t-sub", style: "margin:0 0 6px" }, "📅 Cuenta lo cobrado y lo pagado desde el " + fmtD(String(D.inicio).slice(0, 10)) + " (inicio del control de recursos). Lo anterior queda solo en el estado de cuenta.") : null,
       h("div", { class: "summary", style: "margin:10px 0" }, ...[["Cobrado sin IVA", C.T.sub], ["Apartado (utilidad " + C.pu + "% · oficina " + C.po + "% · campo " + C.pc + "%)", -C.T.apartado], ["Mano de obra y caja chica", -C.T.mano], ["Material pagado", -C.T.material], ["Comprometido (OC autorizadas por pagar)", -C.comp], ["DISPONIBLE HOY", C.disponible]]
         .map(([a, b], i) => h("div", { class: "stat", style: i === 5 ? "background:" + (b < 0 ? "#FCEDEB" : "#E7F4EC") + ";border-radius:8px" : "" }, h("div", { class: "eyebrow", text: a }), h("div", { class: "v num", style: i === 5 ? "font-size:1.35em;" + (b < 0 ? "color:#A12A1F" : "color:#14532D") : "", text: MXN.format(b) })))),
       h("div", { style: "overflow-x:auto" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:12.5px" },
@@ -2165,11 +2184,13 @@ function refreshEdoControls() {
   sel.replaceChildren(...qs.map(q => h("option", { value: q.id }, q.label)));
   if (qs.some(q => q.id === cur)) sel.value = cur;
   fillSelect($("#edo-obra"), allObras(), "Todas");
+  { const pn = [...new Set(RECS.map(r => r.partidaNombre).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); fillSelect($("#edo-part"), pn, "Todas"); $("#edo-part").closest(".field").hidden = !pn.length; }
 }
 function edoData() {
   const cli = $("#edo-obra").value || "TODAS LAS OBRAS", q = quincenas().find(x => x.id === $("#edo-q").value), fo = $("#edo-obra").value;
   if (!q) return null;
-  const rows = RECS.filter(r => (r.fechaRegistro || "") <= q.corte && (!fo || canonObra(r.obra) === fo));
+  const fpa = $("#edo-part") ? $("#edo-part").value : "", fti = $("#edo-tipo") ? $("#edo-tipo").value : "";
+  const rows = RECS.filter(r => (r.fechaRegistro || "") <= q.corte && (!fo || canonObra(r.obra) === fo) && (!fpa || r.partidaNombre === fpa) && (!fti || (esEstim(r) ? tipoClase(r.tipo) : "NORMAL") === fti));
   const orderObras = [];
   for (const o of [...CAT.obras].sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999))) if (!orderObras.includes(o.nombre)) orderObras.push(o.nombre);
   for (const r of rows) if (!orderObras.includes(canonObra(r.obra) || "SIN OBRA")) orderObras.push(canonObra(r.obra) || "SIN OBRA");
@@ -2210,29 +2231,45 @@ function renderEdo() {
     const rt = h("tbody", {}, ...d.obras.map(o => h("tr", {}, h("td", { text: o.nombre }), h("td", { class: "r num", text: MXN.format(o.porCobrar) }), h("td", { class: "r num", text: MXN.format(o.pagado) }),
       h("td", { class: "r num", text: money0(o.amort) || "—" }), h("td", { class: "r num", text: money0(o.fondo) || "—" }), h("td", { class: "r num", text: o.fondo > 0.5 ? MXN.format(Math.max(0, r2(o.fondo - o.recup))) : "—" }),
       h("td", { class: "r num", text: o.atrasoN ? MXN.format(o.atrasoMonto) : "—" }))));
-    doc.append(h("div", { class: "obra-block resumen" }, h("h4", {}, "Resumen por obra"),
+    doc.append(h("div", { class: "obra-block resumen solo-print" }, h("h4", {}, "Resumen por obra"),
       h("div", { class: "table-box" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", { text: "Obra" }), h("th", { class: "r", text: "Monto pendiente" }), h("th", { class: "r", text: "Pagado" }), h("th", { class: "r", text: "Amortización" }), h("th", { class: "r", text: "Fondo de garantía" }), h("th", { class: "r", text: "Fondo por recuperar" }), h("th", { class: "r", text: "Atraso +15 días" }))), rt,
         h("tfoot", {}, h("tr", {}, h("td", { text: "TOTAL" }), h("td", { class: "r num", text: MXN.format(d.porCobrar) }), h("td", { class: "r num", text: MXN.format(d.pagado) }), h("td", { class: "r num", text: MXN.format(d.amort) }), h("td", { class: "r num", text: MXN.format(d.fondo) }), h("td", { class: "r num", text: MXN.format(Math.max(0, r2(d.fondo - d.recup))) }), h("td", { class: "r num", text: MXN.format(d.atrasoMonto) })))))));
   }
-  const grid = h("div", { class: "edo-grid" }); doc.append(grid);
-  for (const o of d.obras) {
-    const tb = h("tbody", {});
-    o.items.forEach((i, k) => tb.append(h("tr", {},
-      h("td", { class: "idx", text: String(k + 1) }),
+  /* ===== obras en menús desplegables: obra ▸ división ▸ tipo ▸ estimaciones (en papel salen todas abiertas) ===== */
+  S.edoOpen = S.edoOpen || {};
+  const M2 = v => v ? MXN.format(v) : "—";
+  const resumen = L => ({ n: L.length, por: r2(L.reduce((a, i) => a + i.porCobrar, 0)), pag: r2(L.reduce((a, i) => a + i.pagado, 0)), am: r2(L.reduce((a, i) => a + (num(i.r.amortizacion) || 0), 0)), fo: r2(L.reduce((a, i) => a + (num(i.r.fondo) || 0), 0)) });
+  const cols = (R, porAm) => [h("span", { class: "n" }, h("small", { text: "Estimaciones" }), String(R.n)), h("span", { class: "n" }, h("small", { text: "Por cobrar" }), M2(R.por)), h("span", { class: "n" }, h("small", { text: "Pagado" }), M2(R.pag)),
+    h("span", { class: "n" }, h("small", { text: "Amortización" }), M2(R.am)), h("span", { class: "n am" }, h("small", { text: "Por amortizar" }), porAm == null ? "—" : MXN.format(Math.max(0, porAm))), h("span", { class: "n" }, h("small", { text: "Fondo" }), M2(R.fo))];
+  const acc = (key, cls, summ, ...cuerpo) => { const d = h("details", { class: "acc-d " + cls }); if (S.edoOpen[key]) d.open = true; d.addEventListener("toggle", () => { S.edoOpen[key] = d.open; }); d.append(h("summary", { class: "acc-h" }, ...summ), ...cuerpo); return d; };
+  const tabla = L => h("div", { class: "table-box acc-t" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", { text: "#" }), h("th", { text: "Descripción" }), h("th", { class: "r", text: "Pagado" }), h("th", { class: "r", text: "Por cobrar" }), h("th", { text: "Fecha de pago" }), h("th", { text: "Banco" }), h("th", { text: "Factura" }), h("th", {}))),
+    h("tbody", {}, ...L.map((i, k) => h("tr", {}, h("td", { class: "idx", text: String(k + 1) }),
       h("td", {}, i.desc, " ", i.nueva ? h("span", { class: "chip nueva", text: "Nueva" }) : null, i.atraso > ATRASO_DIAS ? h("span", { class: "chip atraso", text: `Atraso ${i.atraso} días` }) : null),
-      h("td", { class: "r num", text: money0(i.pagado) }), h("td", { class: "r num", text: money0(i.porCobrar) }),
-      h("td", { class: "num", text: fmtD(i.fecha) }), h("td", { text: i.banco }), h("td", { text: i.factura }),
-      h("td", {}, h("button", { class: "btn sm w", onclick: () => openPago(i.r) }, "Pago")))));
-    grid.append(h("div", { class: "obra-block" },
-      h("h4", {}, o.nombre, h("span", { text: `${o.items.length} concepto${o.items.length === 1 ? "" : "s"}` }), h("button", { class: "btn sm noprint", style: "margin-left:auto", onclick: () => abrirEdoObra(o.nombre, d.q.corte, "edo") }, "Estado de cuenta de la obra"), h("button", { class: "btn sm primary noprint", onclick: () => abrirEdoGeneral(o.nombre, d.q.corte, "edo") }, "Estado de cuenta general")),
-      h("div", { class: "table-box" }, h("table", {},
-        h("thead", {}, h("tr", {}, h("th", { text: "#" }), h("th", { text: "Descripción" }), h("th", { class: "r", text: "Pagado" }), h("th", { class: "r", text: "Por cobrar" }), h("th", { text: "Fecha de pago" }), h("th", { text: "Banco" }), h("th", { text: "Factura" }), h("th", {}))),
-        tb,
-        h("tfoot", {}, h("tr", {}, h("td", {}), h("td", { text: "Total " + o.nombre }), h("td", { class: "r num", text: MXN.format(o.pagado) }), h("td", { class: "r num", text: MXN.format(o.porCobrar) }), h("td", { colspan: "4", class: "t-sub", text: "Pagado · Pendiente de pago" })))))));
+      h("td", { class: "r num", text: money0(i.pagado) }), h("td", { class: "r num", text: money0(i.porCobrar) }), h("td", { class: "num", text: fmtD(i.fecha) }), h("td", { text: i.banco }), h("td", { text: i.factura }),
+      h("td", {}, h("button", { class: "btn sm w", onclick: () => openPago(i.r) }, "Pago")))))));
+  const porTipo = (key, L) => { const G = [["NORMAL", "Normales"], ["EXTRAORDINARIA", "Extraordinarias · fuera de contrato"], ["ADICIONAL", "Adicionales · fuera de contrato"]].map(([c, t]) => [c, t, L.filter(i => (esEstim(i.r) ? tipoClase(i.r.tipo) : "NORMAL") === c)]).filter(g => g[2].length);
+    if (G.length <= 1) return [tabla(L)];
+    return G.map(([c, t, LL]) => acc(key + "|" + c, "acc3", [h("span", { class: "arr" }), h("span", { class: "nm" + (c !== "NORMAL" ? " fx" : "") }, t), ...cols(resumen(LL), null)], tabla(LL))); };
+  const cont = h("div", { class: "edo-acc" }); doc.append(h("div", { class: "acc-bar noprint" }, h("button", { type: "button", class: "btn sm", onclick: () => { cont.querySelectorAll("details").forEach(d => d.open = false); } }, "▸ Contraer todo"), h("button", { type: "button", class: "btn sm", onclick: () => { cont.querySelectorAll("details").forEach(d => d.open = true); } }, "▾ Desplegar todo")), cont);
+  for (const o of d.obras) {
+    const ob = obraOf(o.nombre) || {}, PS = partidasDe(ob), RS = resumenObra(o.nombre, d.q.corte, null);
+    const amN = L => r2(L.filter(i => !esEstim(i.r) || tipoClase(i.r.tipo) === "NORMAL").reduce((a, i) => a + (num(i.r.amortizacion) || 0), 0));
+    const antObra = PS.length && num(ob.anticipo) == null ? r2(PS.reduce((a, p) => a + (num(p.anticipo) || 0), 0)) : (RS.anticipo != null ? RS.anticipo : null);
+    const porAmObra = PS.length ? (antObra != null ? r2(antObra - r2(RECS.filter(r => canonObra(r.obra) === o.nombre && (r.fechaRegistro || "") <= d.q.corte && (!esEstim(r) || tipoClase(r.tipo) === "NORMAL")).reduce((a, r) => a + (num(r.amortizacion) || 0), 0))) : null) : (RS.porAmortizar != null ? RS.porAmortizar : null);
+    let cuerpo;
+    if (PS.length) {
+      const grupos = [...PS.map((p, k) => ({ p, col: PCOL[k % PCOL.length], L: o.items.filter(i => (i.r.partida || "") === p.id) })), { p: { id: "", nombre: "Sin división (todo el contrato)" }, col: "#9a9a94", L: o.items.filter(i => !i.r.partida) }].filter(g => g.L.length);
+      cuerpo = grupos.map(g => { const k = o.nombre + "|" + g.p.id; const pa = num(g.p.anticipo);
+        return acc(k, "acc2", [h("span", { class: "arr" }), h("span", { class: "nm" }, h("i", { class: "dot", style: "background:" + g.col }), g.p.nombre), ...cols(resumen(g.L), pa != null ? r2(pa - amN(g.L)) : null)], ...porTipo(k, g.L)); });
+    } else cuerpo = porTipo(o.nombre, o.items);
+    cont.append(acc(o.nombre, "acc1", [h("span", { class: "arr" }), h("span", { class: "nm" }, h("b", { text: o.nombre })), ...cols(resumen(o.items), porAmObra),
+      h("span", { class: "acc-btns noprint" }, h("button", { class: "btn sm", onclick: e => { e.preventDefault(); abrirEdoObra(o.nombre, d.q.corte, "edo"); } }, "Edo. obra"), h("button", { class: "btn sm primary", onclick: e => { e.preventDefault(); abrirEdoGeneral(o.nombre, d.q.corte, "edo"); } }, "General"))], ...cuerpo));
   }
   host.append(doc);
 }
-["#edo-q", "#edo-obra"].forEach(id => $(id).addEventListener("change", renderEdo));
+["#edo-q", "#edo-obra", "#edo-part", "#edo-tipo"].forEach(id => $(id).addEventListener("change", renderEdo));
+window.addEventListener("beforeprint", () => document.querySelectorAll(".edo-acc details").forEach(d => d.open = true));
 $("#obras-ver").addEventListener("change", () => renderObras());
 
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("No cargó " + src)); document.head.append(s); }); }
