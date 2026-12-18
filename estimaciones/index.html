@@ -12,7 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="CASYCO">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Administración de obra CASYCO</title>
-<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}
+#reg-table tr.reg-grp td{background:#EEF1F8;cursor:pointer;border-top:2px solid #C9D3E6}#reg-table tr.reg-grp:hover td{background:#E3E8F4}#reg-table tr.reg-grp b{color:#1d2c6e;font-size:14px}#reg-acc[hidden]{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -670,6 +672,7 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
         <div class="field"><label for="flt-rev">Revisión</label><select id="flt-rev"><option value="">Todas</option><option value="pend">Por revisar</option><option value="ok">Revisadas o firmadas</option></select></div>
         <div class="field"><label for="flt-estado">Cobro</label><select id="flt-estado"><option value="">Todos</option><option value="pend">Por cobrar</option><option value="Parcial">Parcial</option><option value="Pagada">Pagadas</option><option value="atraso">Atraso +15 días</option></select></div>
       </div>
+      <div class="noprint" id="reg-acc" hidden style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn sm" id="reg-abrir">▾ Desplegar todas las obras</button><button type="button" class="btn sm" id="reg-cerrar">▸ Contraer todas</button></div>
       <div class="table-box">
         <table id="reg-table">
           <thead><tr><th>Registro</th><th>Obra</th><th>Descripción</th><th>Residente</th><th class="r">Monto est.</th><th class="r">Amort.</th><th class="r">F. garantía</th><th class="r">Material</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r">Total</th><th class="r">Pagado</th><th class="r">Por cobrar</th><th>Cobro</th><th>PDF</th><th></th></tr></thead>
@@ -2008,7 +2011,21 @@ function renderReg() {
   const body = $("#reg-body"); body.replaceChildren();
   const empty = $("#reg-empty"); empty.hidden = rows.length > 0;
   if (!rows.length) empty.replaceChildren(h("strong", { text: RECS.length ? "Sin resultados" : "Aún no hay registros" }), RECS.length ? "Ningún registro coincide con los filtros." : "Firma la primera estimación en la pestaña Firmar o agrega un concepto manual.");
-  for (const r of rows) {
+  /* agrupado por obra en desplegables (como el estado de cuenta); con una obra elegida en el filtro se ve abierta */
+  S.regOpen = S.regOpen || {};
+  const unaObra = !!$("#flt-obra").value, grupos = {}; rows.forEach(r => { const k = canonObra(r.obra) || "—"; (grupos[k] = grupos[k] || []).push(r); });
+  const orden = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "es"));
+  $("#reg-acc").hidden = unaObra || orden.length < 2;
+  for (const ob of orden) { const L = grupos[ob], abierto = unaObra || orden.length < 2 || !!S.regOpen[ob];
+    if (!unaObra && orden.length > 1) { const sm = k => L.reduce((a, r) => a + (typeof r[k] === "number" ? r[k] : 0), 0), pe = L.reduce((a, r) => a + Math.max(0, pendiente(r)), 0), na = L.filter(atrasado).length;
+      body.append(h("tr", { class: "reg-grp" + (abierto ? " on" : ""), onclick: () => { S.regOpen[ob] = !S.regOpen[ob]; renderReg(); } },
+        h("td", { colspan: "4" }, h("b", { text: (abierto ? "▾ " : "▸ ") + ob }), h("span", { class: "t-sub", text: "  " + L.length + (L.length === 1 ? " registro" : " registros") + (L.filter(r => r.estado === "Cargada").length ? " · " + L.filter(r => r.estado === "Cargada").length + " por revisar" : "") })),
+        h("td", { class: "r num", text: money(sm("monto")) }), h("td", { class: "r num", text: money(sm("amortizacion")) }), h("td", { class: "r num", text: money(sm("fondo")) }), h("td"),
+        h("td", { class: "r num", text: money(sm("subtotal")) }), h("td", { class: "r num", text: money(sm("iva")) }), h("td", { class: "r num", text: money(sm("total")) }),
+        h("td", { class: "r num", text: MXN.format(L.reduce((a, r) => a + pagadoAl(r), 0)) }), h("td", { class: "r num", style: pe > 0.5 ? "color:#9F1D12;font-weight:700" : "", text: pe > 0.5 ? MXN.format(pe) : "—" }),
+        h("td", { colspan: "4" }, na ? h("span", { class: "chip atraso", text: na + " con atraso" }) : null))); }
+    if (!abierto) continue;
+  for (const r of L) {
     const st = cobro(r), pg = pagadoAl(r), pend = pendiente(r);
     const pdfs = (r.archivos || []).filter(a => a.url).map(a => h("button", { class: "btn sm", title: a.nombre, onclick: () => downloadAsset(a) }, r.archivos.length > 1 ? (rank(a.nombre) === 0 ? "Carátula" : rank(a.nombre) === 1 ? "Cuerpo" : "PDF") : "PDF"));
     const del = h("button", { class: "btn sm danger w" }, "Eliminar"); let armed = null;
@@ -2030,9 +2047,11 @@ function renderReg() {
         (r.archivos || []).some(a => a.url) && r.estado !== "Firmada" ? h("button", { class: "btn sm primary w", onclick: () => firmarRegistro(r) }, "Firmar") : null,
         r.estado === "Cargada" ? h("button", { class: "btn sm w", title: "Marcar como revisada sin firmar", onclick: async () => { if (await upd(r.id, { estado: "Revisada", revisadaPor: MI_NOMBRE, revisadaEn: new Date().toISOString() })) regStatus("ok", `${descOf(r)} · ${r.obra} revisada.`); } }, "Validar") : null,
         h("button", { class: "btn sm w", onclick: () => openPago(r) }, "Pago"), h("button", { class: "btn sm", onclick: () => openEdit(r) }, "Editar"), del))));
-  }
+  } }
 }
 ["#q", "#flt-cliente", "#flt-obra", "#flt-res", "#flt-estado", "#flt-rev", "#flt-part", "#flt-tipo"].forEach(id => $(id).addEventListener("input", renderReg));
+$("#reg-abrir").addEventListener("click", () => { S.regOpen = {}; RECS.forEach(r => { S.regOpen[canonObra(r.obra) || "—"] = true; }); renderReg(); });
+$("#reg-cerrar").addEventListener("click", () => { S.regOpen = {}; renderReg(); });
 async function upd(id, patch, setter = regStatus) { if (ES_CON && !S.editPermitida) { setter("err", "Tu acceso es de solo consulta."); return false; } if (!db) return false; try { await db.doc("estimaciones/" + id).update(patch); return true; } catch (e) { setter("err", "No se guardó el cambio: " + (e.message || e.code)); return false; } }
 async function removeRec(r) { if (ES_CON) return;
   if (!db) return;
