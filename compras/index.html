@@ -413,6 +413,9 @@ class Component extends DCLogic {
             catch (e) { this.setState({ flash: 'No se pudo subir el comprobante de ' + r.oc + ': ' + (e.message || e) + '. El pago no se registró.', flashPagar: false, undo: null }); return; } }
           this.upd(id, Object.assign({ fechaPago: fp, banco: bk, pagoRegistro: hoyS, pagoRegistroPor: this.state.userEmail || '' }, comp ? { comprobante: comp } : {}));
           fl(r.oc + ' pagada el ' + this.fd(fp) + ' con ' + bk + ' · pagó ' + this.PAGA[bk] + (comp ? ' · comprobante guardado' : ' · sin comprobante (súbelo después)') + '. Cuenta en la semana de esa fecha.');
+          /* ¿con este pago quedó completo el lote? → aviso con «Generar comprobación» (solo el dueño) */
+          if (r.lote && this.state.esDueno) { const delLote = (this.state.rows || []).filter(x => x.lote === r.lote && x.estatus !== 'CANCELADO'); const pend = delLote.filter(x => x.id !== id && !x.fechaPago);
+            if (!pend.length && delLote.length) this.setState({ flashLote: { lote: r.lote, n: delLote.length, obra: r.obra } }); }
         })();
       },
       pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '',
@@ -589,11 +592,14 @@ class Component extends DCLogic {
     const selList = validados.filter(r => r.sel);
     const liberar = () => {
       if (!esDir || !selList.length) return;
-      const d = new Date(), lote = 'L' + hoy.replace(/-/g, '').slice(2) + '-' + this.pad(d.getHours()) + this.pad(d.getMinutes());
+      /* un lote POR OBRA (se paga por obra y la comprobación sale igual por obra): L261218-1136-GP42 */
+      const d = new Date(), base = 'L' + hoy.replace(/-/g, '').slice(2) + '-' + this.pad(d.getHours()) + this.pad(d.getMinutes());
       const obrasL = Array.from(new Set(selList.map(r => r.obra))).sort();
-      selList.forEach(r => this.upd(r.id, { estatus: 'AUTORIZADO', fechaLib: hoy, lote, libero: st.userEmail || '' }));
-      this.setState({ selLib: {}, ordenLote: lote, ordenObras: [], filtroVista: 'pagar', report: 'orden', copiado: '', undo: null,
-        flash: selList.length + ' OCs liberadas para pago · lote ' + lote + ' (' + obrasL.join(', ') + '). Contabilidad ya las ve en «Liberado · por pagar».', flashPagar: false });
+      const cod = o => String(o || 'SIN OBRA').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'OBRA';
+      const loteDe = {}; obrasL.forEach(o => { loteDe[o] = base + '-' + cod(o); });
+      selList.forEach(r => this.upd(r.id, { estatus: 'AUTORIZADO', fechaLib: hoy, lote: loteDe[r.obra], libero: st.userEmail || '' }));
+      this.setState({ selLib: {}, ordenLote: obrasL.length === 1 ? loteDe[obrasL[0]] : '', ordenObras: obrasL.length === 1 ? [] : obrasL, filtroVista: 'pagar', report: 'orden', copiado: '', undo: null,
+        flash: selList.length + ' OCs liberadas para pago · ' + (obrasL.length === 1 ? 'lote ' + loteDe[obrasL[0]] : obrasL.length + ' lotes, uno por obra: ' + obrasL.map(o => loteDe[o]).join(', ')) + '. Contabilidad ya las ve en «Liberado · por pagar».', flashPagar: false });
     };
     // liberado por pagar: filtro por obras y lote para la orden de pago
     const ppObrasAll = Array.from(new Set(porPagar.map(r => r.obra))).sort();
@@ -989,7 +995,11 @@ class Component extends DCLogic {
           cuentas: esSan ? [{ k: 'SANTANDER', label: 'Santander ····8024 · Desarrollo e Ingeniería Casyco', match: r => r.banco === 'SANTANDER' }, { k: 'SANTANDER 3952', label: 'Santander ····3952 · Casyco Santander', match: r => r.banco === 'SANTANDER 3952' }]
             : [{ k: BKN, label: bkNombre, match: r => r.banco === BKN }],
           rows: rows.filter(r => r.bucket === 'PAGADO'), upd: (id, p) => this.upd(id, p), fd: d => this.fd(d), money: v => this.money(v), bancoTxt: b => b === 'SANTANDER' ? 'Santander 8024' : b === 'SANTANDER 3952' ? 'Santander 3952' : b }); },
-      compMount: el => { if (el && window.CyBancos) window.CyBancos.recibidas(el, { sb, fd: d => this.fd(d), money: v => this.money(v) }); },
+      compMount: el => { if (!el || !window.CyBancos) return;
+        let a = el.querySelector('.cy-lp'), b = el.querySelector('.cy-rec'); if (!b) { a = document.createElement('div'); a.className = 'cy-lp'; a.style.marginBottom = '28px'; b = document.createElement('div'); b.className = 'cy-rec'; el.replaceChildren(a, b); }
+        if (st.esDueno && window.CyBancos.lotesPagados) window.CyBancos.lotesPagados(a, { sb, rows: rows.filter(r => r.lote && (r.bucket === 'PAGADO' || r.bucket === 'POR_PAGAR')), esDueno: true, quien: st.quien || 'Direccion', puedeEditar: true,
+          upd: (id, p) => this.upd(id, p), fd: d => this.fd(d), money: v => this.money(v), bancoTxt: b2 => b2 }); else a.replaceChildren();
+        window.CyBancos.recibidas(b, { sb, fd: d => this.fd(d), money: v => this.money(v) }); },
       persMount: el => { if (!el || !window.CyBancos) return;
         window.CyBancos.montar(el, { sb, clave: 'personal', titulo: 'Cuentas personales', depositos: false, puedeEditar: ['direccion', 'contabilidad'].indexOf(st.rol) >= 0, esDueno: !!st.esDueno, quien: st.quien || 'Direccion',
           cuentas: this.CTAS_PERS.map(c => ({ k: c.k, label: c.label, match: r => r.banco === c.k })),
@@ -1081,7 +1091,12 @@ class Component extends DCLogic {
       irLib: () => this.setState({ tab: 'filtro', filtroVista: 'liberar', flash: '', report: null }), hoyIso: hoy,
       vAutStyle: 'min-height:40px;padding:0 14px;border:none;border-radius:6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;' + (vista === 'autorizar' ? 'background:#15171C;color:#FFFFFF' : 'background:transparent;color:#15171C'),
       vPagStyle: 'min-height:40px;padding:0 14px;border:none;border-radius:6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;' + (vista === 'pagar' ? 'background:#15171C;color:#FFFFFF' : 'background:transparent;color:#15171C'),
-      hasFlash: !!st.flash, flash: st.flash, flashVerPagar: !!st.flashPagar, cerrarFlash: () => this.setState({ flash: '', undo: null }),
+      hasFlash: !!st.flash, flash: st.flash, flashVerPagar: !!st.flashPagar, cerrarFlash: () => this.setState({ flash: '', undo: null, flashLote: null }),
+      hasFlashLote: !!(st.flashLote && st.esDueno && window.CyBancos && window.CyBancos.generarLote), flashLoteTxt: st.flashLote ? '✅ Lote ' + st.flashLote.lote + ' pagado completo (' + st.flashLote.n + ' de ' + st.flashLote.n + ')' : '',
+      genFlashLote: async (ev) => { const fl0 = st.flashLote; if (!fl0) return; const btn = ev && ev.currentTarget; if (btn) { btn.disabled = true; btn.textContent = 'Generando…'; }
+        const L = (this.state.rows || []).filter(x => x.lote === fl0.lote && x.fechaPago);
+        const ok = await window.CyBancos.generarLote({ sb, money: v => this.money(v), fd: d => this.fd(d), quien: st.quien || 'Direccion' }, fl0.lote, L);
+        this.setState({ flashLote: null, flash: ok ? 'Comprobación del lote ' + fl0.lote + ' generada y enviada a Compras.' : this.state.flash }); },
       hasUndo: !!(st.undo && st.flash), deshacer: () => { const u = st.undo; if (!u) return; this.upd(u.id, u.prev); this.setState({ flash: 'Se deshizo el último cambio de ' + u.oc + '.', flashPagar: false, undo: null }); },
       buscar: st.buscar, onBuscar: (e) => this.setState({ buscar: e.target.value }),
       queue, queueN: queue.length, queueEmpty: queue.length === 0, queueTotalTxt: this.money(sum(queue)),
@@ -1237,7 +1252,7 @@ ${(v.reviewers || []).map((rv) => html`
 ${v.hasFlash ? html`
 <div role="status" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #DCEFE4; color: #14532D; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600">
 <span>${v.flash}</span>
-<span style="display: flex; gap: 8px">${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
+<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
 </div>
 ` : null}
 ${v.isVistaAut ? html`
@@ -1425,7 +1440,7 @@ ${(v.byObra || []).map((d) => html`
 ${v.hasFlash ? html`
 <div role="status" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #DCEFE4; color: #14532D; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600">
 <span>${v.flash}</span>
-<span style="display: flex; gap: 8px">${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
+<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
 </div>
 ` : null}
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
@@ -1433,22 +1448,26 @@ ${(v.finChips || []).map((c) => html`
 <button type="button" onClick="${c.go}" style="${c.style}">${c.label} <span style="font-family: 'IBM Plex Mono', monospace">(${c.n})</span></button>
 `)}
 </div>
-<div style="overflow-x: auto; max-height: 65vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px">
-<table class="t">
+<style>#fin-det td{padding:6px 8px;vertical-align:top;font-size:13px;line-height:1.3}#fin-det th{padding:6px 8px}#fin-det td.oc{width:1%;white-space:nowrap}#fin-det td.txt{max-width:200px}
+#fin-det td.st{white-space:nowrap}#fin-det td.st>div{display:inline-flex!important;flex-wrap:nowrap!important;vertical-align:middle;margin:0 0 0 4px!important;gap:4px!important}#fin-det td.st button{min-height:24px!important;padding:0 8px!important;font-size:11.5px!important}#fin-det td.st span{font-size:11px}
+#fin-det .notas{max-width:260px;min-width:140px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#33363C;cursor:help}
+#fin-det td.acc button{min-height:28px!important}</style>
+<div style="overflow-x: auto; max-height: 72vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px">
+<table class="t" id="fin-det">
 <thead><tr><th>OC</th><th>Obra</th><th>División</th><th>Proveedor</th><th>Solicita</th><th style="text-align: right">Monto</th><th>Estatus</th><th>Enviada</th><th>Autorizada</th><th>Pagada</th><th>Cuenta · pagó</th><th>Notas</th><th>Acción</th></tr></thead>
 <tbody>
 ${(v.detail || []).map((r) => html`
 <tr>
-<td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
-<td>${r.obra}</td><td>${r.division}</td><td>${r.proveedor}</td><td>${r.solicita}</td>
+<td class="oc" style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
+<td class="txt">${r.obra}</td><td>${r.division === 'HOTELERIA' ? 'Hotelería' : r.division === 'INDUSTRIAL' ? 'Industrial' : r.division}</td><td class="txt">${r.proveedor}</td><td class="txt">${r.solicita}</td>
 <td class="n">${r.montoTxt}</td>
-<td><span style="${r.chipStyle}">${r.chipLabel}</span>${v.chatHtml(r, false)}</td>
+<td class="st"><span style="${r.chipStyle}">${r.chipLabel}</span>${v.chatHtml(r, false)}</td>
 <td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${r.fcTxt}</td>
 <td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${r.faTxt}</td>
 <td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${r.fpTxt}</td>
 <td style="white-space: nowrap">${r.cuentaTxt}</td>
-<td style="font-size: 13px; color: #33363C; min-width: 180px">${r.notasAll}</td>
-<td>${r.puedeActuar ? html`<div style="display: flex; flex-direction: column; gap: 4px; min-width: 150px">
+<td><div class="notas" title="${typeof r.notasAll === 'string' ? r.notasAll : ''}">${r.notasAll}</div></td>
+<td class="acc">${r.puedeActuar ? html`<div style="display: flex; flex-direction: column; gap: 4px; min-width: 130px">
 <button type="button" onClick="${r.onAut}" style="min-height: 32px; padding: 0 10px; border: none; border-radius: 5px; background: #1F6F43; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">Autorizar</button>
 ${r.puedeRegresar ? html`<button type="button" onClick="${r.onRegresar}" style="min-height: 32px; padding: 0 10px; border: 1px solid #B9B7AF; border-radius: 5px; background: #FFFFFF; color: #15171C; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap">${r.regresarTxt}</button>` : null}
 </div>` : null}${r.puedeCorregirPago ? html`<button type="button" onClick="${r.onCorregirPago}" style="min-height: 32px; padding: 0 10px; border: 1px solid #8A5A10; border-radius: 5px; background: #FFF8E8; color: #7A4A00; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap">✏️ Corregir pago</button>` : null}${r.correccionTxt ? html`<div style="font-size: 11px; color: #8A5A10; margin-top: 2px">${r.correccionTxt}</div>` : null}</td>
@@ -1575,7 +1594,7 @@ ${(v.ordenGrupos || []).map((g) => html`
 <thead><tr><th>OC</th><th>Proveedor</th><th>Razón social</th><th>Banco</th><th>CLABE</th><th>Lote</th><th style="text-align: right">Monto</th><th>Pagado (fecha · cuenta)</th></tr></thead>
 <tbody>
 ${(g.items || []).map((r) => html`
-<tr><td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td><td>${r.proveedor}${v.refHtml(r.proveedor)}${r.incompleto ? html`<br /><span style="font-size: 11px; color: #9F1D12; font-weight: 600">${r.faltaTxt}</span>` : null}</td><td style="font-size: 12px">${r.razon}</td><td style="font-size: 12px">${r.bancoProv}</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap">${r.clabeProv}</td><td style="font-size: 12px">${r.loteTxt}</td><td class="n">${r.montoTxt}</td><td style="min-width: 130px; border-bottom: 1px solid #B9B7AF"></td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td><td>${r.proveedor}${v.refHtml(r.proveedor)}${r.incompleto ? html`<br /><span style="font-size: 11px; color: #9F1D12; font-weight: 600">${r.faltaTxt}</span>` : null}</td><td style="font-size: 12px">${r.razon}</td><td style="font-size: 12px">${r.bancoProv}</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap">${r.clabeProv}</td><td style="font-size: 12px; white-space: nowrap">${r.loteTxt}</td><td class="n">${r.montoTxt}</td><td style="min-width: 130px; border-bottom: 1px solid #B9B7AF"></td></tr>
 `)}
 </tbody>
 <tfoot><tr><td colspan="6">Total ${g.name} · ${g.n} OCs</td><td class="n">${g.totalTxt}</td><td></td></tr></tfoot>

@@ -67,7 +67,7 @@ async function pdfComprobacion(o, lote, L) {
   const fp = "Fecha de pago", fv = o.fd(fPago); pg.drawText(fp, { x: W - M - F.widthOfTextAtSize(fp, 7.5), y, size: 7.5, font: F, color: mut }); pg.drawText(T(fv), { x: W - M - B.widthOfTextAtSize(T(fv), 11), y: y - 16, size: 11, font: B, color: ink });
   y -= 36; pg.drawRectangle({ x: M, y: y - 2, width: W - 2 * M, height: 2.5, color: navy }); y -= 14;
   /* cajas de datos */
-  const cajas = [["CUENTA", cuentas], ["OCS EN EL LOTE", String(Ls.length)], ["TOTAL DEL LOTE", o.money(total)], ["COMPROBANTES", `${conC.length} de ${Ls.length}` + (conC.length === Ls.length ? "  OK" : "")]];
+  const cajas = [["CUENTA", cuentas], [Array.from(new Set(Ls.map(r => r.obra))).length === 1 ? "OBRA · OCS" : "OCS EN EL LOTE", (Array.from(new Set(Ls.map(r => r.obra))).length === 1 ? (Ls[0].obra || "") + " · " : "") + Ls.length], ["TOTAL DEL LOTE", o.money(total)], ["COMPROBANTES", `${conC.length} de ${Ls.length}` + (conC.length === Ls.length ? "  OK" : "")]];
   const cw = (W - 2 * M) / 4; pg.drawRectangle({ x: M, y: y - 34, width: W - 2 * M, height: 34, borderColor: lin, borderWidth: .8 });
   cajas.forEach(([k, v], i) => { const x = M + i * cw; if (i) pg.drawLine({ start: { x, y }, end: { x, y: y - 34 }, thickness: .5, color: lin });
     pg.drawText(k, { x: x + 6, y: y - 11, size: 6.5, font: F, color: mut }); const zz = B.widthOfTextAtSize(T(v), 10) > cw - 10 ? 8.5 : 10; pg.drawText(fit(v, cw - 10, B, zz), { x: x + 6, y: y - 26, size: zz, font: B, color: i === 3 && conC.length < Ls.length ? rojo : ink }); });
@@ -117,18 +117,64 @@ async function pdfComprobacion(o, lote, L) {
 /* índice de comprobaciones enviadas (docs config/comprobaciones) */
 async function leerComp(sb) { try { const c = await sb.from("docs").select("data").eq("coleccion", "config").eq("id", "comprobaciones").maybeSingle(); return ((c.data && c.data.data) || {}).lista || []; } catch (e) { return []; } }
 let COMP = null;
+/* clave de obra para el nombre del lote (igual que en el Filtro): L261218-1206-GP42 */
+const codObra = o => String(o || "SIN OBRA").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "OBRA";
+/* la comprobación siempre sale POR OBRA: si un lote viejo mezcla obras, se genera una por cada obra */
+const partesLote = (lote, L) => { const obras = Array.from(new Set(L.map(r => r.obra || ""))).sort();
+  return obras.length <= 1 ? [{ lote, obra: obras[0] || "", L }] : obras.map(ob => ({ lote: lote + "-" + codObra(ob), obra: ob, L: L.filter(r => (r.obra || "") === ob) })); };
+const envDe = lote => (COMP || []).filter(c => c.lote === lote || String(c.lote || "").indexOf(lote + "-") === 0);
+async function generarUno(o, lote, L) {
+  const blob = await pdfComprobacion(o, lote, L), nombre = "Comprobacion_" + lote + ".pdf";
+  const meta = await window.CyPago.subir(o.sb, "COMPROBACIONES-" + lote, new File([blob], nombre, { type: "application/pdf" }));
+  const ahora = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+  const reg = Object.assign(meta, { lote, fecha: ahora, por: o.quien || "", cuenta: Array.from(new Set(L.map(r => bancoLargo(r.banco)))).join(" / "), fechaPago: L.map(r => r.fechaPago).sort()[0] || "", n: L.length, total: r2(L.reduce((a, r) => a + r.monto, 0)), obras: Array.from(new Set(L.map(r => r.obra))) });
+  const lista = (await leerComp(o.sb)).filter(x => x.lote !== lote); lista.unshift(reg);
+  const { error } = await o.sb.from("docs").upsert({ coleccion: "config", id: "comprobaciones", data: { lista: lista.slice(0, 300) } }, { onConflict: "coleccion,id" }); if (error) throw error;
+  COMP = lista; return { blob, nombre, lote };
+}
 async function generar(o, lote, L, btn) {
   const t0 = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "Generando…"; }
-  try {
-    const blob = await pdfComprobacion(o, lote, L), nombre = "Comprobacion_" + lote + ".pdf";
-    const meta = await window.CyPago.subir(o.sb, "COMPROBACIONES-" + lote, new File([blob], nombre, { type: "application/pdf" }));
-    const ahora = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
-    const reg = Object.assign(meta, { lote, fecha: ahora, por: o.quien || "", cuenta: Array.from(new Set(L.map(r => bancoLargo(r.banco)))).join(" / "), fechaPago: L.map(r => r.fechaPago).sort()[0] || "", n: L.length, total: r2(L.reduce((a, r) => a + r.monto, 0)), obras: Array.from(new Set(L.map(r => r.obra))) });
-    const lista = (await leerComp(o.sb)).filter(x => x.lote !== lote); lista.unshift(reg);
-    const { error } = await o.sb.from("docs").upsert({ coleccion: "config", id: "comprobaciones", data: { lista: lista.slice(0, 300) } }, { onConflict: "coleccion,id" }); if (error) throw error;
-    COMP = lista; await window.CyPago.ver(blob, nombre);
+  try { const P = partesLote(lote, L), hechos = [];
+    for (const x of P) hechos.push(await generarUno(o, x.lote, x.L));
+    if (hechos.length > 1) alert("Este lote tenía " + hechos.length + " obras: se generó una comprobación por obra (" + hechos.map(x => x.lote).join(", ") + "). Se abre la primera; las demás están en «Lotes pagados».");
+    await window.CyPago.ver(hechos[0].blob, hechos[0].nombre);
   } finally { if (btn) { btn.disabled = false; btn.textContent = t0; } }
 }
+/* ===== Filtro de autorización (Dirección): lotes pagados, del más reciente al más viejo, con su comprobación por obra ===== */
+function lotesPagados(el, o) {
+  if (!el) return;
+  if (!COMP) { el.replaceChildren(h("p", { style: "color:#5B5F68" }, "Cargando lotes…")); leerComp(o.sb).then(l => { COMP = l; lotesPagados(el, o); }); return; }
+  const s = ST.__lp = ST.__lp || { todos: false };
+  const lim = new Date(Date.now() - (s.todos ? 3650 : 30) * 864e5).toISOString().slice(0, 10);
+  const G = {}; (o.rows || []).filter(r => r.lote).forEach(r => { (G[r.lote] = G[r.lote] || []).push(r); });
+  const filas = [];
+  Object.entries(G).forEach(([lote, Lall]) => { partesLote(lote, Lall).forEach(x => {
+    const pag = x.L.filter(r => r.fechaPago), f = pag.map(r => r.fechaPago).sort().pop() || "";
+    if (!pag.length || f < lim) return;
+    filas.push({ lote: x.lote, base: lote, obra: x.obra, L: x.L, pag, f, nComp: pag.filter(r => r.comprobante).length, completo: pag.length === x.L.length, env: (COMP || []).find(c => c.lote === x.lote) }); }); });
+  filas.sort((a, b) => b.f.localeCompare(a.f) || b.lote.localeCompare(a.lote));
+  const M = o.money, cuerpo = filas.length ? filas.map(x => {
+    const subir = h("input", { type: "file", accept: ".pdf,application/pdf", hidden: true, onchange: async e => { const fl = e.target.files[0]; if (!fl) return;
+      try { const meta = Object.assign(await window.CyPago.subir(o.sb, x.lote, fl), { fecha: new Date().toISOString().slice(0, 10), deLote: x.base }); for (const r of x.pag) if (!r.comprobante) await o.upd(r.id, { comprobante: meta }); }
+      catch (err) { alert("No se pudo subir: " + (err.message || err)); } } });
+    const acc = [];
+    if (x.completo && x.nComp === x.pag.length) acc.push(h("button", { type: "button", style: x.env ? BTN : BTNG, onclick: ev => generar(o, x.lote, x.pag, ev.currentTarget).then(() => lotesPagados(el, o)).catch(er => alert("No se pudo generar: " + (er.message || er))) }, x.env ? "🔄 Regenerar" : "🧾 Generar comprobación"), " ");
+    if (x.env) acc.push(h("button", { type: "button", style: BTN, onclick: () => window.CyPago.abrir(o.sb, x.env).catch(er => alert(er.message || er)) }, "👁 Ver"), " ", h("span", { style: "font-size:11px;color:#14532D;font-weight:700", text: "✔ enviada " + o.fd(String(x.env.fecha).slice(0, 10)) }));
+    if (x.nComp < x.pag.length && o.puedeEditar) acc.push(h("button", { type: "button", style: BTN, title: "Un solo comprobante del banco para las OCs que no lo tienen", onclick: () => subir.click() }, "⬆ Comprobante del lote"), subir);
+    if (!x.completo) acc.push(h("span", { style: "font-size:12px;color:#7A4A00", text: "Faltan " + (x.L.length - x.pag.length) + " OC por pagar" }));
+    return h("tr", {}, h("td", {}, h("b", { style: "font-family:'IBM Plex Mono',monospace;white-space:nowrap", text: x.lote })), h("td", { text: x.obra }), h("td", { style: "white-space:nowrap", text: o.fd(x.f) }),
+      h("td", { class: "n", text: x.pag.length + (x.completo ? "" : " de " + x.L.length) }), h("td", { class: "n", text: M(r2(x.pag.reduce((a, r) => a + r.monto, 0))) }),
+      h("td", {}, h("span", { style: "display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;" + (x.nComp === x.pag.length ? "background:#E0EEE5;color:#14532D" : "background:#FFF3D6;color:#7A4A00"), text: x.nComp + "/" + x.pag.length })),
+      h("td", { style: "white-space:nowrap" }, ...acc)); }) : [h("tr", {}, h("td", { colspan: "7", style: "color:#5B5F68", text: "Sin lotes pagados en los últimos 30 días." }))];
+  el.replaceChildren(h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px" }, h("h3", { style: "margin:0;font-size:17px", text: "🧾 Lotes pagados · comprobación por obra" }),
+      h("span", { style: "font-size:13px;color:#5B5F68", text: "Lo más reciente arriba. Al generarla, Compras la recibe sola." }),
+      h("button", { type: "button", style: BTN, onclick: () => { s.todos = !s.todos; lotesPagados(el, o); } }, s.todos ? "Ver solo 30 días" : "Ver todos")),
+    h("div", { style: "background:#fff;border:1px solid #DDDBD4;border-radius:8px;overflow:auto;max-height:420px" }, h("table", { class: "t tc" },
+      h("thead", {}, h("tr", {}, ...["Lote", "Obra", "Pagado", "OCs", "Total", "Comprob.", ""].map((t, i) => h("th", { style: i === 3 || i === 4 ? "text-align:right" : "", text: t })))),
+      h("tbody", {}, ...cuerpo))));
+}
+/* desde el aviso al terminar de pagar un lote */
+async function generarLote(o, lote, L) { try { await generar(o, lote, L.filter(r => r.fechaPago), null); return true; } catch (e) { alert("No se pudo generar: " + (e.message || e)); return false; } }
 /* Compras / Contabilidad: comprobaciones que Dirección ya generó */
 function recibidas(el, o) {
   if (!el) return;
@@ -188,9 +234,11 @@ function montar(el, o) {
     ...deps.map(d => ({ t: "dep", d, fecha: d.fecha, monto: d.monto }))].sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.t === "dep" ? -1 : 1));
   const nAnt = items.filter(it => it.fecha < ini).length;
   const vis = s.verAnt ? items : items.filter(it => it.fecha >= ini);
-  let run = saldoIni; const filas = [];
-  if (o.depositos) filas.push(h("tr", {}, h("td", { text: o.fd(ini) }), h("td", {}, h("b", { text: "Saldo inicial" })), h("td"), h("td"), h("td"), h("td", { class: "n", style: "font-weight:700", text: M(saldoIni) }), h("td")));
-  vis.forEach(it => {
+  let run = saldoIni; const ini0 = [];
+  if (o.depositos) ini0.push(h("tr", {}, h("td", { text: o.fd(ini) }), h("td", {}, h("b", { text: "Saldo inicial" })), h("td"), h("td"), h("td"), h("td", { class: "n", style: "font-weight:700", text: M(saldoIni) }), h("td")));
+  /* cada movimiento es un grupo de renglones; se muestran del MÁS RECIENTE (arriba) al más viejo (abajo) */
+  const gruposMov = []; let filas = [];
+  vis.forEach(it => { filas = []; gruposMov.push(filas);
     const cuenta = it.fecha >= ini; if (cuenta && o.depositos) run = r2(run + (it.t === "dep" ? it.monto : -it.monto));
     const sTxt = o.depositos ? (cuenta ? M(run) : "antes del inicio") : "";
     if (it.t === "dep") { filas.push(h("tr", { style: "background:#EEF7EE" }, h("td", { text: o.fd(it.fecha) }), h("td", {}, h("b", { text: "Depósito cliente" }), " · " + it.d.desc + (it.d.factura ? " · factura " + it.d.factura : "")), h("td", { text: it.d.obra }), h("td", { class: "n", style: "color:#1F6B3F", text: "+" + M(it.monto) }), h("td"), h("td", { class: "n", text: sTxt }), h("td"))); return; }
@@ -204,9 +252,10 @@ function montar(el, o) {
         h("td", { style: "white-space:nowrap" }, h("button", { type: "button", style: "border:0;background:none;font:inherit;cursor:pointer;color:#1d2c6e", onclick: () => { s.abiertos[it.k] = !s.abiertos[it.k]; montar(el, o); } }, (ab ? "▾ " : "▸ ") + it.k)),
         h("td", {}, `Lote · ${it.L.length} OC${it.L.length === 1 ? "" : "s"} `, h("span", { style: "display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;" + (nComp === it.L.length ? "background:#E0EEE5;color:#14532D" : "background:#FFF3D6;color:#7A4A00"), text: `comprobantes ${nComp}/${it.L.length}` })),
         h("td", { text: obras.length === 1 ? obras[0] : obras.length + " obras" }), h("td"), h("td", { class: "n", style: "color:#9F1D12", text: "−" + M(it.monto) }), h("td", { class: "n", text: sTxt }),
-        h("td", { style: "white-space:nowrap" }, ...(() => { const env = (COMP || []).find(c => c.lote === it.k); const out = [];
+        h("td", { style: "white-space:nowrap" }, ...(() => { const envs = envDe(it.k), env = envs[0]; const out = [];
           if (o.esDueno) out.push(h("button", { type: "button", style: env ? BTN : BTNG, title: "Arma el PDF (relación + comprobantes) y se lo deja a Compras", onclick: e => generar(o, it.k, it.L, e.currentTarget).then(() => montar(el, o)).catch(er => alert("No se pudo generar: " + (er.message || er))) }, env ? "🔄 Regenerar comprobación" : "🧾 Generar comprobación"), " ");
-          if (env) out.push(h("button", { type: "button", style: BTN, onclick: () => window.CyPago.abrir(o.sb, env).catch(er => alert(er.message || er)) }, "👁 Ver"), " ", h("span", { style: "font-size:11px;color:#14532D;font-weight:700", text: "✔ enviada a Compras " + o.fd(String(env.fecha).slice(0, 10)) }), " ");
+          envs.forEach(ev => out.push(h("button", { type: "button", style: BTN, onclick: () => window.CyPago.abrir(o.sb, ev).catch(er => alert(er.message || er)) }, "👁 Ver" + (envs.length > 1 ? " " + ((ev.obras || [])[0] || ev.lote) : "")), " "));
+          if (env) out.push(h("span", { style: "font-size:11px;color:#14532D;font-weight:700", text: "✔ enviada" + (envs.length > 1 ? "s (" + envs.length + ", una por obra)" : "") + " a Compras " + o.fd(String(env.fecha).slice(0, 10)) }), " ");
           return out; })(),
           nComp < it.L.length && o.puedeEditar ? h("button", { type: "button", style: BTN, title: "Un solo comprobante del banco para todo el lote", onclick: () => subir.click() }, "⬆ Comprobante del lote") : null, subir)));
     }
@@ -216,6 +265,7 @@ function montar(el, o) {
       h("td", { text: r.obra }), h("td"), h("td", { class: "n", style: esLote ? "" : "color:#9F1D12", text: (esLote ? "" : "−") + M(r.monto) }), h("td", { class: "n", text: esLote ? "" : sTxt }),
       h("td", {}, r.comprobante ? h("button", { type: "button", style: BTN, onclick: () => window.CyPago.abrir(o.sb, r.comprobante).catch(e => alert(e.message || e)) }, "🧾 Ver" + (r.comprobante.deLote ? " (lote)" : "")) : h("span", { style: "font-size:12px;color:#9F1D12", text: "sin comprobante" })))));
   });
+  filas = [].concat(...gruposMov.reverse(), ini0);
   const tabla = h("div", { style: "background:#fff;border:1px solid #DDDBD4;border-radius:8px;overflow:auto" }, h("table", { class: "t tc" },
     h("thead", {}, h("tr", {}, ...["Fecha · lote", "Concepto", "Obra", "Depósito", "Cargo", o.depositos ? "Saldo" : "", "Comprobante"].map((t, i) => h("th", { style: i >= 3 && i <= 5 ? "text-align:right" : "", text: t })))),
     h("tbody", {}, ...(filas.length ? filas : [h("tr", {}, h("td", { colspan: "7", style: "color:#5B5F68", text: "Sin movimientos con esta cuenta." }))]))));
@@ -223,5 +273,5 @@ function montar(el, o) {
       nAnt ? h("button", { type: "button", style: BTN, onclick: () => { s.verAnt = !s.verAnt; montar(el, o); } }, s.verAnt ? "Ocultar movimientos anteriores al " + o.fd(ini) : "Ver " + nAnt + " movimientos anteriores al " + o.fd(ini)) : null), tabla,
     o.depositos ? h("p", { style: "font-size:12px;color:#5B5F68;margin:8px 0 0", text: "El saldo corre desde el saldo inicial (" + o.fd(ini) + "). Los movimientos anteriores se muestran pero no afectan el saldo. Depósitos = pagos de estimaciones registrados con esta cuenta en Administración de obra." }) : null].filter(Boolean));
 }
-window.CyBancos = { montar, recibidas, recargar: sb => { COMP = null; return cargar(sb, true); } };
+window.CyBancos = { montar, recibidas, lotesPagados, generarLote, recargar: sb => { COMP = null; return cargar(sb, true); } };
 })();

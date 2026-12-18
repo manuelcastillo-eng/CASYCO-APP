@@ -123,6 +123,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:var(--sunk)}
 @media (max-width:760px){.tot{grid-template-columns:auto 130px}.doc .info{grid-template-columns:1fr 1fr}.doc .kp{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.wrap{padding:0 16px 40px}}
 html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible}
+
+#e-acc .auto{font-size:12.5px;color:#5B5F68;align-self:center;margin-left:6px}#e-acc .auto.ok{color:#1F6B3F;font-weight:700}#e-acc .auto.warn{color:#8A5A00}#e-acc .auto.bad{color:#B42318;font-weight:700}
 </style>
 <style id="pg">@page{size:letter portrait;margin:12mm}</style>
 </head>
@@ -375,8 +377,9 @@ function estadoDe(o) {
     if (f.estatus === "AUTORIZADO") return { k: "FILTRO", t: "Liberada · por pagar", c: "fil" };
     if (f.estatus === "VALIDADO") return { k: "FILTRO", t: "Autorizada", c: "fil" };
     return { k: "FILTRO", t: { PENDIENTE: "En filtro · por autorizar", REVISION: "En revisión de Dirección", SIN_PAGO_CLIENTE: "Espera pago del cliente" }[f.estatus] || "En filtro", c: "fil" }; }
-  if (o.estado === "COTIZACION") return { k: "COTIZACION", t: "Cotización solicitada", c: "cot" };
-  return { k: "BORRADOR", t: "Borrador", c: "" };
+  const pr = avancePrecios(o), prT = pr.tot && pr.con < pr.tot ? " · " + pr.con + "/" + pr.tot + " con precio" : "";
+  if (o.estado === "COTIZACION") return { k: "COTIZACION", t: "Cotización solicitada" + prT, c: "cot" };
+  return { k: "BORRADOR", t: "Borrador" + prT, c: "" };
 }
 /* Semáforo: arranca con el color de la prioridad y sube conforme pasan los días contra el plazo (o la fecha requerida en obra).
    Se congela cuando Compras atiende la OC (la manda al filtro) o se cancela. */
@@ -518,7 +521,24 @@ function compradorDefault() { const u = U(S.nombre + " " + S.user.email); return
 function msg(t) { $("#msg").hidden = !t; $("#msg").textContent = t || ""; }
 
 /* ---------- lista ---------- */
-function vista(v) { S.vista = v; $("#v-lista").hidden = v !== "lista"; $("#v-ed").hidden = v !== "ed"; $("#v-rep").hidden = v !== "rep"; $("#v-req").hidden = v !== "req"; $("#v-reqd").hidden = v !== "reqd"; $("#v-cal").hidden = v !== "cal"; $("#v-cmp").hidden = v !== "cmp"; $("#v-cmpd").hidden = v !== "cmpd"; $("#v-mat").hidden = v !== "mat";
+/* ---------- borrador: se guarda solo mientras Compras captura (proveedor, precios…); al filtro solo va completa ---------- */
+const avancePrecios = o => { const L = (o.lineas || []).filter(l => String(l.desc || "").trim() || n(l.pu)); return { tot: L.length, con: L.filter(l => n(l.cant) > 0 && n(l.pu) > 0).length }; };
+let AUTO = { t: null, sucio: false, guardando: false, en: "" };
+const autoEditable = () => S.vista === "ed" && S.ed && editable(S.ed) && ["BORRADOR", "COTIZACION"].includes(S.ed.estado);
+function autoInd(txt, cls) { const el = $("#e-auto"); if (!el) return; el.textContent = txt; el.className = "auto " + (cls || ""); }
+function autoPinta() { if (!S.ed) return; const p = avancePrecios(S.ed);
+  autoInd((AUTO.sucio ? "✏️ Cambios sin guardar…" : AUTO.en ? "💾 Borrador guardado " + AUTO.en : "💾 Borrador") + (p.tot ? " · " + p.con + " de " + p.tot + " renglones con precio" + (p.con < p.tot ? " (faltan " + (p.tot - p.con) + " para mandarla al filtro)" : " ✓ lista para el filtro") : ""), AUTO.sucio ? "warn" : p.tot && p.con === p.tot ? "ok" : ""); }
+function autoGuardar() { if (!autoEditable()) return; AUTO.sucio = true; autoPinta(); clearTimeout(AUTO.t); AUTO.t = setTimeout(autoFlush, 1500); }
+async function autoFlush() { clearTimeout(AUTO.t); if (!AUTO.sucio || AUTO.guardando || !S.ed || !editable(S.ed) || !["BORRADOR", "COTIZACION"].includes(S.ed.estado)) return;
+  AUTO.guardando = true;
+  try { leerForm(); const c = JSON.parse(JSON.stringify(S.ed)); c.lineas = c.lineas.filter(l => String(l.desc || "").trim() || n(l.pu)); await guardar(c);
+    AUTO.sucio = false; AUTO.en = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { autoInd("⚠️ No se pudo guardar el borrador: " + (e.message || e) + ". Da «Guardar borrador».", "bad"); AUTO.guardando = false; return; }
+  AUTO.guardando = false; autoPinta(); }
+window.addEventListener("beforeunload", ev => { if (AUTO.sucio && autoEditable()) { autoFlush(); ev.preventDefault(); ev.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autoFlush(); });
+setTimeout(() => { const v = document.getElementById("v-ed"); if (v) { v.addEventListener("input", ev => { if (ev.target && ev.target.closest && !ev.target.closest("dialog")) autoGuardar(); }); v.addEventListener("change", ev => { if (ev.target && ev.target.closest && !ev.target.closest("dialog") && ev.target.type !== "file") autoGuardar(); }); } }, 0);
+function vista(v) { if (S.vista === "ed" && v !== "ed") autoFlush(); S.vista = v; $("#v-lista").hidden = v !== "lista"; $("#v-ed").hidden = v !== "ed"; $("#v-rep").hidden = v !== "rep"; $("#v-req").hidden = v !== "req"; $("#v-reqd").hidden = v !== "reqd"; $("#v-cal").hidden = v !== "cal"; $("#v-cmp").hidden = v !== "cmp"; $("#v-cmpd").hidden = v !== "cmpd"; $("#v-mat").hidden = v !== "mat";
   pintaMenu(); if (v === "cmp") listaCmp(); if (v === "mat") listaMat();
   if (v === "cal") calendarioCompras();
   if (v === "lista") lista(); if (v === "rep") reportes(); if (v === "req") { listaReq(); cargarReq().then(() => { if (S.vista === "req") listaReq(); }); } window.scrollTo(0, 0); }
@@ -1125,7 +1145,8 @@ function docCmp(c, compacto) {
 
 /* ---------- editor ---------- */
 function abrir(folio, aviso, tipo) {
-  const o = S.ORD.find(x => x.folio === folio); if (!o) return;
+  if (AUTO.sucio) autoFlush();
+  const o = S.ORD.find(x => x.folio === folio); if (!o) return; AUTO.en = ""; AUTO.sucio = false;
   S.ed = JSON.parse(JSON.stringify(o)); vista("ed"); pintarEditor();
   if (aviso) emsg(aviso, tipo || "ok");
 }
@@ -1242,7 +1263,7 @@ function pintarEditor() {
   const A = [];
   if (conReq(o)) A.push(h("button", { type: "button", class: "btn light", onclick: dlgCotizar }, "Solicitud de cotización"));
   A.push(h("button", { type: "button", class: "btn light", onclick: () => imprimir("oc") }, "Ver / imprimir OC"));
-  if (ed && o.estado !== "FILTRO") A.push(h("button", { type: "button", class: "btn light", onclick: () => accion("guardar") }, "Guardar"));
+  if (ed && o.estado !== "FILTRO") A.push(h("button", { type: "button", class: "btn light", title: "Guarda lo que llevas aunque falten precios; puedes volver las veces que necesites", onclick: () => accion("guardar") }, "💾 Guardar borrador"));
   if (ed && o.estado !== "FILTRO") A.push(h("button", { type: "button", class: "btn light", onclick: () => separar(), title: "Pon el proveedor en cada renglón y la app arma una OC por proveedor (sin mandarlas todavía)" }, "Separar por proveedor"));
   if (ed && o.estado === "BORRADOR" && conReq(o)) A.push(h("button", { type: "button", class: "btn", onclick: () => accion("cot") }, "Marcar cotización solicitada"));
   if (ed && o.estado !== "FILTRO") A.push(h("button", { type: "button", class: "btn ok", onclick: () => accion("filtro"), title: "Si los renglones tienen distintos proveedores, se separa en una OC por proveedor y se mandan todas" }, provsDe(o).length > 1 ? "Separar y enviar al filtro (" + provsDe(o).length + " OCs)" : "Enviar al filtro"));
@@ -1250,7 +1271,8 @@ function pintarEditor() {
   if (puedeCapturar() && pendGrupo > 1) A.push(h("button", { type: "button", class: "btn ok", onclick: enviarGrupo, title: "Manda al filtro todas las OCs de esta requisición que estén completas" }, "Enviar las " + pendGrupo + " de la requisición al filtro"));
   if (ed && o.estado === "FILTRO") A.push(h("button", { type: "button", class: "btn ok", onclick: () => accion("filtro"), title: "Actualiza la OC en el filtro; Dirección ve qué cambió" }, porCorregir(o) ? "Mandar corrección al filtro" : "Guardar cambios en el filtro"));
   if (puedeCapturar() && tiposDe(S.rol).includes(tipoDe(o)) && (o.estado === "BORRADOR" || o.estado === "COTIZACION")) A.push(h("button", { type: "button", class: "btn bad", onclick: () => accion("cancelar") }, "Cancelar OC"));
-  $("#e-acc").replaceChildren(...A);
+  $("#e-acc").replaceChildren(...A, ...(ed && ["BORRADOR", "COTIZACION"].includes(o.estado) ? [h("span", { id: "e-auto", class: "auto" })] : []));
+  if (ed && ["BORRADOR", "COTIZACION"].includes(o.estado)) autoPinta();
   const cg = (ocFiltro(o) || {}).corregir;
   if (ed && o.estado === "FILTRO") emsg("Dirección la regresó para corregir" + (cg && cg.motivo ? ": «" + cg.motivo + "»" : "") + ". Haz los cambios y da «Mandar corrección al filtro»; Dirección verá exactamente qué cambió.", "warn");
   if (!ed && e.k !== "CANCELADA") emsg(o.estado === "FILTRO" ? (e.k === "PAGADA" || ["VALIDADO", "AUTORIZADO"].includes((ocFiltro(o) || {}).estatus) ? "OC autorizada: ya no se modifica." : "Esta OC está en el filtro de autorización. Si hay que cambiar algo, Dirección la regresa a Compras desde el filtro.") : "Solo consulta.", "warn");
@@ -1405,14 +1427,16 @@ async function accion(a) {
   try {
     if (a === "cancelar") { if (!(await casycoConfirmar("¿Cancelar la OC " + o.folio + "? El folio queda usado y no se reasigna.", "Cancelar OC"))) return; o.estado = "CANCELADA"; o.cancelada = hoy(); await guardar(o); return vista("lista"); }
     if (a === "filtro" && provsDe(o).length > 1) return separarYEnviar(o);
-    if (a === "filtro") { const e = validarFiltro(o); if (e) return emsg(e, "bad");
+    if (a === "filtro") { const e = validarFiltro(o);
+      if (e) { if (["BORRADOR", "COTIZACION"].includes(o.estado) && o.lineas.length) { try { await guardar(o); AUTO.sucio = false; AUTO.en = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }); autoPinta(); } catch (_) {} }
+        return emsg("No se puede mandar al filtro todavía: " + e + " Lo que llevas quedó guardado como borrador; regresa cuando tengas los precios.", "bad"); }
       const r = await mandarFiltro(o); if (r.sinCambios) return emsg("No hay cambios en material, cantidad, precio, proveedor u obra; la OC del filtro sigue igual.", "warn");
       S.ed = JSON.parse(JSON.stringify(o)); pintarEditor(); await cargarReq();
       return emsg(r.dif.length ? "OC " + o.folio + " actualizada en el filtro. Dirección verá: " + r.dif.join(" · ") : "OC " + o.folio + " en el filtro de autorización por " + M(totales(o).total) + " (" + (totales(o).com ? "con comisión 5 %" : "c/IVA") + "). " + semaforo(o).txt + ".", "ok"); }
     const falta = []; if (!o.comprador) falta.push("comprador"); if (!o.obra) falta.push("obra"); if (!o.lineas.length) falta.push("renglones");
     if (falta.length) return emsg("Falta: " + falta.join(", ") + ".", "bad");
     if (a === "cot") { o.estado = "COTIZACION"; o.fechaCot = hoy(); }
-    await guardar(o); S.ed = JSON.parse(JSON.stringify(o)); pintarEditor();
+    await guardar(o); AUTO.sucio = false; AUTO.en = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }); S.ed = JSON.parse(JSON.stringify(o)); pintarEditor();
     emsg(a === "cot" ? "Marcada como cotización solicitada. Abre «Solicitud de cotización» para mandarla al proveedor." : "Guardado.", "ok");
   } catch (e) { emsg("No se pudo guardar: " + (e.message || e), "bad"); }
 }
