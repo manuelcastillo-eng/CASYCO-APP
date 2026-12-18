@@ -162,6 +162,8 @@ table.asis th.day .dd{display:block;font-size:.66rem;color:var(--muted);letter-s
 .chk-line{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.chk-line input{width:20px;height:20px}
 .cell.NL{background:repeating-linear-gradient(135deg,var(--idle-soft) 0 5px,var(--surface) 5px 10px);color:var(--idle);cursor:not-allowed;font-size:.72rem}
 .cell.off{background:var(--surface-2);color:var(--line);cursor:not-allowed}
+.cell.lock{background:repeating-linear-gradient(135deg,#ECECEA 0 5px,#DADAD6 5px 10px);color:#555;font-size:.8rem}.cell.lock:not(:disabled){cursor:pointer;outline:2px dashed #1E3A8A;outline-offset:-3px}
+.cell.lib{position:relative}.cell .libk{position:absolute;top:-6px;left:-6px;font-size:10px}
 .cell sup{position:absolute;top:1px;right:3px;font-size:.58rem}
 .tk-cap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 #cg-ticket{width:100%;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}#cg-ticket img{width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
@@ -179,6 +181,7 @@ tr.av-hl td{background:#FFF1C2!important;transition:background .4s}
 .legend .cell{width:30px;height:22px;font-size:.72rem;cursor:default}
 .notice{border:1px solid var(--line);border-left:4px solid var(--ink);background:var(--surface);padding:10px 12px;margin-bottom:12px;font-size:.88rem}
 .notice.bad{border-left-color:var(--bad)}
+.notice.ok{border-left-color:#1F6B3F;background:#F1F8F3}.notice.warn{background:#FFF8E6}.notice.bad{background:#FDF1EF}
 .notice b{font-weight:700}
 .sumrow td{background:var(--surface-2);font-weight:600}
 
@@ -376,6 +379,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="f grow"><label for="a-q">Buscar</label><input id="a-q" type="search" placeholder="Nombre o categoría"></div>
       <button class="btn ghost adm" type="button" id="a-rep" hidden>Reporte ejecutivo</button>
     </div>
+    <div id="a-lunes"></div>
     <div id="a-notices"></div>
     <div class="tscroll" id="a-tabla"><table class="t asis"><thead id="a-head"></thead><tbody id="a-body"></tbody></table></div>
     <div id="aq-root" hidden></div>
@@ -479,10 +483,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="qg" id="n-kpis"></div>
     <div id="n-ret"></div>
     <h3>Resumen por obra</h3>
-    <div class="tscroll" style="margin:8px 0 18px"><table class="t"><thead><tr><th>Obra</th><th class="num">Personas</th><th class="num">Días</th><th class="num">Ganado</th><th class="num">Bonos y prést.</th><th class="num">Descuentos</th><th class="num">Fiscal</th><th class="num">Estrategia</th><th class="num">Comisión</th><th class="num">Total a dispersar</th></tr></thead><tbody id="n-obras"></tbody></table></div>
+    <div class="tscroll" style="margin:8px 0 18px"><table class="t"><thead><tr><th>Obra</th><th class="num">Personas</th><th class="num">Días</th><th class="num">Ganado</th><th class="num">Bonos y prést.</th><th class="num">Descuentos</th><th class="num">🧳 Viáticos</th><th class="num">Fiscal</th><th class="num">Estrategia</th><th class="num">Comisión</th><th class="num">Total a dispersar</th></tr></thead><tbody id="n-obras"></tbody></table></div>
     <p class="notice" id="n-caja-line" style="margin-bottom:18px"></p>
     <h3>Detalle por colaborador</h3>
-    <div class="tscroll" style="margin-top:8px"><table class="t"><thead><tr><th>Colaborador</th><th class="num">Días</th><th class="num">H. extra</th><th class="num">Retardos</th><th class="num">Ganado</th><th class="num">Bonos y prést.</th><th class="num">Descuentos</th><th class="num">Total a pagar</th><th class="num">Fiscal</th><th class="num">Estrategia</th><th></th></tr></thead><tbody id="n-det"></tbody></table></div>
+    <div class="tscroll" style="margin-top:8px"><table class="t"><thead><tr><th>Colaborador</th><th class="num">Días</th><th class="num">H. extra</th><th class="num">Retardos</th><th class="num">Ganado</th><th class="num">Bonos y prést.</th><th class="num">Descuentos</th><th class="num">🧳 Viáticos</th><th class="num">Total a pagar</th><th class="num">Fiscal</th><th class="num">Estrategia</th><th></th></tr></thead><tbody id="n-det"></tbody></table></div>
     <p class="hint" style="margin-top:8px" id="n-note"></p>
     <h3 style="margin-top:22px">Bonos, préstamos y descuentos de la semana</h3>
     <p class="hint">Concepto, monto y quién lo registró. Solo RH y dirección.</p>
@@ -1306,10 +1310,14 @@ function rosterFor(obra,mon){return st.emps.filter(e=>e.obraId===obra&&!esQ(e)&&
 function genRosterFor(obra,mon){return st.emps.filter(e=>isGen(e)&&!esQ(e)&&(e.obrasAsignadas||[]).includes(obra)&&activeIn(e,mon)).sort((a,b)=>sortName(a).localeCompare(sortName(b),"es"));}
 function marksOf(empId,src){const w=src==="gen"?st.genWeek:st.week;return(w&&w.marcas&&w.marcas[empId])||{};}
 function fnjWeek(m,skip){let n=0;for(let i=0;i<=SAT;i++){if(i===skip)continue;const x=m["d"+i];if(x&&x.c==="F"&&!x.j)n++;}return n;}
+/* días ANTES de que dieran de alta a la persona en la app: el residente no los puede llenar; solo RH (Sanay, Camila) o Manuel los liberan */
+const altaDia=e=>{const c=String(e.creado||"");if(!c)return"";const d=new Date(c);return isNaN(d)?"":iso(d);};
+const libDe=(e,date)=>(e.liberados||{})[date]||null;
 function cellState(e,i,m){const date=iso(addDays(st.sel.monday,i));
   if(e.fechaIngreso&&date<e.fechaIngreso)return{off:true,why:"Aún no ingresaba"};
   if(e.estado==="baja"&&e.fechaBaja&&date>e.fechaBaja)return{off:true,why:"Dado de baja"};
   if(i===SAT&&!isGen(e)&&!sabOf(st.sel.obra||e.obraId))return{off:true,why:"En esta obra no se labora el sábado"};
+  {const ad=altaDia(e);if(ad&&date<ad&&!libDe(e,date)&&!(m["d"+i]&&m["d"+i].c))return{lock:true,why:"Se dio de alta en la app el "+fmtD(ad)+": este día lo libera RH (Sanay o Camila) o Manuel, con la explicación del residente"};}
   if(i===SAT&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId)){const x=m.d0;if(x&&x.c==="F"&&!(x.j&&x.jus&&x.jus.path))return{nl:true};}return{};}
 /* Cálculo de una fila. onlyOb: cuenta solo días trabajados en esa obra (personal General visto desde una obra). */
 function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{}};
@@ -1328,6 +1336,8 @@ function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{
 function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(e,i,m);
   if(cs.off)return el("button",{class:"cell off",type:"button",disabled:true,title:cs.why,text:"·"});
   if(cs.nl)return el("button",{class:"cell NL",type:"button",disabled:true,title:"Faltó el lunes sin justificante subido: el sábado no labora (regla de esta obra)",text:"NL"});
+  if(cs.lock){const lb=el("button",{class:"cell lock",type:"button",disabled:!(st.isAdmin&&st.canWrite&&editable),title:cs.why+(st.isAdmin?" · clic para liberarlo":""),"aria-label":fullName(e)+", "+DIAS[i]+": bloqueado","text":"🔒"});
+    if(st.isAdmin&&st.canWrite&&editable)lb.addEventListener("click",()=>liberarDia(e,i));return lb;}
   const ob=isGen(e)?x.ob:null;
   if(viewOb&&(x.c==="A"||x.c==="R")&&ob!==viewOb)return el("button",{class:"cell other",type:"button",disabled:true,title:"Trabajó en "+obraName(ob),text:clave(ob)});
   if(viewOb&&x.c==="F")return el("button",{class:"cell other",type:"button",disabled:true,title:"Falta (se registra en General CASYCO)",text:"·"});
@@ -1344,7 +1354,15 @@ function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(
   const qf=x.c==="F"&&(st.avisos||[]).find(a=>a.id==="qf__"+e.id+"__"+iso(addDays(st.sel.monday,i))&&a.estado==="abierto");if(qf)tip+=" · el residente pidió quitarla";
   const b=el("button",{class:"cell "+cls,type:"button",title:tip,"aria-label":fullName(e)+", "+DIAS[i]+": "+tip,disabled:!(editable&&st.canWrite)},txt||"–",
     (x.c==="A"||x.c==="R")&&hx?el("sup",{text:"+"+hx+(x.heB?"⏱":"")}):null,(x.rB||x.sB)&&(x.c==="A"||x.c==="R")?el("sub",{text:"⏱"}):null,(x.c==="A"||x.c==="R")&&x.sal?el("sub",{text:"S"}):null,(x.c==="A"||x.c==="R")&&x.io?el("span",{class:"io",text:"!"}):null,x.c==="F"&&x.j&&x.pag?el("sup",{text:"$"}):null,qf?el("span",{class:"qf",text:"?"}):null,ob&&!viewOb&&(x.c==="A"||x.c==="R")?el("span",{class:"ob",text:clave(ob)}):null);
+  {const lb=libDe(e,iso(addDays(st.sel.monday,i)));if(lb){b.classList.add("lib");b.title="🔓 Liberado por "+(lb.porNombre||"RH")+" el "+fmtD(String(lb.en||"").slice(0,10))+(lb.motivo?": "+lb.motivo:"")+" · "+b.title;b.append(el("span",{class:"libk",text:"🔓"}));}}
   if(editable)b.addEventListener("click",()=>openDay(e,i));return b;}
+/* RH o Manuel liberan un día anterior al alta (queda quién lo autorizó y por qué) */
+async function liberarDia(e,i){if(!(st.isAdmin&&st.canWrite))return;const date=iso(addDays(st.sel.monday,i));
+  const mot=prompt("Liberar el "+DIAS[i]+" "+fmtD(date)+" de "+fullName(e)+".\nSe dio de alta en la app el "+fmtD(altaDia(e))+". Escribe la explicación del residente (queda registrada con tu nombre):","");
+  if(mot===null)return;if(!mot.trim()){toast("Escribe la explicación para liberar el día.");return;}
+  try{await resolveNames([st.uid]);}catch(_){}const reg={por:st.uid||null,porNombre:whoName(st.uid),en:new Date().toISOString(),motivo:mot.trim()};
+  try{await st.db.collection("empleados").doc(e.id).update({liberados:{...(e.liberados||{}),[date]:reg}});logChange(e,"Día liberado",DIAS[i]+" "+fmtD(date)+" · "+obraName(st.sel.obra||e.obraId)+" · "+mot.trim());toast("Día liberado. Ya se puede capturar la asistencia del "+DIAS[i]+".");}
+  catch(x){toast(writeErr(x));}}
 /* resumen del banco de horas de la obra (residente, RH y Dirección) */
 function renderBanco(){const box=$("#a-banco");if(!box)return;box.innerHTML="";const ob=st.sel&&st.sel.obra;if(!ob||!bancoOn(ob))return;
   const L=(st.emps||[]).filter(e=>e.obraId===ob&&(e.estado!=="baja"||((st.banco||{})[e.id]))).map(e=>({e,b:bancoDe(e.id),m:((st.banco||{})[e.id]||{}).movs||{}})).sort((a,b)=>b.b.saldo-a.b.saldo||sortName(a.e).localeCompare(sortName(b.e),"es"));
@@ -1357,8 +1375,37 @@ function renderBanco(){const box=$("#a-banco");if(!box)return;box.innerHTML="";c
     el("p",{class:"hint",text:"Tiempo por tiempo (1 hora = 1 hora). Horas extra guardadas − retardos y salidas cubiertos = saldo de cada colaborador. Tolerancia de retardo: "+(horOf(ob).tolerancia||0)+" min después de la entrada ("+h12(horOf(ob).entrada)+")."}),
     el("div",{class:"tscroll"},el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Colaborador"}),el("th",{class:"num",text:"Acumuladas"}),el("th",{class:"num",text:"Usadas"}),el("th",{class:"num",text:"Saldo"}),el("th",{text:"Últimos movimientos"}))),tb,
       el("tfoot",null,el("tr",{class:"sumrow"},el("td",{text:"Total obra"}),el("td",{class:"num",text:hTxt(T.acum)}),el("td",{class:"num",text:hTxt(T.usa)}),el("td",{class:"num",text:hTxt(T.saldo)}),el("td")))))));}
+/* ---------- Lunes: la lista debe estar completa antes de las 10:00 a.m. ---------- */
+const HORA_LUNES="10:00";
+const hoyLocal=()=>iso(new Date());
+const esLunesHoy=()=>new Date().getDay()===1;
+const pasoHoraLunes=()=>{const d=new Date(),[h,m]=HORA_LUNES.split(":").map(Number);return d.getHours()*60+d.getMinutes()>=h*60+m;};
+/* quién falta de marcar HOY en una obra (lista semanal de esa obra) */
+function faltanHoy(ob,marcas){const mon=mondayOf(new Date()),i=(new Date().getDay()+6)%7;if(i>SAT)return{tot:0,L:[]};
+  const R=rosterFor(ob,mon).filter(e=>{const m=(marcas||{})[e.id]||{};const sv=st.sel.monday;st.sel.monday=mon;const cs=cellState(e,i,m);st.sel.monday=sv;return!(cs.off||cs.nl||cs.lock);});
+  return{tot:R.length,L:R.filter(e=>!(((marcas||{})[e.id]||{})["d"+i]||{}).c)};}
+function pintaLunes(modoQ){const box=$("#a-lunes");if(!box)return;box.innerHTML="";
+  if(modoQ||!esLunesHoy()||!st.sel.obra||st.sel.obra===GEN||iso(st.sel.monday)!==iso(mondayOf(new Date())))return;
+  const F=faltanHoy(st.sel.obra,(st.week||{}).marcas);if(!F.tot)return;const tarde=pasoHoraLunes(),hechos=F.tot-F.L.length;
+  if(!F.L.length){box.append(el("div",{class:"notice ok"},el("b",{text:"✅ Lista del lunes completa · "}),hechos+" de "+F.tot+" colaboradores."));return;}
+  box.append(el("div",{class:"notice "+(tarde?"bad":"warn")},el("b",{text:(tarde?"⏰ Ya pasaron las 10:00 a.m. · ":"📋 Hoy es lunes · ")}),
+    (tarde?"La lista de asistencia ya debía estar completa. ":"La lista de asistencia debe estar completa antes de las 10:00 a.m. ")+"Llevas "+hechos+" de "+F.tot+". Faltan: "+F.L.slice(0,8).map(fullName).join(", ")+(F.L.length>8?" y "+(F.L.length-8)+" más":"")+"."));}
+/* aviso al entrar los lunes (residentes y encargados que pasan lista), una vez al día */
+async function avisoLunes(){if(!esLunesHoy()||st.isAdmin||!st.canWrite||!st.db)return;const k="rh-aviso-lunes-"+(st.uid||"")+"-"+hoyLocal();try{if(localStorage.getItem(k))return;}catch(_){}
+  const obras=st.obras.filter(o=>o.activa!==false&&o.id!==GEN&&obraEstado(o.id)!=="cerrada"&&rosterFor(o.id,mondayOf(new Date())).length);if(!obras.length)return;
+  const mon=iso(mondayOf(new Date())),filas=[];
+  for(const o of obras){let mk={};try{const d=await st.db.collection("semanas").doc(o.id+"__"+mon).get();mk=d.exists?((d.data()||{}).marcas||{}):{};}catch(_){}const F=faltanHoy(o.id,mk);if(F.tot)filas.push({o,F});}
+  if(!filas.length)return;const tarde=pasoHoraLunes();
+  const dlg=el("dialog",{class:"dlg-lunes",style:"max-width:520px;border:0;border-radius:14px;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.3)"});
+  const t=el("div",{style:"padding:18px 20px"},el("h3",{style:"margin:0 0 6px",text:tarde?"⏰ La lista del lunes ya va tarde":"📋 Lunes: carga la lista de asistencia"}),
+    el("p",{style:"margin:0 0 10px",text:"La nómina se carga a la brevedad: la lista de asistencia de hoy debe estar COMPLETA antes de las 10:00 a.m. Así Dirección sabe desde el lunes qué está pasando en cada obra."}),
+    ...filas.map(({o,F})=>el("div",{class:"notice "+(F.L.length?(tarde?"bad":"warn"):"ok"),style:"margin:6px 0"},el("b",{text:obraName(o.id)+": "}),F.L.length?(F.tot-F.L.length)+" de "+F.tot+" con asistencia de hoy · faltan "+F.L.length:"✅ completa ("+F.tot+")")),
+    el("p",{class:"hint",style:"margin:10px 0 0",text:"Si se te pasó dar de alta a alguien, los días antes de su alta quedan bloqueados: llama a RH (Sanay o Camila) o a Manuel para explicar y que los liberen."}));
+  const acc=el("div",{class:"dlg-actions",style:"padding:0 20px 16px"},el("button",{class:"btn",type:"button",text:"Ir a la lista",onclick:()=>{dlg.close();const f=filas.find(x=>x.F.L.length)||filas[0];st.sel.obra=f.o.id;try{localStorage.setItem("rh-obra",f.o.id);}catch(_){}st.sel.monday=mondayOf(new Date());showSheet("asistencia");subWeek();renderAll();}}));
+  dlg.append(t,acc);document.body.append(dlg);dlg.addEventListener("close",()=>{try{localStorage.setItem(k,"1");}catch(_){}dlg.remove();});dlg.showModal();}
 function renderAsis(){
   const modoQ=$("#a-modo").value==="quincenal";$("#a-obra").closest(".f").hidden=modoQ;$("#a-tabla").hidden=modoQ;$("#aq-root").hidden=!modoQ;$("#a-semana-f").hidden=modoQ;$("#a-disp").hidden=modoQ;$("#a-h2").textContent=modoQ?"Lista de asistencia quincenal":"Lista de asistencia semanal";if(!$("#a-p").dataset.sem)$("#a-p").dataset.sem=$("#a-p").textContent;$("#a-p").textContent=modoQ?"Personal de nómina quincenal (residentes, supervisión y gabinete). La llena el residente o encargado de cada obra; de aquí salen las faltas, asistencias y el pago de la quincena.":$("#a-p").dataset.sem;$("#a-rep").hidden=!st.isAdmin||modoQ;
+  pintaLunes(modoQ);
   if(modoQ){$("#a-notices").innerHTML="";$("#a-banco").innerHTML="";if(window.RHQ)window.RHQ.renderAsisQ();return;}
   renderBanco();
   const head=$("#a-head"),body=$("#a-body"),nt=$("#a-notices"),disp=$("#a-disp");head.innerHTML="";body.innerHTML="";nt.innerHTML="";disp.innerHTML="";
@@ -1431,7 +1478,7 @@ async function clearDay(i,btn){if(!btn.dataset.armed){btn.dataset.armed="1";btn.
       logChange(e,"Asistencia",DIAS[i]+" "+fmtD(fecha)+" · "+obraName(st.sel.obra)+": "+markTxt(x,isGen(e))+" → sin registro (borrado del día completo)");}
     toast("Se quitaron "+hit.length+" registros del "+DIAS[i]+" "+fmtD(fecha)+".");}catch(x){toast(writeErr(x));}}
 async function allA(i){const mon=st.sel.monday;const patch={};let n=0,skip=0;
-  rosterFor(st.sel.obra,mon).forEach(e=>{const m=marksOf(e.id,"own");const cs=cellState(e,i,m);if(cs.off||cs.nl)return;if(m["d"+i]&&m["d"+i].c)return;
+  rosterFor(st.sel.obra,mon).forEach(e=>{const m=marksOf(e.id,"own");const cs=cellState(e,i,m);if(cs.off||cs.nl||cs.lock)return;if(m["d"+i]&&m["d"+i].c)return;
     if(isGen(e)){const ob=defaultOb(e,m,i);if(!ob){skip++;return;}patch[e.id]={["d"+i]:{c:"A",ob}};}else patch[e.id]={["d"+i]:{c:"A"}};n++;});
   if(!n){toast(skip?"Asigna obras a ese personal antes de marcar.":"Todos ya tienen registro ese día.");return;}
   try{await writeWeek(patch);const fch=fmtD(iso(addDays(mon,i)));Object.keys(patch).forEach(id=>{const x=patch[id]["d"+i];logChange({id},"Asistencia",DIAS[i]+" "+fch+" · "+obraName(st.sel.obra)+": sin registro → "+markTxt(x,!!x.ob)+" (marcado con “todos A”)");});toast("Asistencia marcada a "+n+" colaboradores el "+DIAS[i]+(st.sel.obra===GEN?" (en su obra del día anterior; cámbiala tocando la celda)":"")+".");}catch(x){toast(writeErr(x));}}
@@ -1904,7 +1951,7 @@ async function openExp(e0){const dlg=$("#dlg-exp"),box=$("#x-body");const e=st.e
       mv.forEach(m=>{const b=el("button",{class:"btn ghost small",type:"button",text:"Eliminar"});b.onclick=()=>borrarMov(m,b,()=>setTimeout(()=>openExp(e),400));
         const via=m.tipo==="viaticos",rec=via&&(m.frecuencia||"unica")!=="unica";
         const fin=rec&&!m.hasta?el("button",{class:"btn ghost small",type:"button",text:"Terminar",title:"Ya no se le darán viáticos a partir de la próxima semana",onclick:async()=>{const h=iso(addDays(mondayOf(new Date()),0));try{await st.db.collection("movimientos").doc(m.id).update({hasta:h});logChange(e,"Viáticos","Se terminan los viáticos "+FREC_V[m.frecuencia]+" de "+money(m.monto)+" (último pago: "+semLbl(parse(h))+")");toast("Viáticos terminados.");setTimeout(()=>openExp(e),400);}catch(x){toast(writeErr(x));}}}):null;
-        tb.append(el("tr",null,el("td",{class:"mono",text:semLbl(parse(m.semana))+(rec?" → "+(m.hasta?semLbl(parse(m.hasta)):"sin fin"):"")}),el("td",{text:TIPOS_M[m.tipo]+(m.aPrestamo?" (abono)":"")+(via?" · "+FREC_V[m.frecuencia||"unica"]+" · fuera de nómina":"")}),el("td",{text:m.concepto||"—"}),el("td",{class:"num",text:(m.tipo==="descuento"?"−":"")+money(m.monto)}),el("td",{class:"num"},fin," ",b)));});
+        tb.append(el("tr",null,el("td",{class:"mono",text:semLbl(parse(m.semana))+(rec?" → "+(m.hasta?semLbl(parse(m.hasta)):"sin fin"):"")}),el("td",{text:TIPOS_M[m.tipo]+(m.aPrestamo?" (abono)":"")+(via?" · "+FREC_V[m.frecuencia||"unica"]+(esQ(e)?" · en nómina quincenal, col. Viáticos":" · en nómina, col. Viáticos"):"")}),el("td",{text:m.concepto||"—"}),el("td",{class:"num",text:(m.tipo==="descuento"?"−":"")+money(m.monto)}),el("td",{class:"num"},fin," ",b)));});
       t.append(tb);sec.append(el("div",{class:"tscroll"},t));}
     else sec.append(el("p",{class:"hint",text:"Sin bonos, préstamos ni descuentos registrados."}));
     box.append(sec);
@@ -2291,7 +2338,14 @@ $("#p-rep").onclick=()=>openReport(repPlant());$("#i-rep").onclick=()=>openRepor
 
 /* Movimientos de nómina (bonos, préstamos, descuentos) — solo RH y dirección */
 const TIPOS_M={bono:"Bono",prestamo:"Préstamo",descuento:"Descuento / abono a préstamo",destajo:"Destajo",viaticos:"Viáticos"};
-/* Viáticos: NO son nómina. Salen en Pagos › otros pagos de cada semana que toque, cargados a la obra del colaborador (indirecto de campo). */
+/* Viáticos: personal de obra → columna «Viáticos» de la nómina semanal (se suman al total y salen en la dispersión).
+   Personal quincenal → columna «Viáticos» de la nómina quincenal. En Centro de costos van al indirecto de campo (SQL 38). */
+function viaCell(r){const td=el("td",{class:"num"});if(!r.via){td.textContent="—";return td;}td.append(el("div",{text:money(r.via)}));
+  if(st.canWrite){const b=el("button",{class:"btn ghost small",type:"button",text:"✖ Quitar",title:"Regresó de la obra: ya no se le dan viáticos desde esta semana"});
+    b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed="1";b.textContent="¿Quitar?";return;}b.disabled=true;const h=iso(addDays(st.nom.monday,-7));
+      try{for(const m of r.vias)await st.db.collection("movimientos").doc(m.id).update({hasta:h});logChange(r.e,"Viáticos","Se quitan los viáticos desde la "+semLbl(st.nom.monday)+" (regresó de la obra)");toast("Viáticos quitados a "+fullName(r.e)+" desde esta semana.");}
+      catch(x){b.disabled=false;toast(writeErr(x));}};td.append(b);}
+  return td;}
 const FREC_V={unica:"una sola vez",semanal:"semanal",quincenal:"quincenal",mensual:"mensual"};
 function viaAplica(m,wk){if(m.tipo!=="viaticos"||wk<m.semana)return false;if(m.hasta&&wk>m.hasta)return false;const f=m.frecuencia||"unica";
   if(f==="unica")return wk===m.semana;if(f==="semanal")return true;
@@ -2306,7 +2360,7 @@ let movEmp=null,movAfter=null;
 function openMov(e,after){movEmp=e;movAfter=after||null;$("#mv-who").textContent=fullName(e)+" · "+empObraTxt(e);$("#mv-tipo").value="bono";$("#mv-monto").value="";$("#mv-concepto").value="";
   $("#mv-fecha").value=iso(st.nom?st.nom.monday:mondayOf(new Date()));$("#mv-frec").value="semanal";$("#mv-hasta").value="";$("#mv-err").hidden=true;updMov();$("#dlg-mov").showModal();}
 function updMov(){const t=$("#mv-tipo").value,via=t==="viaticos";$("#mv-ap-wrap").hidden=t!=="descuento";$("#mv-frec-wrap").hidden=!via;$("#mv-hasta-wrap").hidden=!via||$("#mv-frec").value==="unica";const s=movEmp?saldoPrestamo(movEmp.id):0;$("#mv-saldo").textContent=via?"":"Saldo de préstamo actual: "+money(s);
-  const sl=semLbl(mondayOf(parse($("#mv-fecha").value||iso(new Date()))));$("#mv-sem").textContent=via?"Viáticos "+FREC_V[$("#mv-frec").value]+" desde la "+sl+". No entran a la nómina: salen en Pagos › otros pagos de la semana, cargados a la obra del colaborador (indirecto de campo)."+($("#mv-frec").value==="mensual"?" Mensual = la primera semana de cada mes.":""):"Se aplica en la nómina de la "+sl+".";}
+  const sl=semLbl(mondayOf(parse($("#mv-fecha").value||iso(new Date()))));$("#mv-sem").textContent=via?"Viáticos "+FREC_V[$("#mv-frec").value]+" desde la "+sl+"."+(movEmp&&esQ(movEmp)?" Salen en la nómina quincenal, columna 🧳 Viáticos (semanal = una vez por cada lunes de la quincena). Cuando regrese de la obra, «✖ Quitar» en la nómina quincenal.":" Salen en la nómina semanal, columna 🧳 Viáticos: se suman al total y van en la dispersión de la persona. Cuando regrese de la obra, «✖ Quitar» en la nómina.")+($("#mv-frec").value==="mensual"?" Mensual = la primera semana de cada mes.":""):"Se aplica en la nómina de la "+sl+".";}
 $("#mv-tipo").addEventListener("change",updMov);$("#mv-frec").addEventListener("change",updMov);$("#mv-fecha").addEventListener("input",updMov);$("#mv-cancel").onclick=()=>$("#dlg-mov").close();
 $("#form-mov").addEventListener("submit",async ev=>{ev.preventDefault();const e=movEmp;if(!e)return;const err=$("#mv-err");
   const d={empId:e.id,tipo:$("#mv-tipo").value,monto:Math.round(Number($("#mv-monto").value)*100)/100,concepto:$("#mv-concepto").value.trim(),semana:iso(mondayOf(parse($("#mv-fecha").value||iso(new Date())))),aPrestamo:$("#mv-tipo").value==="descuento"&&$("#mv-ap").checked};
@@ -2332,23 +2386,25 @@ function calcNomina(wk){const per={};
     const P=per[id]=per[id]||{e,obras:{}};for(const k in r.porObra){const ob=w.obraId===GEN?k:w.obraId;const p=r.porObra[k];const o=P.obras[ob]=P.obras[ob]||{dias:0,he:0,desc:0,imp:0};o.dias+=p.dias;o.he+=p.he;o.desc+=p.desc;o.imp+=p.imp;}}});
   /* bonos, préstamos y descuentos de la semana */
   st.movs.filter(m=>m.semana===wk&&m.tipo!=="viaticos").forEach(m=>{const e=st.emps.find(x=>x.id===m.empId);if(!e||esQ(e))return;const P=per[e.id]=per[e.id]||{e,obras:{}};P.movs=P.movs||[];P.movs.push(m);});
+  /* viáticos de la semana: van en su propia columna, se suman al total a pagar y salen en la dispersión de la persona */
+  viaticosDe(wk).forEach(m=>{const e=st.emps.find(x=>x.id===m.empId);if(!e||esQ(e)||!(Number(m.monto)>0))return;const P=per[e.id]=per[e.id]||{e,obras:{}};P.vias=P.vias||[];P.vias.push(m);});
   const pct=pctCom();const rows=[];const ret=[];
   Object.values(per).forEach(P=>{if(retenido(P.e,wk)){const imp=Object.values(P.obras).reduce((t,o)=>t+o.imp,0),dias=Object.values(P.obras).reduce((t,o)=>t+o.dias,0);if(dias||imp)ret.push({e:P.e,dias,imp});return;}
     const sw=Number(P.e.sueldoSemanal)||0;const ratio=sw>0?Math.min(1,(Number(P.e.sueldoFiscal)||0)/sw):0;
     const obs=Object.keys(P.obras);if(!obs.length){const o0=isGen(P.e)?(asignadas(P.e)[0]||"sin"):P.e.obraId;P.obras[o0]={dias:0,he:0,desc:0,imp:0};obs.push(o0);}
     const main=obs.slice().sort((a,b)=>P.obras[b].imp-P.obras[a].imp)[0];
-    const mv=(P.movs||[]);const bon=mv.filter(m=>m.tipo!=="descuento").reduce((t,m)=>t+(Number(m.monto)||0),0),dsc=mv.filter(m=>m.tipo==="descuento").reduce((t,m)=>t+(Number(m.monto)||0),0);
-    obs.forEach(ob=>{const o=P.obras[ob];const b=ob===main?bon:0,d=ob===main?dsc:0;const tot=Math.max(0,o.imp+b-d);const fis=Math.min(r2(o.imp*ratio),tot);
-      if(!o.dias&&!o.imp&&!b&&!d)return;
-      rows.push({e:P.e,ob,dias:o.dias,he:o.he,desc:o.desc,imp:o.imp,bon:b,dsc:d,tot,fis,est:r2(tot-fis),movs:ob===main?mv:[]});});});
-  const obras={};rows.forEach(r=>{const o=obras[r.ob]=obras[r.ob]||{ob:r.ob,pers:new Set(),dias:0,imp:0,bon:0,dsc:0,tot:0,fis:0,est:0};o.pers.add(r.e.id);["dias","imp","bon","dsc","tot","fis","est"].forEach(k=>o[k]+=r[k]);});
+    const mv=(P.movs||[]),vv=(P.vias||[]),via=r2(vv.reduce((t,m)=>t+(Number(m.monto)||0),0));const bon=mv.filter(m=>m.tipo!=="descuento").reduce((t,m)=>t+(Number(m.monto)||0),0),dsc=mv.filter(m=>m.tipo==="descuento").reduce((t,m)=>t+(Number(m.monto)||0),0);
+    obs.forEach(ob=>{const o=P.obras[ob];const b=ob===main?bon:0,d=ob===main?dsc:0,v=ob===main?via:0;const tot=r2(Math.max(0,o.imp+b-d)+v);const fis=Math.min(r2(o.imp*ratio),tot);
+      if(!o.dias&&!o.imp&&!b&&!d&&!v)return;
+      rows.push({e:P.e,ob,dias:o.dias,he:o.he,desc:o.desc,imp:o.imp,bon:b,dsc:d,via:v,tot,fis,est:r2(tot-fis),movs:ob===main?mv:[],vias:ob===main?vv:[]});});});
+  const obras={};rows.forEach(r=>{const o=obras[r.ob]=obras[r.ob]||{ob:r.ob,pers:new Set(),dias:0,imp:0,bon:0,dsc:0,via:0,tot:0,fis:0,est:0};o.pers.add(r.e.id);["dias","imp","bon","dsc","via","tot","fis","est"].forEach(k=>o[k]+=r[k]);});
   Object.values(obras).forEach(o=>{o.com=r2(o.est*pct);o.total=o.tot+o.com;});
   /* nómina de caja chica (otra nómina): autorizado + comisión */
   const caja={};Object.values(st.auths).forEach(a=>{if(a.estado==="autorizado"&&a.semana===wk){const c=caja[a.obraId]=caja[a.obraId]||{ob:a.obraId,n:0,aut:0};c.n++;c.aut+=Number(a.importe)||0;}});
   Object.values(caja).forEach(c=>{c.com=r2(c.aut*pct);c.total=c.aut+c.com;});
   const conNom=new Set(Object.keys(obras));const sinNom=st.obras.filter(o=>o.id!==GEN&&obraEstado(o.id)!=="cerrada"&&!conNom.has(o.id)&&(isPaus(o.id)||st.nom.weeks.some(w=>w.obraId===o.id))).map(o=>o.id).sort((a,b)=>obraName(a).localeCompare(obraName(b),"es"));
   return{rows,ret,sinNom,obras:Object.values(obras).sort((a,b)=>obraName(a.ob).localeCompare(obraName(b.ob),"es")),caja:Object.values(caja).sort((a,b)=>obraName(a.ob).localeCompare(obraName(b.ob),"es")),pct};}
-function nomTot(obras){const T={pers:0,dias:0,imp:0,bon:0,dsc:0,tot:0,fis:0,est:0,com:0,total:0};obras.forEach(o=>{T.pers+=o.pers.size;["dias","imp","bon","dsc","tot","fis","est","com","total"].forEach(k=>T[k]+=o[k]);});return T;}
+function nomTot(obras){const T={pers:0,dias:0,imp:0,bon:0,dsc:0,via:0,tot:0,fis:0,est:0,com:0,total:0};obras.forEach(o=>{T.pers+=o.pers.size;["dias","imp","bon","dsc","via","tot","fis","est","com","total"].forEach(k=>T[k]+=o[k]);});return T;}
 const cajaTot=c=>c.reduce((t,x)=>({aut:t.aut+x.aut,com:t.com+x.com,total:t.total+x.total}),{aut:0,com:0,total:0});
 function renderNomina(){const kb=$("#n-kpis");if(!kb)return;const wk=iso(st.nom.monday);$("#n-lbl").textContent=semLbl(st.nom.monday);
   const N=calcNomina(wk);const ob=$("#n-obra").value,q=norm($("#n-q").value);const obras=N.obras.filter(o=>!ob||o.ob===ob);const T=nomTot(obras);const C=cajaTot(N.caja.filter(c=>!ob||c.ob===ob));
@@ -2356,46 +2412,46 @@ function renderNomina(){const kb=$("#n-kpis");if(!kb)return;const wk=iso(st.nom.
     R.append(el("div",{class:"notice warn"},el("b",{text:"⏸️ Días retenidos · "}),fullName(x.e)+" · "+empObraTxt(x.e)+" · "+x.dias+" día(s) · "+money(x.imp)+". Nuevo ingreso que dejó de venir: "+(r.estado==="nopagar"?"Manuel decidió NO pagarlos.":"no entran a la nómina hasta que Manuel decida."),
       r.estado==="pendiente"&&st.isOwner?el("span",null," ",el("button",{class:"btn small",type:"button",text:"Pagar",onclick:()=>decidirRet(x.e.id,true)})," ",el("button",{class:"btn ghost small",type:"button",text:"No pagar",onclick:()=>decidirRet(x.e.id,false)})):null));});}}
   globosKPI(kb,[["👷","Personas",String(T.pers),T.dias+" días trabajados"],["🧾","Nómina del personal",money(T.tot),"lo que gana el personal"],["🏦","Fiscal",money(T.fis),"no genera comisión"],["🔁","Estrategia",money(T.est),"faltas y descuentos ya aplicados"],["➕","Comisión "+num(N.pct*100,1)+" %",money(T.com),"sobre lo de estrategia"],["💰","Total nómina",money(T.total),"fiscal + estrategia + comisión","fuerte"],["💵","Nómina de caja chica",money(C.total),"con comisión de "+num(N.pct*100,1)+" %"]]);
-  const tb=$("#n-obras");tb.innerHTML="";if(!obras.length)tb.append(el("tr",null,el("td",{colspan:10,class:"empty",text:"Sin asistencia ni movimientos para esta semana."})));
+  const tb=$("#n-obras");tb.innerHTML="";if(!obras.length)tb.append(el("tr",null,el("td",{colspan:11,class:"empty",text:"Sin asistencia ni movimientos para esta semana."})));
   const on=o=>o==="sin"?"Sin obra asignada":obraName(o);
-  obras.forEach(o=>tb.append(el("tr",null,el("td",{class:"nm",text:on(o.ob)}),el("td",{class:"num",text:String(o.pers.size)}),el("td",{class:"num",text:String(o.dias)}),...["imp","bon","dsc","fis","est","com","total"].map(k=>el("td",{class:"num",text:k==="dsc"&&o[k]?"−"+money(o[k]):money(o[k])})))));
-  N.sinNom.filter(id=>!ob||id===ob).forEach(id=>tb.append(el("tr",{class:"is-baja"},el("td",{class:"nm",text:obraName(id)}),el("td",{colspan:9,class:"sub",text:sinNomTxt(id)}))));
-  if(obras.length>1)tb.append(el("tr",{class:"sumrow"},el("td",{text:"Nómina general del personal"}),el("td",{class:"num",text:String(T.pers)}),el("td",{class:"num",text:String(T.dias)}),...["imp","bon","dsc","fis","est","com","total"].map(k=>el("td",{class:"num",text:k==="dsc"&&T[k]?"−"+money(T[k]):money(T[k])}))));
+  obras.forEach(o=>tb.append(el("tr",null,el("td",{class:"nm",text:on(o.ob)}),el("td",{class:"num",text:String(o.pers.size)}),el("td",{class:"num",text:String(o.dias)}),...["imp","bon","dsc","via","fis","est","com","total"].map(k=>el("td",{class:"num",text:k==="dsc"&&o[k]?"−"+money(o[k]):money(o[k])})))));
+  N.sinNom.filter(id=>!ob||id===ob).forEach(id=>tb.append(el("tr",{class:"is-baja"},el("td",{class:"nm",text:obraName(id)}),el("td",{colspan:10,class:"sub",text:sinNomTxt(id)}))));
+  if(obras.length>1)tb.append(el("tr",{class:"sumrow"},el("td",{text:"Nómina general del personal"}),el("td",{class:"num",text:String(T.pers)}),el("td",{class:"num",text:String(T.dias)}),...["imp","bon","dsc","via","fis","est","com","total"].map(k=>el("td",{class:"num",text:k==="dsc"&&T[k]?"−"+money(T[k]):money(T[k])}))));
   const pzN=N.obras.filter(o=>isPaus(o.ob));
   const cl=$("#n-caja-line");cl.className="notice"+(pzN.length?" pausa":"");cl.textContent=(pzN.length?"⚠ Hay nómina cargada en obras pausadas sin flujo: "+pzN.map(o=>obraLbl(o.ob)+" ("+money(o.total)+")").join(", ")+". Revisa antes de pagar. ":"")+(C.aut?"Aparte, nómina de caja chica de la semana: "+money(C.aut)+" autorizado + "+money(C.com)+" de comisión = "+money(C.total)+". Se imprime desde la hoja Caja chica (reporte general). Gran total de ambas nóminas: "+money(T.total+C.total)+".":"Sin caja chica autorizada esta semana.");
   const db=$("#n-det");db.innerHTML="";const det=N.rows.filter(r=>(!ob||r.ob===ob)&&(!q||norm(fullName(r.e)+" "+r.e.categoria).includes(q))).sort((a,b)=>obraName(a.ob).localeCompare(obraName(b.ob),"es")||sortName(a.e).localeCompare(sortName(b.e),"es"));
-  if(!det.length)db.append(el("tr",null,el("td",{colspan:11,class:"empty",text:"Sin colaboradores con asistencia en esta semana."})));
+  if(!det.length)db.append(el("tr",null,el("td",{colspan:12,class:"empty",text:"Sin colaboradores con asistencia en esta semana."})));
   const groups={};det.forEach(r=>(groups[r.ob]=groups[r.ob]||[]).push(r));
-  Object.keys(groups).forEach(o=>{const rs=groups[o];db.append(el("tr",{class:"sumrow"},el("td",{colspan:11,text:on(o)})));
+  Object.keys(groups).forEach(o=>{const rs=groups[o];db.append(el("tr",{class:"sumrow"},el("td",{colspan:12,text:on(o)})));
     rs.forEach(r=>{const act=el("td",{class:"num"},el("button",{class:"btn ghost small",type:"button",text:"+ Bono / préstamo",onclick:()=>openMov(r.e)}));
       db.append(el("tr",null,el("td",null,el("div",{class:"nm",text:fullName(r.e)}),el("div",{class:"sub",text:r.e.categoria+(isGen(r.e)?" · General CASYCO":"")+" · sueldo "+money(r.e.sueldoSemanal)+(r.e.sueldoFiscal?" = fiscal "+money(r.e.sueldoFiscal)+" + estrategia "+money(r.e.sueldoSemanal-r.e.sueldoFiscal):" · todo por estrategia")}),
         ...(r.movs||[]).map(m=>el("div",{class:"sub",text:TIPOS_M[m.tipo]+" "+money(m.monto)+(m.concepto?" · "+m.concepto:"")}))),
         el("td",{class:"num",text:String(r.dias)}),el("td",{class:"num",text:r.he?num(r.he,1):"—"}),el("td",{class:"num",text:r.desc?money(r.desc):"—"}),el("td",{class:"num",text:money(r.imp)}),
-        el("td",{class:"num",text:r.bon?money(r.bon):"—"}),el("td",{class:"num",text:r.dsc?"−"+money(r.dsc):"—"}),el("td",{class:"num nm",text:money(r.tot)}),el("td",{class:"num",text:money(r.fis)}),el("td",{class:"num",text:money(r.est)}),act));});
+        el("td",{class:"num",text:r.bon?money(r.bon):"—"}),el("td",{class:"num",text:r.dsc?"−"+money(r.dsc):"—"}),viaCell(r),el("td",{class:"num nm",text:money(r.tot)}),el("td",{class:"num",text:money(r.fis)}),el("td",{class:"num",text:money(r.est)}),act));});
     if(q)return;const S=k=>rs.reduce((t,r)=>t+r[k],0);const est=S("est"),com=r2(est*N.pct);
-    const line=(t,v,cls)=>db.append(el("tr",{class:cls||""},el("td",{colspan:9,class:"num",text:t}),el("td",{class:"num",text:money(v)}),el("td")));
+    const line=(t,v,cls)=>db.append(el("tr",{class:cls||""},el("td",{colspan:10,class:"num",text:t}),el("td",{class:"num",text:money(v)}),el("td")));
     line("Subtotal "+on(o)+": total a pagar "+money(S("tot"))+" · fiscal "+money(S("fis"))+" · estrategia",est);line("Comisión "+num(N.pct*100,1)+"% sobre estrategia (la fiscal no genera comisión)",com);line("Total a dispersar "+on(o),S("tot")+com,"sumrow");});
   renderMovs(wk);
-  $("#n-note").textContent="Total a pagar = ganado (días × salario diario + horas extra − retardos) + bonos + préstamos − descuentos. La parte fiscal es la proporción fiscal del sueldo aplicada a lo ganado (faltas y retardos la afectan) y no genera comisión; el resto, incluidos bonos y préstamos, se paga por estrategia. La comisión del "+num(N.pct*100,1)+"% se suma una vez al final de cada obra.";}
+  $("#n-note").textContent="Total a pagar = ganado (días × salario diario + horas extra − retardos) + bonos + préstamos − descuentos + viáticos. Los viáticos se pagan por estrategia y salen en la dispersión de cada persona; cuando regrese de la obra, «✖ Quitar» los termina desde esta semana. La parte fiscal es la proporción fiscal del sueldo aplicada a lo ganado (faltas y retardos la afectan) y no genera comisión; el resto, incluidos bonos y préstamos, se paga por estrategia. La comisión del "+num(N.pct*100,1)+"% se suma una vez al final de cada obra.";}
 const sinNomTxt=id=>isPaus(id)?"Obra pausada"+((obraOf(id)||{}).estadoMotivo?" ("+(obraOf(id)||{}).estadoMotivo+")":"")+" · sin nómina ni gastos esta semana":"Sin asistencia ni nómina esta semana";
 function repNom(){const mon=st.nom.monday,wk=iso(mon);return{titulo:"Nómina semanal",land:true,file:"Nomina_sem"+isoWeek(mon)+"_"+wk,build:async logo=>{
   const N=calcNomina(wk);const ob=$("#n-obra").value;const obras=N.obras.filter(o=>!ob||o.ob===ob);const T=nomTot(obras);const on=o=>o==="sin"?"Sin obra asignada":obraName(o);
   const m=v=>v?money(v):"—",mn=v=>v?"−"+money(v):"—";
-  const orows=obras.map(o=>({cells:[on(o.ob),o.pers.size,o.dias,money(o.imp),m(o.bon),mn(o.dsc),money(o.fis),money(o.est),money(o.com),money(o.total)]}));
-  N.sinNom.filter(id=>!ob||id===ob).forEach(id=>orows.push({cells:[obraName(id),{v:sinNomTxt(id),span:9}]}));
-  orows.push({cls:"rp-t",cells:["NÓMINA GENERAL",T.pers,T.dias,money(T.imp),m(T.bon),mn(T.dsc),money(T.fis),money(T.est),money(T.com),money(T.total)]});
-  const OH=[{t:"Obra"},{t:"Personas",c:"n"},{t:"Días",c:"n"},{t:"Ganado",c:"n"},{t:"Bonos y prést.",c:"n"},{t:"Descuentos",c:"n"},{t:"Fiscal",c:"n"},{t:"Estrategia",c:"n"},{t:"Comisión",c:"n"},{t:"Total a dispersar",c:"n"}];
-  const DH=[{t:"Colaborador"},{t:"Categoría"},{t:"Días",c:"n"},{t:"H. extra",c:"n"},{t:"Retardos",c:"n"},{t:"Ganado",c:"n"},{t:"Bonos y prést.",c:"n"},{t:"Descuentos",c:"n"},{t:"Total a pagar",c:"n"},{t:"Fiscal",c:"n"},{t:"Estrategia",c:"n"},{t:"Firma"}];
+  const orows=obras.map(o=>({cells:[on(o.ob),o.pers.size,o.dias,money(o.imp),m(o.bon),mn(o.dsc),m(o.via),money(o.fis),money(o.est),money(o.com),money(o.total)]}));
+  N.sinNom.filter(id=>!ob||id===ob).forEach(id=>orows.push({cells:[obraName(id),{v:sinNomTxt(id),span:10}]}));
+  orows.push({cls:"rp-t",cells:["NÓMINA GENERAL",T.pers,T.dias,money(T.imp),m(T.bon),mn(T.dsc),m(T.via),money(T.fis),money(T.est),money(T.com),money(T.total)]});
+  const OH=[{t:"Obra"},{t:"Personas",c:"n"},{t:"Días",c:"n"},{t:"Ganado",c:"n"},{t:"Bonos y prést.",c:"n"},{t:"Descuentos",c:"n"},{t:"Viáticos",c:"n"},{t:"Fiscal",c:"n"},{t:"Estrategia",c:"n"},{t:"Comisión",c:"n"},{t:"Total a dispersar",c:"n"}];
+  const DH=[{t:"Colaborador"},{t:"Categoría"},{t:"Días",c:"n"},{t:"H. extra",c:"n"},{t:"Retardos",c:"n"},{t:"Ganado",c:"n"},{t:"Bonos y prést.",c:"n"},{t:"Descuentos",c:"n"},{t:"Viáticos",c:"n"},{t:"Total a pagar",c:"n"},{t:"Fiscal",c:"n"},{t:"Estrategia",c:"n"},{t:"Firma"}];
   let det="";obras.forEach(o=>{const rs=N.rows.filter(r=>r.ob===o.ob).sort((a,b)=>sortName(a.e).localeCompare(sortName(b.e),"es"));if(!rs.length)return;
-    const rows=rs.map(r=>({cells:[fullName(r.e),r.e.categoria||"",r.dias,r.he?num(r.he,1):"—",r.desc?money(r.desc):"—",money(r.imp),m(r.bon),mn(r.dsc),money(r.tot),money(r.fis),money(r.est),""]}));
-    rows.push({cls:"rp-s",cells:["Subtotal "+on(o.ob),"",o.dias,"","",money(o.imp),m(o.bon),mn(o.dsc),money(o.tot),money(o.fis),money(o.est),""]});
-    rows.push({cls:"rp-s",cells:[{v:"Comisión "+num(N.pct*100,1)+"% sobre nómina por estrategia (la fiscal no genera comisión)",span:10},money(o.com),""]});
-    rows.push({cls:"rp-t",cells:[{v:"TOTAL A DISPERSAR "+on(o.ob).toUpperCase(),span:10},money(o.total),""]});
+    const rows=rs.map(r=>({cells:[fullName(r.e),r.e.categoria||"",r.dias,r.he?num(r.he,1):"—",r.desc?money(r.desc):"—",money(r.imp),m(r.bon),mn(r.dsc),m(r.via),money(r.tot),money(r.fis),money(r.est),""]}));
+    rows.push({cls:"rp-s",cells:["Subtotal "+on(o.ob),"",o.dias,"","",money(o.imp),m(o.bon),mn(o.dsc),m(o.via),money(o.tot),money(o.fis),money(o.est),""]});
+    rows.push({cls:"rp-s",cells:[{v:"Comisión "+num(N.pct*100,1)+"% sobre nómina por estrategia (la fiscal no genera comisión)",span:11},money(o.com),""]});
+    rows.push({cls:"rp-t",cells:[{v:"TOTAL A DISPERSAR "+on(o.ob).toUpperCase(),span:11},money(o.total),""]});
     det+=secHTML(on(o.ob),tblHTML(DH,rows));});
   return repShell({titulo:"NÓMINA SEMANAL · CONTROL INTERNO",sub:semLbl(mon)+(ob?" · "+obraName(ob):" · todas las obras"),land:true,kv:[["Control de nómina:","Semana "+isoWeek(mon)+" · "+fmtD(wk)+" al "+fmtD(iso(addDays(mon,6)))],["Comisión estrategia:",num(N.pct*100,1)+"% sobre lo pagado por estrategia; la nómina fiscal no genera comisión"]],
     kpi:[["Nómina del personal",money(T.tot)],["Fiscal",money(T.fis)],["Estrategia",money(T.est)],["Comisión",money(T.com)],["Total a dispersar",money(T.total)]],
     body:secHTML("Resumen por obra",tblHTML(OH,orows,{empty:"Sin nómina en esta semana."}))+det,firmas:[[st.rep.reviso,"ELABORÓ"],[st.rep.contab,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],
-    foot:"Total a pagar = ganado + bonos + préstamos − descuentos. Fiscal = proporción fiscal del sueldo aplicada a lo ganado; el resto se paga por estrategia. La caja chica se paga en su propia nómina (reporte general de cajas chicas). Personal de General CASYCO repartido por los días trabajados en cada obra."},logo);}};}
+    foot:"Total a pagar = ganado + bonos + préstamos − descuentos + viáticos (por estrategia). Fiscal = proporción fiscal del sueldo aplicada a lo ganado; el resto se paga por estrategia. La caja chica se paga en su propia nómina (reporte general de cajas chicas). Personal de General CASYCO repartido por los días trabajados en cada obra."},logo);}};}
 $("#n-rep").onclick=()=>openReport(repNom());
 
 /* Reporte general de cajas chicas: se imprime como otra nómina, con comisión */
@@ -2569,15 +2625,15 @@ async function setForma(wk,l,v){if(pagosLocked(wk))return;try{const patch={forma
     await writePagos(wk,patch);}catch(x){toast(writeErr(x));}}
 function calcPagos(wk,divF){const N=calcNomina(wk);const pct=N.pct;let lines=[];const sem=o=>o==="sin"?"Sin obra":obraLbl(o);
   N.obras.forEach(o=>{const dv=obraDiv(o.ob);lines.push({sec:"nom",key:"nomf:"+o.ob,ob:o.ob,div:dv,label:"Nómina fiscal · "+sem(o.ob),monto:r2(o.fis),forma:(f=>f==="sig"||f==="no"?f:"san")(forma(wk,"nomf:"+o.ob,"san")),opts:["san","sig"],chk:true,pers:o.pers.size});
-    lines.push({sec:"nom",key:"nom:"+o.ob,ob:o.ob,div:dv,label:"Nómina estrategia · "+sem(o.ob),monto:r2(o.est),forma:(f=>OPTS_NOM.includes(f)?f:"est")(forma(wk,"nom:"+o.ob,autForma(wk,"nom:"+o.ob)||cuentaObra(o.ob))),opts:OPTS_NOM,pers:o.pers.size});});
+    lines.push({sec:"nom",key:"nom:"+o.ob,ob:o.ob,div:dv,label:"Nómina estrategia · "+sem(o.ob)+(o.via?" (incluye viáticos "+money(o.via)+")":""),monto:r2(o.est),partidas:o.via>0?{mo:r2(Math.max(0,o.est-o.via)),ofp:r2(Math.min(o.via,o.est))}:null,forma:(f=>OPTS_NOM.includes(f)?f:"est")(forma(wk,"nom:"+o.ob,autForma(wk,"nom:"+o.ob)||cuentaObra(o.ob))),opts:OPTS_NOM,pers:o.pers.size});});
   const partCaja=ob=>{const P={};Object.entries(st.auths).forEach(([id,a])=>{if(a.estado!=="autorizado"||a.semana!==wk||a.obraId!==ob)return;const it=st.gastos.find(g=>g.id===id)||{};const k=CC_PART[a.partida]?a.partida:CC_PART[it.partida]?it.partida:"ofp";P[k]=r2((P[k]||0)+(Number(a.importe)||0));});return P;};
   N.caja.forEach(c=>lines.push({sec:"caja",key:"caja:"+c.ob,ob:c.ob,div:obraDiv(c.ob),label:"Caja chica · "+obraLbl(c.ob),monto:r2(c.aut),n:c.n,partidas:partCaja(c.ob),forma:forma(wk,"caja:"+c.ob,"est"),opts:OPTS_TODAS}));
   const byC={};gfWeek(wk).forEach(g=>{const v=Number(g.importe)||0,h=pctH(g)/100;[["hotel",v*h],["industrial",v*(1-h)]].forEach(([d,m])=>{if(m<=0)return;const k=g.categoria+"|"+d;const c=byC[k]=byC[k]||{cat:g.categoria,div:d,n:0,imp:0};c.n++;c.imp+=m;});});
   Object.values(byC).sort((a,b)=>a.cat.localeCompare(b.cat,"es")||a.div.localeCompare(b.div)).forEach(c=>{const key="gf:"+c.cat+":"+c.div;lines.push({sec:"gf",key,cat:c.cat,div:c.div,label:"Gastos fijos · "+c.cat+" · "+divLbl(c.div),monto:r2(c.imp),n:c.n,forma:forma(wk,key,"est"),opts:OPTS_TODAS});});
   /* otros pagos de la semana (TAG, Silverado, reembolsos…): se capturan en Pagos › 5 */
   {const X=((st.pagos[wk]||{}).extras)||{};Object.entries(X).forEach(([id,x])=>{if(!x||!(Number(x.monto)>0))return;const key="otro:"+id;const pk=CC_PART[x.partida]?x.partida:x.ob?"ofp":"ofc";lines.push({sec:"gf",otro:true,key,cat:x.concepto||"Otro pago",div:x.div||(x.ob?obraDiv(x.ob):""),ob:x.ob||"",partidas:x.ob?{[pk]:r2(Number(x.monto))}:null,label:"Otro pago · "+(x.concepto||"")+(x.ob?" · "+obraLbl(x.ob):x.div?" · "+divLbl(x.div):""),monto:r2(Number(x.monto)),n:1,forma:forma(wk,key,x.forma||"est"),opts:OPTS_TODAS});});}
-  /* viáticos del personal (no son nómina): se cargan a la obra del colaborador como indirecto de campo */
-  viaticosDe(wk).forEach(m=>{const e=st.emps.find(x=>x.id===m.empId);if(!e)return;const ob=isGen(e)?(asignadas(e)[0]||""):e.obraId;const key="otro:via-"+m.id;const mo=r2(Number(m.monto)||0);if(!(mo>0))return;
+  /* viáticos: ya no salen aquí; van en la columna «Viáticos» de la nómina semanal o quincenal (se suman al total y a la dispersión) */
+  [].forEach(m=>{const e=st.emps.find(x=>x.id===m.empId);if(!e)return;const ob=isGen(e)?(asignadas(e)[0]||""):e.obraId;const key="otro:via-"+m.id;const mo=r2(Number(m.monto)||0);if(!(mo>0))return;
     lines.push({sec:"gf",otro:true,via:true,key,cat:"Viáticos · "+fullName(e),div:ob?obraDiv(ob):"",ob,partidas:ob?{ofp:mo}:null,label:"Viáticos · "+fullName(e)+(ob?" · "+obraLbl(ob):"")+" ("+FREC_V[m.frecuencia||"unica"]+")",monto:mo,n:1,forma:forma(wk,key,"est"),opts:OPTS_TODAS});});
   /* cuentas por pagar arrastradas de la semana anterior */
   const prevWk=iso(addDays(parse(wk),-7));const arr=((st.pagos[prevWk]||{}).arrastre)||{};
@@ -2735,7 +2791,7 @@ function ocsNomina(wk){const P=calcPagos(wk,""),sem=isoWeek(parse(wk)),cfg=nanCf
   G.push(...Object.values(gf));const used=new Set();const out=[];
   G.forEach(g=>{let ab=String(AB[g.akey]||nanAbDef(g)).toUpperCase().replace(/[^A-Z0-9]/g,"")||"OP";let folio="NAN"+sem+"-"+ab,n=2;while(used.has(folio))folio="NAN"+sem+"-"+ab+(n++);used.add(folio);
     const com=conCom(g.forma),base=r2(g.lines.reduce((t,l)=>t+l.monto,0)),comi=com?r2(g.lines.reduce((t,l)=>t+r2(l.monto*pct),0)):0;const fiscal=g.lines.every(l=>String(l.baseKey||l.key).startsWith("nomf:"));
-    const partidas={};g.lines.forEach(l=>{if(l.sec==="nom"){partidas.mo=r2((partidas.mo||0)+l.monto);return;}const pp=l.partidas&&Object.keys(l.partidas).length?l.partidas:{[g.ob?"ofp":"ofc"]:l.monto};Object.entries(pp).forEach(([k,v])=>{partidas[k]=r2((partidas[k]||0)+Number(v||0));});});
+    const partidas={};g.lines.forEach(l=>{if(l.sec==="nom"){const pp=l.partidas&&Object.keys(l.partidas).length?l.partidas:null,S=pp?Object.values(pp).reduce((t,v)=>t+Number(v||0),0):0;if(pp&&S>0)Object.entries(pp).forEach(([k,v])=>{partidas[k]=r2((partidas[k]||0)+l.monto*Number(v||0)/S);});else partidas.mo=r2((partidas.mo||0)+l.monto);return;}const pp=l.partidas&&Object.keys(l.partidas).length?l.partidas:{[g.ob?"ofp":"ofc"]:l.monto};Object.entries(pp).forEach(([k,v])=>{partidas[k]=r2((partidas[k]||0)+Number(v||0));});});
     const sale=(W.nanSale||{})[folio]||(cfg.saleDef||{})[g.forma]||"";
     out.push({...g,folio,ab:folio.slice(("NAN"+sem+"-").length),base,comi,total:r2(base+comi),partidas,cta:NAN_CTA[g.forma],com,sale,saleTxt:nanCtaTxt(sale)||(g.forma==="est"?"Banorte":"Santander"),recibeTxt:(cfg.recibeDef||{})[g.forma]||"",
       partida:g.kind==="gf"?"Gastos "+divLbl(g.div).toLowerCase():nanLbl(g.lines[0].label),concepto:(com?"PAGO MATERIAL":fiscal?"PAGO NÓMINA FISCAL":"PAGO SIN COMISIÓN")+" NAN"+sem+" "+folio.slice(("NAN"+sem+"-").length)});});
@@ -3188,6 +3244,7 @@ async function init(){const c=window.CASYCO_API;if(!c||!c.use){$("#offline").hid
   db.doc("config/reportes").onSnapshot(s=>{st.rep={...DEF_REP,...(s.exists?s.data():{})};fillRep();},()=>{});
   try{st.isOwner=user?!!(await user.isOwner()):false;}catch(_){st.isOwner=false;}
   subGastos();subAdminCaja();subMovs();subNom();subGF();subActas();subVacs();subAvisos();
+  {let n=0;const iv=setInterval(()=>{if((st.loaded.emps&&st.loaded.obras)||++n>40){clearInterval(iv);avisoLunes().catch(()=>{});}},500);}
   if(window.RHQ)window.RHQ.init();
   db.doc("config/pagos").onSnapshot(s=>{st.ctaPago=s.exists?(s.data()||{}):{};renderPagos();},()=>{});
   db.doc("config/general").onSnapshot(s=>{st.cfg={...DEF_CFG,...(s.exists?s.data():{})};fillCfg();renderAll();},()=>{});
