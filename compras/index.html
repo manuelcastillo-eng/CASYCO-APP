@@ -168,6 +168,11 @@ class Component extends DCLogic {
     return r.estatus;
   }
   chip(m) { return 'display:inline-block;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;background:' + m.bg + ';color:' + m.fg; }
+  normProv(p) { return String(p || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  /* historial de pagos por proveedor: { PROVEEDOR: Set(bancos con los que ya se le pagó) } */
+  provHist() { const rows = this.state.rows || []; if (this._ph && this._phR === rows) return this._ph; const H = {};
+    rows.forEach(x => { if (!x.fechaPago || !x.proveedor || /^NAN\d/i.test(String(x.oc || ''))) return; const k = this.normProv(x.proveedor); (H[k] = H[k] || new Set()).add(x.banco || ''); });
+    this._ph = H; this._phR = rows; return H; }
   upd(id, patch) {
     /* pagos parciales (subcontratos): el renglón «OC#n» es la parcialidad n de la OC */
     const k = String(id).indexOf('#');
@@ -1055,6 +1060,13 @@ class Component extends DCLogic {
       onProvConRef: (e) => this.setState({ catProv: Object.assign({}, st.catProv, { conRef: e.target.checked }) }), onProvRef: (e) => this.setState({ catProv: Object.assign({}, st.catProv, { referencia: e.target.value }) }),
       chatHtml: (r, siempre) => { const c = r.chat; if (!c || !window.CyChat || !window.CyChat.puede() || (!c.n && !siempre)) return null;
         return html`<div style="margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">${c.n ? html`<span style="${c.style}">${c.label}</span>` : null}<button type="button" onClick="${r.onChat}" title="Abrir el chat de esta OC" style="min-height: 32px; padding: 0 12px; border: 1px solid #C9D3DF; border-radius: 999px; background: #FFFFFF; color: #24476B; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap">${c.btn}</button>${c.sub ? html`<span style="font-size: 11px; color: #5B5F68">${c.sub}</span>` : null}</div>`; },
+      /* proveedor NUEVO: nunca se le ha pagado (o nunca con la cuenta elegida) → hay que darlo de alta en el banco (30–60 min) */
+      nuevoHtml: (r) => { if (!r || r.fechaPago || /^NAN\d/i.test(String(r.oc || '')) || !r.proveedor) return null; const H = this.provHist(); const k = this.normProv(r.proveedor), b = H[k];
+        const est = 'display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:700;';
+        if (!b) return html`<br /><span style="${est}background:#FDE8E6;color:#9F1D12" title="No hay ningún pago anterior a este proveedor en la app">🆕 Proveedor nuevo · darlo de alta en el banco antes de pagar (30–60 min)</span>`;
+        const bk = (this.state.payBank || {})[r.id] || r.banco || '';
+        if (bk && r.bucket === 'POR_PAGAR' && !b.has(bk)) return html`<br /><span style="${est}background:#FFF3D6;color:#7A4A00" title="${'Ya se le pagó con: ' + Array.from(b).join(', ')}">🆕 Nuevo en ${bk === 'SANTANDER' ? 'Santander ····8024' : bk === 'SANTANDER 3952' ? 'Santander ····3952' : bk}: darlo de alta en esa cuenta</span>`;
+        return null; },
       refHtml: (prov) => { const r = this.provRef(prov); return r ? html`<br /><span style="font-size: 12px; font-weight: 700; color: #B42318">🔢 Lleva referencia: <span style="font-family: 'IBM Plex Mono', monospace">${r}</span> · ponerla en el concepto del pago</span>` : null; },
       guardarProv: () => this.guardarProv(), provBtnTxt: st.catProv.id ? 'Guardar cambios' : 'Registrar proveedor', editandoProv: !!st.catProv.id,
       cancelarProv: () => this.setState({ catProv: { id: '', nombreComercial: '', beneficiario: '', rfc: '', banco: '', clabe: '', conRef: false, referencia: '' }, catMsg: '' }),
@@ -1196,7 +1208,7 @@ ${(v.recent || []).map((r) => html`
 <tr>
 <td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${r.fcCorto}</td>
 <td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
-<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor} · ${r.solicita}</span>${v.refHtml(r.proveedor)}</td>
+<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor} · ${r.solicita}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}</td>
 <td class="n">${r.montoTxt}</td>
 <td><span style="${r.chipStyle}">${r.chipLabel}</span>${r.hasAlarm ? html`<br /><span style="${r.alarmStyle}; margin-top: 4px">${r.alarmTxt}</span>` : null}${v.chatHtml(r, true)}${r.hasEdit ? html`<div style="margin-top: 4px"><span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: #FDF0D5; color: #7A4A00">Editada</span> <span style="font-size: 11px; color: #5B5F68">${r.editTxt}</span></div>` : null}</td>
 <td>${r.editaEnOrden ? html`<a href="${r.ligaOrden}" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid #111; border-radius: 5px; background: #111; color: #FFFFFF; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap">Editar en la OC</a>` : null}${r.puedeEditar ? html`<button type="button" onClick="${r.onEditar}" style="min-height: 32px; padding: 0 10px; border: 1px solid #B9B7AF; border-radius: 5px; background: #FFFFFF; color: #15171C; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap">Editar</button>` : null}</td>
@@ -1269,7 +1281,7 @@ ${v.queueEmpty ? html`
 ${(v.queue || []).map((r) => html`
 <tr style="${r.chat && r.chat.estado === 'pregunta' ? 'background: #FFF7EA' : ''}">
 <td style="white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</span> <span style="font-size: 11px; color: #5B5F68">${r.fcCorto}</span><br /><span style="${r.alarmStyle}; margin-top: 4px">${r.alarmTxt}</span></td>
-<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor} · ${r.solicita}</span>${v.refHtml(r.proveedor)}</td>
+<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor} · ${r.solicita}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}</td>
 <td class="n" style="font-weight: 600">${r.montoTxt}</td>
 <td style="min-width: 160px"><span style="${r.chipStyle}">${r.chipLabel}</span>${r.correccionTxt ? html`<div style="font-size: 11px; color: #8A5A10; margin-top: 2px">${r.correccionTxt}</div>` : null}${r.puedeCorregirPago ? html`<div style="margin-top: 4px"><button type="button" onClick="${r.onCorregirPago}" style="min-height: 30px; padding: 0 9px; border: 1px solid #8A5A10; border-radius: 6px; background: #FFF8E8; color: #7A4A00; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">✏️ Corregir pago</button></div>` : null}${v.chatHtml(r, true)}${r.tieneComp ? html`<div style="margin-top: 4px"><button type="button" onClick="${r.onVerComp}" style="min-height: 30px; padding: 0 9px; border: 1px solid #1F6F43; border-radius: 6px; background: #E0EEE5; color: #14532D; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">🧾 Comprobante de pago</button></div>` : r.puedeSubirComp ? html`<div style="margin-top: 4px"><button type="button" onClick="${r.onSubirComp}" style="min-height: 30px; padding: 0 9px; border: 1px dashed #9F1D12; border-radius: 6px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">🧾 Subir comprobante</button></div>` : null}${r.esCorregir ? html`<div style="margin-top: 4px"><span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: #F6DFDC; color: #A12A1F">${r.corregirTxt}</span>${r.editaEnOrden ? html` <a href="${r.ligaOrden}" style="font-size: 11px; font-weight: 700; color: #15171C">Corregir en la OC →</a>` : null}</div>` : null}${r.hasEdit ? html`<div style="margin-top: 4px"><span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: #FDF0D5; color: #7A4A00">Editada</span> <span style="font-size: 11px; color: #5B5F68">${r.editTxt}</span></div>` : null}${r.hasNotas ? html`<div style="font-size: 12px; color: #33363C; margin-top: 4px">${r.notas}</div>` : null}
 <input class="in" aria-label="Nota de dirección" value="${r.notaDir}" onInput="${r.onNota}" placeholder="Nota de dirección" style="font-size: 12px; padding: 4px 8px; min-height: 30px; margin-top: 6px" /></td>
@@ -1306,7 +1318,7 @@ ${(o.items || []).map((r) => html`
 <tr style="${r.sel ? 'background: #EEF7F5' : ''}">
 <td><input type="checkbox" aria-label="${'Liberar ' + r.oc}" checked="${r.sel}" disabled="${r.bloq}" title="${r.bloq ? 'Espera el visto bueno del residente' : ''}" onChange="${r.onSel}" style="width: 22px; height: 22px" /></td>
 <td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
-<td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.chatHtml(r, false)}</td>
+<td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}${v.chatHtml(r, false)}</td>
 <td style="font-size: 12px">${r.solicita}</td>
 <td class="n" style="font-weight: 600">${r.montoTxt}</td>
 <td style="white-space: nowrap; font-family: 'IBM Plex Mono', monospace">${r.faTxt}</td>
@@ -1355,7 +1367,7 @@ ${(v.ppFilt || []).map((r) => html`
 <tr>
 <td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}<br /><span style="font-size: 11px; font-weight: 400; color: #5B5F68">${r.loteTxt}</span></td>
 <td>${r.obra}<br /><span style="font-size: 12px; color: #5B5F68">${r.fdiv === 'RH' ? 'RH · Nómina' : r.division === 'INDUSTRIAL' ? 'Industrial' : 'Hotelería'}</span></td>
-<td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}</td>
+<td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}</td>
 <td class="n">${r.montoTxt}</td>
 <td style="white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">${r.flTxt}</span><br /><span style="font-size: 12px; color: #5B5F68">aut. ${r.faTxt} · ${r.autoriza}</span></td>
 <td><span style="${r.alarmStyle}">${r.alarmTxt}</span></td>
@@ -1594,7 +1606,7 @@ ${(v.ordenGrupos || []).map((g) => html`
 <thead><tr><th>OC</th><th>Proveedor</th><th>Razón social</th><th>Banco</th><th>CLABE</th><th>Lote</th><th style="text-align: right">Monto</th><th>Pagado (fecha · cuenta)</th></tr></thead>
 <tbody>
 ${(g.items || []).map((r) => html`
-<tr><td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td><td>${r.proveedor}${v.refHtml(r.proveedor)}${r.incompleto ? html`<br /><span style="font-size: 11px; color: #9F1D12; font-weight: 600">${r.faltaTxt}</span>` : null}</td><td style="font-size: 12px">${r.razon}</td><td style="font-size: 12px">${r.bancoProv}</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap">${r.clabeProv}</td><td style="font-size: 12px; white-space: nowrap">${r.loteTxt}</td><td class="n">${r.montoTxt}</td><td style="min-width: 130px; border-bottom: 1px solid #B9B7AF"></td></tr>
+<tr><td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td><td>${r.proveedor}${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}${r.incompleto ? html`<br /><span style="font-size: 11px; color: #9F1D12; font-weight: 600">${r.faltaTxt}</span>` : null}</td><td style="font-size: 12px">${r.razon}</td><td style="font-size: 12px">${r.bancoProv}</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap">${r.clabeProv}</td><td style="font-size: 12px; white-space: nowrap">${r.loteTxt}</td><td class="n">${r.montoTxt}</td><td style="min-width: 130px; border-bottom: 1px solid #B9B7AF"></td></tr>
 `)}
 </tbody>
 <tfoot><tr><td colspan="6">Total ${g.name} · ${g.n} OCs</td><td class="n">${g.totalTxt}</td><td></td></tr></tfoot>
@@ -1975,7 +1987,7 @@ ${(v.persPend || []).map((r) => html`
 <td><input type="checkbox" aria-label="${'Marcar ' + r.oc}" checked="${r.marcada}" onChange="${r.onMarca}" style="width: 20px; height: 20px" /></td>
 <td style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap">${r.fpCorto}<br /><span style="font-size: 11px; color: #5B5F68; font-family: 'IBM Plex Sans', sans-serif">hace ${r.diasDev} d</span></td>
 <td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}</td>
-<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor}</span>${v.refHtml(r.proveedor)}<br /><span style="font-size: 11px; color: #1E3A8A">🏦 ${r.ctaLbl}${r.ctaBanco ? ' → reembolsar a ' + r.ctaBanco : ''}</span>
+<td style="overflow-wrap: anywhere"><span style="font-weight: 600">${r.obra}</span><br /><span style="font-size: 12px; color: #5B5F68">${r.proveedor}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}<br /><span style="font-size: 11px; color: #1E3A8A">🏦 ${r.ctaLbl}${r.ctaBanco ? ' → reembolsar a ' + r.ctaBanco : ''}</span>
 ${r.sinCta && v.canPagar ? html`<br /><select class="in" aria-label="${'Cuenta personal de ' + r.oc}" onChange="${r.onCta}" style="margin-top: 4px; font-size: 12px; min-height: 32px"><option value="">Asignar cuenta…</option><option value="PERSONAL ACTINVER">Manuel · Actinver</option><option value="PERSONAL BBVA">Manuel · BBVA</option><option value="PERSONAL BANORTE">Manuel · Banorte</option><option value="PERSONAL JESUS">Jesús Castillo</option></select>` : null}</td>
 <td class="n">${r.montoTxt}</td>
 <td><button type="button" onClick="${r.onDevolver}" style="min-height: 36px; padding: 0 10px; border: 1px solid #1F6F43; border-radius: 6px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap">Registrar devolución</button></td>

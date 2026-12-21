@@ -48,6 +48,12 @@ async function cargar() {
     if (rol === "direccion" && d.estatus === "PENDIENTE" && !d.fechaPago) L.push({ k: "aut", t: ts(t.filtro || d.fechaCaptura), titulo: "OC " + id + " por autorizar", sub: (d.obra || "") + " · " + (d.proveedor || "") + " · " + M(d.monto), url: base + "index.html" });
     if (rol === "compras" && corr) L.push({ k: "cor", t: ts(d.corregir.fecha), titulo: "OC " + id + " regresada para corregir", sub: d.corregir.motivo || "Dirección pide cambios", url: base + "ordenes.html?oc=" + encodeURIComponent(id) });
     if (rol === "contabilidad" && d.estatus === "AUTORIZADO" && !d.fechaPago) L.push({ k: "pag", t: ts(t.autorizado || d.fechaLib || d.fechaAut), titulo: "OC " + id + " liberada · por pagar", sub: (d.proveedor || "") + " · " + M(d.monto), url: base + "index.html" }); });
+  /* proveedor NUEVO (nunca se le ha pagado): a Dirección, Contabilidad y Compras, para darlo de alta en el banco a tiempo */
+  try { const qa = await sb.from("docs").select("id,data").eq("coleccion", "ocs"); const all = (!qa.error && qa.data) || [];
+    const np = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const pag = new Set(all.filter(x => x.data && x.data.fechaPago && x.data.proveedor).map(x => np(x.data.proveedor))), vistos = new Set();
+    all.forEach(({ id, data: d }) => { if (!d || d.fechaPago || !d.proveedor || /^NAN\d/i.test(id) || !["PENDIENTE", "REVISION", "VALIDADO", "AUTORIZADO"].includes(d.estatus)) return; const k = np(d.proveedor); if (pag.has(k) || vistos.has(k)) return; vistos.add(k);
+      const t = d.tiempos || {}; L.push({ k: "prov", t: ts(t.filtro || d.fechaCaptura), titulo: "Proveedor nuevo: " + d.proveedor, sub: "OC " + id + " · " + (d.obra || "") + " · " + M(d.monto) + " · darlo de alta en el banco antes de pagar (30–60 min)", url: base + "index.html" }); }); } catch (e) {}
   /* chat por OC: a Compras le avisa cuando Dirección pregunta; a Dirección cuando le contestan */
   const ch = await sb.from("docs").select("id,data").eq("coleccion", "chatoc");
   const ult = {};
@@ -65,7 +71,7 @@ async function cargar() {
 }
 /* Dirección: la campanita solo muestra lo de las últimas 24 horas (para no acumular cientos de avisos) */
 const ventana = L => { if (rol !== "direccion") return L; const lim = new Date(Date.now() - 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19); return L.filter(x => String(x.t || "") >= lim); };
-const ICO = { req: "📥", aut: "✅", cor: "↩️", pag: "💳", chat: "💬", est: "📑", comp: "🧾" };
+const ICO = { req: "📥", aut: "✅", cor: "↩️", pag: "💳", chat: "💬", est: "📑", comp: "🧾", prov: "🆕" };
 let bot, cuenta, panel, toast;
 function pinta() {
   const nuevos = items.filter(x => x.t > visto);
@@ -77,8 +83,8 @@ function pinta() {
   if (primero && nuevos.length) { primero = false; aviso(nuevos); } else if (primero) primero = false;
 }
 function aviso(nuevos) {
-  const n = { req: 0, aut: 0, cor: 0, pag: 0, chat: 0, est: 0, comp: 0 }; nuevos.forEach(x => n[x.k]++);
-  const partes = [n.req && n.req + (n.req === 1 ? " requisición nueva" : " requisiciones nuevas") + " de obra", n.aut && n.aut + (n.aut === 1 ? " OC nueva" : " OCs nuevas") + " por autorizar", n.cor && n.cor + " OC regresada(s) para corregir", n.pag && n.pag + " OC liberada(s) por pagar", n.chat && n.chat + (n.chat === 1 ? " mensaje" : " mensajes") + " en el chat de OCs", n.est && n.est + (n.est === 1 ? " aviso" : " avisos") + " de estimaciones", n.comp && n.comp + (n.comp === 1 ? " comprobación" : " comprobaciones") + " de pago por lote"].filter(Boolean);
+  const n = { req: 0, aut: 0, cor: 0, pag: 0, chat: 0, est: 0, comp: 0, prov: 0 }; nuevos.forEach(x => n[x.k]++);
+  const partes = [n.req && n.req + (n.req === 1 ? " requisición nueva" : " requisiciones nuevas") + " de obra", n.aut && n.aut + (n.aut === 1 ? " OC nueva" : " OCs nuevas") + " por autorizar", n.cor && n.cor + " OC regresada(s) para corregir", n.pag && n.pag + " OC liberada(s) por pagar", n.chat && n.chat + (n.chat === 1 ? " mensaje" : " mensajes") + " en el chat de OCs", n.est && n.est + (n.est === 1 ? " aviso" : " avisos") + " de estimaciones", n.comp && n.comp + (n.comp === 1 ? " comprobación" : " comprobaciones") + " de pago por lote", n.prov && n.prov + (n.prov === 1 ? " proveedor nuevo" : " proveedores nuevos") + " por dar de alta en el banco"].filter(Boolean);
   if (toast) toast.remove();
   toast = el("div", "position:fixed;top:84px;right:18px;z-index:2147483100;max-width:360px;background:#111;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.3);font:600 14px 'Source Sans 3',Arial,sans-serif;display:flex;gap:10px;align-items:flex-start");
   const t = el("div", "flex:1"); t.append(el("div", "font-size:12px;opacity:.7;font-weight:700;letter-spacing:.04em", "🔔 AVISOS"), el("div", "margin-top:2px", "Tienes " + partes.join(" y ") + "."));
