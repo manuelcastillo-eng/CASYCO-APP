@@ -1728,7 +1728,7 @@ $("#btn-sign").addEventListener("click", async () => {
       pagos: [], estado: "Cargada", firmadaEnApp: false, notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(), origen: S.files.map(f => f.name),
       cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString(), ...PG
     };
-    let saved = false;
+    let saved = false; preguntaHistorica(rec);
     if (db) {
       try { await db.collection("estimaciones").add(rec); saved = true; } catch (e) { console.error(e); }
       if (ES_RES || ES_CON) {} else if (!obraOf(obra)) await upsertCat("obras", obra, { residente, alias: S.obraOriginal && norm(S.obraOriginal) !== norm(obra) ? [S.obraOriginal] : [] });
@@ -1736,7 +1736,7 @@ $("#btn-sign").addEventListener("click", async () => {
       if (!ES_RES && !ES_CON) await upsertCat("residentes", residente, { obra });
     }
     const label = `${rec.descripcion}${obra ? " · " + obra : ""}`;
-    if (saved) { resetAll(true); avisoCargada(label, rec.total); setStatus("ok", `${label} cargada. Queda en el registro como «Por revisar».`); }
+    if (saved) { resetAll(true); avisoCargada(label, rec.total); setStatus("ok", rec.historica ? `${label} cargada como histórica (anterior al 15/12, ya cobrada).` : `${label} cargada. Queda en el registro como «Por revisar».`); }
     else setStatus("err", `${label}: no se pudo cargar. Revisa tu conexión e intenta de nuevo.`);
   } catch (e) { console.error(e); setStatus("err", "No se pudo firmar: " + (e.message || e)); }
   finally { S.busy = false; updateSignBtn(); }
@@ -1749,6 +1749,28 @@ async function saveFile(name, data, quiet, setter = setStatus) {
     if (!quiet) setter(e && e.code === "rate_limited" ? "info" : "err", e && e.code === "rate_limited" ? "Ya hay una descarga esperando confirmación." : "No se pudo descargar: " + (e && e.message || e));
     return "stop";
   }
+}
+/* ---------- estimaciones anteriores al inicio del control (15/12/2026): se registran como históricas y pagadas ---------- */
+const INICIO_CONTROL = "2026-12-15", DIA_HIST = "2026-12-14";
+const MESES_N = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+function fechaDeTexto(t) {
+  t = String(t || "").toLowerCase(); let best = "";
+  const add = (y, m, d) => { if (!y || !m || !d) return; const f = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; if (f > best) best = f; };
+  for (const x of t.matchAll(/(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+de)?(?:l)?\s+(?:del?\s+)?(\d{4})/g)) add(+x[3], MESES_N[x[2]], +x[1]);
+  for (const x of t.matchAll(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/g)) add(+x[3], +x[2], +x[1]);
+  for (const x of t.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) add(+x[1], +x[2], +x[3]);
+  return best;
+}
+/* si el documento es de antes del 15/12 pregunta si va como histórica: fecha de registro 14/12 y pagada por completo */
+function preguntaHistorica(rec) {
+  if (ES_RES || ES_CON || !(rec.total > 0)) return true;
+  const fdoc = fechaDeTexto(rec.fechaDoc) || fechaDeTexto(rec.periodo);
+  if (!fdoc || fdoc >= INICIO_CONTROL || (rec.fechaRegistro || today()) < INICIO_CONTROL) return true;
+  const r = confirm(`📜 Esta estimación es del ${fmtD(fdoc)}, anterior al 15/12/2026 (inicio del control).\n\n` +
+    `Aceptar → se registra como HISTÓRICA y ya COBRADA (no entra al por cobrar ni al disponible).\n` +
+    `Cancelar → se registra como de esta quincena, por cobrar.`);
+  if (r) { rec.fechaRegistro = DIA_HIST; rec.pagos = [{ fecha: DIA_HIST, monto: rec.total, forma: "Fiscal", banco: "SALDO HISTORICO", factura: "SALDO INICIAL 15-12-2026" }]; rec.historica = true; }
+  return true;
 }
 async function registrarManual() {
   if (S.busy) return;
@@ -1777,11 +1799,12 @@ async function registrarManual() {
       fechaRegistro: $("#f-fechareg").value || today(), monto: m.monto, amortizacion: m.amortizacion, fondo: m.fondo, sanciones: m.sanciones, retencion: m.retencion, ivaTasa: num($("#f-ivatasa").value),
       subtotal: m.subtotal, iva: m.iva, total: m.total, pagos, estado: ES_RES || ES_CON ? "Cargada" : "Registrada", notas: $("#f-notas").value.trim(), archivos, createdAt: Date.now(),
       cargadaPor: MI_NOMBRE, cargadaPorId: MI_ID, cargadaEn: new Date().toISOString(), ...PG };
+    preguntaHistorica(rec);
     await db.collection("estimaciones").add(rec);
     if (!ES_RES && !ES_CON) { if (!obraOf(obra)) await upsertCat("obras", obra, { residente }); if (residente) await upsertCat("residentes", residente, { obra }); }
     resetAll(true); $("#m-pagado").checked = false; $("#m-comp").value = "";
     $("#f-obra").value = obra; $("#f-tipo").value = tipo; $("#f-fechareg").value = today(); $("#m-fpago").value = today(); S.descTouched = false; autoDesc(); applyObraCatalog();
-    setStatus("ok", `${desc} de ${obra} registrado: ${MXN.format(m.total)}${pagos.length ? ` (pagado, ${forma.toLowerCase()})` : " por cobrar"}.`);
+    setStatus("ok", `${desc} de ${obra} registrado: ${MXN.format(m.total)}${rec.historica ? " (histórica, ya cobrada)" : pagos.length ? ` (pagado, ${forma.toLowerCase()})` : " por cobrar"}.`);
     if (ES_RES || ES_CON) avisoCargada(`${desc} · ${obra}`, m.total);
   } catch (e) { console.error(e); setStatus("err", "No se pudo registrar: " + (e.message || e)); }
   finally { S.busy = false; updateSignBtn(); }
