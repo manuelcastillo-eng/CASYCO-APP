@@ -266,7 +266,7 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
     <div class="band" id="mat-band"></div>
     <div class="bar">
       <label class="f">Mostrar<select id="mat-est"><option value="INC">Expedientes incompletos</option><option value="SINFACT">Sin factura</option><option value="COMP">Completos</option><option value="">Todos</option></select></label>
-      <label class="f">Tipo<select id="mat-tipo"><option value="PSUB">Compras y subcontratos</option><option value="">Todos (incluye estrategia)</option></select></label>
+      <label class="f">Tipo<select id="mat-tipo"><option value="">Todos (incluye estrategia)</option><option value="PSUB">Solo compras y subcontratos</option></select></label>
       <label class="f">Obra<select id="mat-obra"><option value="">Todas</option></select></label>
       <label class="f">Pagadas en<select id="mat-mes"><option value="">Cualquier fecha</option></select></label>
       <label class="f" style="flex:1;min-width:200px">Buscar<input id="mat-q" type="search" placeholder="Folio, proveedor u obra"></label>
@@ -990,9 +990,9 @@ function listaMat() {
   const so = $("#mat-obra"), sm = $("#mat-mes"), base = S.ORD.filter(o => o.estado === "FILTRO" && !o.veh);
   [...new Set(base.map(o => o.obra))].sort().forEach(x => { if (x && ![...so.options].some(z => z.value === x)) so.append(h("option", { value: x, text: x })); });
   [...new Set(base.map(o => String((ocFiltro(o) || {}).fechaPago || "").slice(0, 7)).filter(Boolean))].sort().reverse().forEach(x => { if (![...sm.options].some(z => z.value === x)) sm.append(h("option", { value: x, text: MESES_L[Number(x.slice(5)) - 1] + " " + x.slice(0, 4) })); });
-  const L = filasMat(), todas = base.map(o => Object.assign({ o }, estadoMat(o))).filter(x => ["P", "SUB"].includes(tipoDe(x.o)) && x.f.fechaPago);
+  const L = filasMat(), todas = base.map(o => Object.assign({ o }, estadoMat(o))).filter(x => x.f.fechaPago && (x.f.estatus || "") !== "CANCELADO");
   const comp = todas.filter(x => x.completo).length, sinF = todas.filter(x => x.it.facPdf === false || x.it.facXml === false).length, sinP = todas.filter(x => !x.it.pago).length;
-  $("#mat-band").replaceChildren(...[["📦", "OCs pagadas", String(todas.length), "compras y subcontratos"], ["✅", "Expediente completo", String(comp), todas.length ? Math.round(comp / todas.length * 100) + " %" : "—"],
+  $("#mat-band").replaceChildren(...[["📦", "OCs pagadas", String(todas.length), "compras, subcontratos y estrategia"], ["✅", "Expediente completo", String(comp), todas.length ? Math.round(comp / todas.length * 100) + " %" : "—"],
     ["🧾", "Sin factura", String(sinF), "PDF o XML pendiente"], ["💳", "Sin comprobante de pago", String(sinP), "lo sube Contabilidad"]].map(([i, t, v, d]) => h("div", {}, h("span", { text: i + " " + t }), h("b", { text: v }), h("i", { text: d }))));
   const doc = (ic, t, v, tip, k, o) => h("div", { class: "mdoc " + (v === null ? "na" : v ? "ok" : "no"), title: tip || "" },
     h("span", { text: ic + " " + t + (v === null ? " · n/a" : v ? " ✓" : "") }),

@@ -63,7 +63,8 @@ async function pdfComprobacion(o, lote, L) {
   const pg = doc.addPage([W, H]); let y = H - 44;
   try { const lb = await fetch("../logo-dic.png").then(r => r.arrayBuffer()); const lg = await doc.embedPng(lb); const lh = 38; pg.drawImage(lg, { x: M, y: y - lh + 8, width: lh * lg.width / lg.height, height: lh }); } catch (e) {}
   pg.drawText("DESARROLLO E INGENIERIA CASYCO S. DE R.L. DE C.V.", { x: 150, y: y, size: 7.5, font: B, color: mut });
-  pg.drawText(T("Comprobacion de pago · Lote " + lote), { x: 150, y: y - 20, size: 15, font: B, color: navy });
+  { const tt = T("Comprobacion de pago · Lote " + lote), lim = W - M - 150 - 85; let sz = 15; while (sz > 9 && B.widthOfTextAtSize(tt, sz) > lim) sz -= 0.5;
+    pg.drawText(tt, { x: 150, y: y - 20, size: sz, font: B, color: navy }); }
   const fp = "Fecha de pago", fv = o.fd(fPago); pg.drawText(fp, { x: W - M - F.widthOfTextAtSize(fp, 7.5), y, size: 7.5, font: F, color: mut }); pg.drawText(T(fv), { x: W - M - B.widthOfTextAtSize(T(fv), 11), y: y - 16, size: 11, font: B, color: ink });
   y -= 36; pg.drawRectangle({ x: M, y: y - 2, width: W - 2 * M, height: 2.5, color: navy }); y -= 14;
   /* cajas de datos */
