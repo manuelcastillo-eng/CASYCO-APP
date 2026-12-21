@@ -1371,9 +1371,9 @@ ${(v.ppFilt || []).map((r) => html`
 <td class="n">${r.montoTxt}</td>
 <td style="white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">${r.flTxt}</span><br /><span style="font-size: 12px; color: #5B5F68">aut. ${r.faTxt} · ${r.autoriza}</span></td>
 <td><span style="${r.alarmStyle}">${r.alarmTxt}</span></td>
-<td>${v.canPagar ? html`<select class="in" aria-label="${'Cuenta de pago ' + r.oc}" value="${r.bancoSel}" onChange="${r.onBanco}" style="min-width: 170px">
-<option value="SANTANDER">SANTANDER ····8024 · DESARROLLO E ING. CASYCO</option>
-<option value="SANTANDER 3952">SANTANDER ····3952 · CASYCO SANTANDER</option>
+<td>${v.canPagar ? html`<select class="in" aria-label="${'Cuenta de pago ' + r.oc}" value="${r.bancoSel}" onChange="${r.onBanco}" title="SANTANDER ····8024 = Desarrollo e Ing. CASYCO · ····3952 = CASYCO Santander" style="min-width: 215px; font-size: 13px">
+<option value="SANTANDER">SANTANDER 8024 · DIC</option>
+<option value="SANTANDER 3952">SANTANDER 3952 · CASYCO</option>
 <option value="BANORTE">BANORTE</option>
 <option value="EFECTIVO">EFECTIVO</option>
 <option value="PERSONAL ACTINVER">CTA. PERSONAL MANUEL · ACTINVER</option>
