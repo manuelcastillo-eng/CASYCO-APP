@@ -103,14 +103,23 @@ dialog form{padding:20px;display:grid;gap:14px}dialog h3{font-size:18px}
 /* seguimiento de compras (línea de tiempo, igual que los residentes) */
 .ocard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:10px 14px;align-items:center}
 .ocard .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.ocard .t b{font-family:var(--f-mono);font-size:15px}.ocard .m{font-family:var(--f-mono);font-weight:700;font-size:16px}.ocard .ocx{grid-column:1/-1;margin-top:0}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
-.step{text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:24px}
-.step::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:3px;background:var(--line)}.step:first-child::before{display:none}
-.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1}
-.step.done{color:var(--ink);font-weight:700}.step.done i{background:#111;border-color:#111}.step.done::before{background:#111}
-.step.now i{border-color:#C58A2B;background:#F5EAD5}.step.now{color:var(--warn);font-weight:700}
-.step.paid i{background:var(--ok);border-color:var(--ok)}.step.paid{color:var(--ok)}
-.step small{display:block;font-weight:400;font-family:var(--f-mono);font-size:11px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative;padding:4px 0}
+.step{--c:#9a9a94;--cs:#f1f1ef;text-align:center;font-size:12.5px;color:#8a8a86;position:relative;padding-top:50px;line-height:1.25}
+.step.k0{--c:#2a78d6;--cs:#e3eefb}.step.k1{--c:#d98c00;--cs:#fff1d6}.step.k2{--c:#7c3aed;--cs:#efe7fd}.step.k3{--c:#1F8A4C;--cs:#e0f2e7}
+.step::before{content:"";position:absolute;top:20px;left:-50%;right:50%;height:6px;border-radius:3px;background:#e7e8ec}
+.step:first-child::before{display:none}
+.step.done::before,.step.now::before{background:linear-gradient(90deg,var(--cp,#c9ced8),var(--c))}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid #dcdde2;z-index:1;display:grid;place-items:center;font-style:normal;font-size:19px;filter:grayscale(1);opacity:.55}
+.step.done{color:#151515;font-weight:700}.step.done i{background:var(--cs);border-color:var(--c);filter:none;opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.step.done i::after{content:"✓";position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:var(--c);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.step.now{color:var(--c);font-weight:800}.step.now i{border-color:var(--c);background:#fff;filter:none;opacity:1;animation:cyPulse 1.6s ease-out infinite}
+.step.now::before{background:repeating-linear-gradient(90deg,var(--c) 0 8px,#e7e8ec 8px 14px)}
+.step.paid{color:#1F6B3F}.step.paid i{background:#1F8A4C;border-color:#1F8A4C;box-shadow:0 4px 14px rgba(31,138,76,.35)}
+@keyframes cyPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.step small{display:inline-block;margin-top:4px;font-weight:600;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border-radius:9px}
+.step.done small{background:var(--cs);color:#33363C}.step.now small{background:var(--cs);color:var(--c)}
+.ocard{border-left:6px solid var(--oc-c,#c9ced8)!important}.ocard.e0{--oc-c:#2a78d6}.ocard.e1{--oc-c:#d98c00}.ocard.e2{--oc-c:#7c3aed}.ocard.e3{--oc-c:#1F8A4C}
+.verok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}.vproy{font-size:10.5px;color:#7A4A00;background:#FFF3D6;border-radius:8px;padding:0 6px;margin-left:4px}
 @media (max-width:760px){.ocard{grid-template-columns:1fr}}
 </style>
 </head>
@@ -194,7 +203,7 @@ async function leer() {
   const pv = await sb.rpc("veh_proveedores"); S.provs = pv.error ? [] : (pv.data || []);
   await leerChat();
 }
-/* chat por OC (SQL 22 y 23): Dirección pregunta sobre una OC de Vehículos y Carla contesta */
+/* chat por OC (SQL 22 y 23): Dirección pregunta sobre una OC de Vehículos y Karla contesta */
 async function leerChat() { if (!window.CyChat) return; try { const c = await sb.rpc("veh_chat"); if (!c.error) window.CyChat.setDatos((c.data || []).map(r => Object.assign({ id: r.id }, r.data))); } catch (e) {} }
 async function guardar(col, obj) {
   const id = obj.id || rid(col.slice(0, 1)); const data = Object.assign({}, obj); delete data.id;
@@ -222,7 +231,12 @@ const OC_EST = { PENDIENTE: "Por autorizar", REVISION: "En revisión", SIN_PAGO_
 const VERIF = { 5: [1, 2], 6: [1, 2], 7: [2, 3], 8: [2, 3], 3: [3, 4], 4: [3, 4], 1: [4, 5], 2: [4, 5], 9: [5, 6], 0: [5, 6] };
 const MESES = ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const verifSugerida = placas => { const m = String(placas || "").match(/(\d)\D*$/); if (!m) return ""; const [a, b] = VERIF[m[1]]; return `${MESES[a]}–${MESES[b]} y ${MESES[a + 6]}–${MESES[b + 6]}`; };
-const verifDe = (v, y) => ((v && v.verif) || {})[y] || {};
+/* verificación del año: lo capturado; si no hay, se repiten las fechas del último año capturado (mismas placas) */
+const verifCap = (v, y) => ((v && v.verif) || {})[y] || {};
+const verifDe = (v, y) => { const V = verifCap(v, y); if (V.s1 || V.s2 || V.s1ok || V.s2ok) return V; if (!v || !v.verif) return {};
+  const desde = String(v.placasDesde || "").slice(0, 4), base = Object.keys(v.verif).filter(a => a < String(y) && (!desde || a >= desde) && (v.verif[a].s1 || v.verif[a].s2 || v.verif[a].s1ok || v.verif[a].s2ok)).sort().pop();
+  if (!base) return {}; const B = v.verif[base], mv = f => f ? String(y) + String(f).slice(4) : "";
+  return { s1: mv(B.s1 || B.s1ok), s2: mv(B.s2 || B.s2ok), proy: base }; };
 const vehNombre = v => v ? [v.eco, v.placas, [v.marca, v.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : "—";
 const vehDe = id => S.vehiculos.find(v => v.id === id);
 const tarDe = id => S.tarjetas.find(t => t.id === id);
@@ -231,14 +245,16 @@ const tarDe = id => S.tarjetas.find(t => t.id === id);
 function recordatorios(v) {
   const t = hoy(), out = [];
   const porFecha = (tipo, f, extra) => { if (!f) return; const d = dias(t, f); out.push({ v, tipo, fecha: f, d, nivel: d < 0 ? "bad" : d <= 30 ? "warn" : "ok", txt: (d < 0 ? `Venció hace ${-d} días` : d === 0 ? "Vence hoy" : `Faltan ${d} días`) + (extra ? " · " + extra : "") }); };
-  /* verificación: dos fechas de aplicación al año (1er y 2º semestre) que Carla captura en «Verificaciones» */
+  /* verificación: dos fechas de aplicación al año (1er y 2º semestre) que Karla captura en «Verificaciones» */
   const anioV = t.slice(0, 4), V = verifDe(v, anioV), sug = verifSugerida(v.placas) ? "le toca " + verifSugerida(v.placas) : "";
   if (V.s1 || V.s2 || V.s1ok || V.s2ok) [["s1", "1er semestre"], ["s2", "2º semestre"]].forEach(([k, sem]) => {
-    if (V[k + "ok"]) out.push({ v, tipo: "Verificación " + sem, fecha: V[k + "ok"], d: 9990, nivel: "ok", txt: "Verificada el " + fmtD(V[k + "ok"]) });
-    else if (V[k]) porFecha("Verificación " + sem, V[k], sug);
+    if (V[k + "ok"]) out.push({ v, tipo: "Verificación " + sem, fecha: V[k + "ok"], d: 9990, nivel: "ok", txt: "✅ Verificación realizada · " + fmtD(V[k + "ok"]) });
+    else if (V[k]) porFecha("Verificación " + sem, V[k], (V.proy ? "fecha repetida de " + V.proy : "") + (sug ? (V.proy ? " · " : "") + sug : "") + " · no realizada");
     else out.push({ v, tipo: "Verificación " + sem, fecha: "", d: 9997, nivel: "warn", txt: "Sin fecha de " + anioV + " capturada" + (sug ? " · " + sug : "") }); });
   else if (v.verifVence) porFecha("Verificación", v.verifVence, sug);
   else if (v.placas && v.estado !== "Baja") out.push({ v, tipo: "Verificación", fecha: "", d: 9999, nivel: "warn", txt: "Sin fechas de " + anioV + " capturadas" + (sug ? " · " + sug : "") });
+  /* si las dos de este año ya se hicieron, se avisa la próxima (1er semestre del año siguiente, mismas fechas) */
+  if ((V.s1ok || !V.s1) && (V.s2ok || !V.s2) && (V.s1ok || V.s2ok)) { const N = verifDe(v, String(+anioV + 1)); if (N.s1) porFecha("Verificación 1er semestre " + (+anioV + 1), N.s1, "próxima"); }
   if (!v.polizaArchivo && v.estado !== "Baja") out.push({ v, tipo: "Póliza de seguro", fecha: "", d: 9996, nivel: "warn", txt: "Falta subir la primera hoja de la póliza" });
   porFecha("Seguro", v.vigSeguro, v.aseguradora || "");
   porFecha("Tarjeta de circulación", v.circVence);
@@ -310,7 +326,7 @@ function vVehiculos(m) {
     vs.map(v => h("tr", {}, td(h("b", { text: v.eco || "—" })), td(v.placas || "—"), td(h("div", {}, [v.marca, v.modelo, v.anio].filter(Boolean).join(" "), h("div", { class: "sub", text: v.tipo || "" }))), td(v.responsable || "—"),
       td(h("div", {}, KM(n(v.kmActual)), h("div", { class: "sub", text: v.kmFecha ? fmtD(v.kmFecha) : "" })), 1), td(chipRec(v, /Servicio/)), td(chipRec(v, /Verific/)), td(h("div", {}, chipRec(v, /^Seguro/), v.polizaArchivo ? null : h("div", { class: "sub", style: "color:var(--bad);font-weight:700", text: "⚠ falta póliza" }))), td(chipRec(v, /Tenencia/)),
       td(h("span", { class: "chip " + (v.estado === "Baja" ? "" : v.estado === "En taller" ? "warn" : "ok"), text: v.estado || "Activo" })),
-      td(h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => dlgKm(v.id) }, "Km"), h("button", { class: "btn sm primary", onclick: () => abrirFicha(v.id) }, "Ficha")))))));
+      td(h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => dlgKm(v.id) }, "Km"), h("button", { class: "btn sm", onclick: () => dlgVeh(v) }, "✏️ Editar"), h("button", { class: "btn sm primary", onclick: () => abrirFicha(v.id) }, "Ficha")))))));
 }
 function abrirFicha(id) { S.tab = "vehiculos"; S.ficha = id; render(); window.scrollTo(0, 0); }
 
@@ -321,15 +337,18 @@ function vFicha(m) {
   const g = t => car.filter(c => c.tipo === t).reduce((a, c) => a + n(c.monto), 0), gb = bit.reduce((a, b) => a + n(b.costo), 0);
   const tar = S.tarjetas.filter(t => t.vehiculo === v.id && t.activa !== false);
   m.append(h("div", { class: "head noprint" }, h("button", { class: "btn", onclick: () => { S.ficha = null; render(); } }, "← Vehículos"),
-    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgKm(v.id) }, "Actualizar km"), h("button", { class: "btn", onclick: () => dlgBit(v.id) }, "+ Bitácora"), h("button", { class: "btn", onclick: () => dlgInc(null, v.id) }, "⚠️ + Incidencia"), h("button", { class: "btn", onclick: () => dlgDocs(v) }, "Seguro y verificación"), h("button", { class: "btn", onclick: () => dlgVeh(v) }, "Editar todo"), h("button", { class: "btn primary", onclick: () => print() }, "Imprimir"))));
+    h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => dlgKm(v.id) }, "Actualizar km"), h("button", { class: "btn", onclick: () => dlgBit(v.id) }, "+ Bitácora"), h("button", { class: "btn", onclick: () => dlgInc(null, v.id) }, "⚠️ + Incidencia"), h("button", { class: "btn", onclick: () => dlgDocs(v) }, "Seguro y verificación"), h("button", { class: "btn", onclick: () => dlgVeh(v) }, "✏️ Editar vehículo"), h("button", { class: "btn primary", onclick: () => print() }, "Imprimir"))));
   const kv = (a, b) => h("div", {}, h("span", { text: a }), b || "—");
   m.append(h("div", { class: "ficha-h" }, h("div", { style: "flex:1;min-width:280px" }, h("div", { class: "eyebrow", text: "Ficha del vehículo · " + (v.tipo || "") }), h("h2", { text: [v.eco, v.placas].filter(Boolean).join(" · ") || "Vehículo" }),
     h("div", { style: "font-weight:600", text: [v.marca, v.modelo, v.anio, v.color].filter(Boolean).join(" · ") }),
-    h("div", { class: "kv" }, kv("Resguardo", v.responsable), kv("Último conductor", ultimoConductor(v.id)), kv("Póliza (1a hoja)", v.polizaArchivo ? h("a", { href: "#", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.polizaArchivo); } }, "📄 Ver póliza") : h("span", { class: "chip warn", text: "Falta subirla" })), kv("Km actual", KM(n(v.kmActual)) + (v.kmFecha ? " · " + fmtD(v.kmFecha) : "")), kv("No. de serie", v.serie), kv("Motor", v.motor),
+    h("div", { class: "kv" }, kv("Resguardo", (v.responsable || "—") + (resguardos(v).slice(-1)[0]?.desde ? " · desde " + fmtD(resguardos(v).slice(-1)[0].desde) : "")), kv("Último conductor", ultimoConductor(v.id)), kv("Tarjeta de circulación", v.circArchivo ? h("a", { href: "#", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.circArchivo); } }, "🪪 Ver tarjeta") : h("span", { class: "chip warn", text: "Falta subirla" })), kv("Póliza (1a hoja)", v.polizaArchivo ? h("a", { href: "#", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.polizaArchivo); } }, "📄 Ver póliza") : h("span", { class: "chip warn", text: "Falta subirla" })), kv("Km actual", KM(n(v.kmActual)) + (v.kmFecha ? " · " + fmtD(v.kmFecha) : "")), kv("No. de serie", v.serie), kv("Motor", v.motor),
       kv("Seguro", [v.aseguradora, v.poliza, v.cobertura].filter(Boolean).join(" · ")), kv("Tel. aseguradora", v.telSeguro ? h("a", { href: "tel:" + v.telSeguro, text: v.telSeguro }) : "—"), kv("Verificación " + hoy().slice(0, 4), (V => [V.s1 || V.s1ok ? "1er sem. " + (V.s1ok ? "✅ " + fmtD(V.s1ok) : fmtD(V.s1)) : "", V.s2 || V.s2ok ? "2º sem. " + (V.s2ok ? "✅ " + fmtD(V.s2ok) : fmtD(V.s2)) : ""].filter(Boolean).join(" · ") || (v.verifVence ? fmtD(v.verifVence) : "—"))(verifDe(v, hoy().slice(0, 4)))), kv("Seguro vence", fmtD(v.vigSeguro)), kv("Tarjetas", tar.map(t => (t.tipo === "tag" ? "TAG " : "Comb. ") + (t.numero || "")).join(", ")), kv("Estado", v.estado || "Activo"))),
     h("div", { style: "min-width:220px" }, band([["Combustible", MXN.format(g("combustible"))], ["TAG", MXN.format(g("tag"))], ["Bitácora", MXN.format(gb)]]))));
   m.append(h("div", { class: "grid2" }, h("section", {}, h("h3", { text: "Recordatorios" }), h("div", { class: "rec" }, ...recordatorios(v).map(r => h("div", { class: "rec-i " + r.nivel }, h("div", {}, h("b", { text: r.tipo }), h("div", { class: "sub", text: (r.fecha ? fmtD(r.fecha) + " · " : "") + r.txt })))))),
     h("section", {}, h("h3", { text: "Solicitudes a Compras" }), tabla(["Fecha", "Concepto", "$Monto", "Estado"], sols.map(s => { const e = edoSol(s); return h("tr", {}, td(fmtD(s.fecha)), td(s.concepto), td(money(n(s.monto)), 1), td(h("span", { class: "chip " + e.cls, text: e.txt }))); })))));
+  const RSf = resguardos(v);
+  if (RSf.length) m.append(h("section", {}, h("h3", { text: "👤 Historial de resguardo (quién ha tenido el vehículo)" }), tabla(["Persona", "Desde", "Hasta", "Registró"],
+    RSf.slice().reverse().map(r => h("tr", {}, td(h("b", { text: r.persona })), td(r.desde ? fmtD(r.desde) : "—"), td(r.hasta ? fmtD(r.hasta) : h("span", { class: "chip ok", text: "Actual" })), td(r.por || ""))))));
   const incs = S.incidencias.filter(i => i.vehiculo === v.id).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   if (incs.length) m.append(h("section", {}, h("h3", { text: "⚠️ Incidencias" }), tabla(["Folio", "Fecha", "Tipo", "Conductor", "Qué pasó", "$Gasto", "Estado", ""],
     incs.map(i => h("tr", {}, td(h("b", { text: i.folio })), td(fmtD(i.fecha)), td(i.tipo), td(i.conductor), td(String(i.que || "").slice(0, 90)), td(MXN.format(gastoInc(i)), 1), td(chipInc(i.estado)),
@@ -343,7 +362,7 @@ function vFicha(m) {
 
 function vCombustible(m) {
   const sem = S.semana, fin = addDays(sem, 6), cs = S.cargas.filter(c => c.fecha >= sem && c.fecha <= fin).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
-  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Control semanal de Carla" }), h("h2", { text: "Combustible y TAG" })),
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Control semanal de Karla" }), h("h2", { text: "Combustible y TAG" })),
     h("div", { class: "actions" }, h("button", { class: "btn sm", onclick: () => { S.semana = addDays(sem, -7); render(); } }, "‹"), h("b", { text: `Semana ${fmtD(sem)} – ${fmtD(fin)}` }), h("button", { class: "btn sm", onclick: () => { S.semana = addDays(sem, 7); render(); } }, "›"),
       h("button", { class: "btn", onclick: svSubir }, "⬆️ Estado de cuenta Sí Vale"), h("button", { class: "btn", onclick: () => { S.svVer = "comb"; render(); } }, "📄 Resumen de combustible"), h("button", { class: "btn", onclick: () => { S.svVer = "tag"; render(); } }, "📄 Control de TAG"),
       h("button", { class: "btn", onclick: () => dlgTarjeta() }, "+ Tarjeta"), h("button", { class: "btn", onclick: () => dlgCarga() }, "+ Movimiento suelto"),
@@ -405,7 +424,7 @@ function dlgDispersion(tipo) {
       for (const l of lineas) await guardar("cargas", { tipo, fecha: fd.fecha, tarjeta: l.tarjeta, persona: l.persona, vehiculo: l.vehiculo, obra: l.obra, monto: l.monto, semana: lunes(fd.fecha), dispersion: d.id, notas: "Reparto " + fmtD(fd.fecha) });
       if (fd.genoc) {
         const porObra = {}; lineas.forEach(l => porObra[l.obra] = Math.round(((porObra[l.obra] || 0) + l.monto) * 100) / 100);
-        const so = await guardar("solicitudes", { fecha: fd.fecha, concepto: tipo === "tag" ? "TAG" : "Combustible", proveedor: p.nombre, reparto: Object.entries(porObra).map(([obra, monto]) => ({ obra, monto, pct: Math.round(monto / total * 10000) / 100 })), obra: lineas[0].obra, monto: total, descripcion: `${tipo === "tag" ? "Saldo TAG" : "Combustible"} repartido a ${lineas.length} tarjeta${lineas.length === 1 ? "" : "s"}`, estado: "Enviada", solicita: "CARLA", dispersion: d.id, porId: S.uid });
+        const so = await guardar("solicitudes", { fecha: fd.fecha, concepto: tipo === "tag" ? "TAG" : "Combustible", proveedor: p.nombre, reparto: Object.entries(porObra).map(([obra, monto]) => ({ obra, monto, pct: Math.round(monto / total * 10000) / 100 })), obra: lineas[0].obra, monto: total, descripcion: `${tipo === "tag" ? "Saldo TAG" : "Combustible"} repartido a ${lineas.length} tarjeta${lineas.length === 1 ? "" : "s"}`, estado: "Enviada", solicita: "KARLA", dispersion: d.id, porId: S.uid });
         await guardar("dispersiones", Object.assign({}, d, { solicitud: so.id }));
         const ocs = await generarOC(so.id); toast(ocs ? `Repartido · OC ${ocs.join(", ")} en Compras.` : "Repartido, pero no se generó la OC.");
       } else toast("Reparto guardado.");
@@ -516,33 +535,45 @@ function abrir(titulo, cuerpo, onOk, extra) {
   dlg.showModal();
 }
 function dlgVeh(v) {
-  v = v || { estado: "Activo", tipo: "Camioneta" }; const Y = hoy().slice(0, 4), V0 = verifDe(v, Y);
+  v = v || { estado: "Activo", tipo: "Camioneta", eco: ecoSiguiente() }; const Y = hoy().slice(0, 4), V0 = verifDe(v, Y), RS = resguardos(v);
   abrir(v.id ? "Editar vehículo" : "Alta de vehículo", h("div", {},
     h("div", { class: "eyebrow", style: "margin:2px 0 6px", text: "Identificación" }),
-    h("div", { class: "fgrid" }, campo("No. económico", inp("eco", v.eco, { placeholder: "V-01" })), campo("Placas actuales", inp("placas", v.placas, { required: true, style: "text-transform:uppercase" })), campo("Tipo", sel("tipo", TIPOS_VEH, v.tipo)),
+    h("div", { class: "fgrid" }, campo("No. económico (automático)", inp("eco", v.eco || (v.id ? "" : ecoSiguiente()), { placeholder: ecoSiguiente() + " (se pone solo)" })), campo("Placas actuales", inp("placas", v.placas, { required: true, style: "text-transform:uppercase" })), campo("Tipo", sel("tipo", TIPOS_VEH, v.tipo)),
       campo("Marca", inp("marca", v.marca)), campo("Modelo", inp("modelo", v.modelo)), campo("Año", inp("anio", v.anio, { inputmode: "numeric" })), campo("Color", inp("color", v.color)), campo("No. de serie (VIN)", inp("serie", v.serie)), campo("No. de motor", inp("motor", v.motor))),
     h("div", { class: "eyebrow", style: "margin:14px 0 6px", text: "Asignación y kilometraje" }),
     h("div", { class: "fgrid" }, campo("Resguardo (responsable)", h("span", {}, inp("responsable", v.responsable, { list: "dl-per" }), h("datalist", { id: "dl-per" }, ...personas().map(p => h("option", { value: p }))))),
-      campo("Km actual", inp("kmActual", v.kmActual, { inputmode: "numeric" })), campo("Estado", sel("estado", ["Activo", "En taller", "Baja"], v.estado))),
+      campo("Desde (fecha de entrega)", inp("resguardoDesde", v.id ? "" : hoy(), { type: "date", placeholder: "si cambias de persona" })),
+      campo("Km actual", inp("kmActual", v.kmActual, { inputmode: "numeric" })), campo("Estado", sel("estado", ["Activo", "En taller", "Baja"], v.estado)),
+      RS.length ? h("div", { class: "full sub" }, h("b", { text: "Historial de resguardo: " }), RS.slice().reverse().map(r => r.persona + " (" + (r.desde ? fmtD(r.desde) : "¿?") + " → " + (r.hasta ? fmtD(r.hasta) : "hoy") + ")").join(" · ")) : null),
     h("div", { class: "eyebrow", style: "margin:14px 0 6px", text: "Documentos y recordatorios" }),
     h("div", { class: "fgrid" }, campo("Verificación 1er semestre " + Y + " (fecha)", inp("verifS1", V0.s1, { type: "date" })), campo("Verificación 2º semestre " + Y + " (fecha)", inp("verifS2", V0.s2, { type: "date" })),
       campo("Tenencia pagada hasta (año)", inp("tenenciaPagada", v.tenenciaPagada, { inputmode: "numeric", placeholder: String(new Date().getFullYear()) })),
       campo("Tarjeta de circulación vence", inp("circVence", v.circVence, { type: "date" })), campo("Aseguradora", inp("aseguradora", v.aseguradora)), campo("Póliza", inp("poliza", v.poliza)), campo("Cobertura", sel("cobertura", COBERTURAS, v.cobertura, "—")), campo("Tel. de la aseguradora (siniestros)", inp("telSeguro", v.telSeguro, { inputmode: "tel" })), campo("Seguro vence", inp("vigSeguro", v.vigSeguro, { type: "date" })),
       campo("Servicio cada (km)", inp("servicioCadaKm", v.servicioCadaKm ?? 10000, { inputmode: "numeric" })), campo("o cada (meses)", inp("servicioCadaMeses", v.servicioCadaMeses ?? 6, { inputmode: "numeric" })), campo("Último servicio (km)", inp("ultServicioKm", v.ultServicioKm, { inputmode: "numeric" })), campo("Último servicio (fecha)", inp("ultServicioFecha", v.ultServicioFecha, { type: "date" })),
-      polizaCampo(v), campo("Notas", h("textarea", { name: "notas", rows: 2, text: v.notas || "" }), "full"))),
+      circCampo(v), polizaCampo(v), campo("Notas", h("textarea", { name: "notas", rows: 2, text: v.notas || "" }), "full"))),
     async fd => {
       const pf = F.querySelector("input[name=polizaFile]").files[0]; delete fd.polizaFile;
-      if (!v.polizaArchivo && !pf) return "Sube la primera hoja de la póliza de seguro (PDF o foto). Es obligatoria.";
+      const cf = F.querySelector("input[name=circFile]").files[0]; delete fd.circFile;
+      const rDesde = fd.resguardoDesde || hoy(); delete fd.resguardoDesde;
+      /* la póliza es obligatoria al dar de alta; al editar ya no bloquea (queda el aviso «falta póliza») */
+      if (!v.id && !v.polizaArchivo && !pf) return "Sube la primera hoja de la póliza de seguro (PDF o foto). Es obligatoria.";
       fd.placas = String(fd.placas || "").toUpperCase().replace(/\s+/g, "").trim(); fd.eco = String(fd.eco || "").toUpperCase().trim();
       if (!fd.placas) return "Faltan las placas.";
       if (S.vehiculos.some(x => x.id !== v.id && x.placas === fd.placas)) return "Ya hay un vehículo con esas placas.";
+      if (!fd.eco) fd.eco = ecoSiguiente();
       if (fd.eco && S.vehiculos.some(x => x.id !== v.id && x.eco === fd.eco)) return "Ya hay un vehículo con ese número económico.";
       const nuevo = Object.assign({}, v, fd); nuevo.id = v.id || rid("v");
-      delete nuevo.verifS1; delete nuevo.verifS2; nuevo.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, V0, { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
+      fd.responsable = String(fd.responsable || "").toUpperCase().trim(); nuevo.responsable = fd.responsable;
+      if (norm(fd.responsable) !== norm(v.responsable)) { const L = resguardos(v); if (L.length && !L[L.length - 1].hasta) L[L.length - 1].hasta = rDesde;
+        if (fd.responsable) L.push({ persona: fd.responsable, desde: rDesde, hasta: "", por: S.me?.nombre || "" }); nuevo.resguardos = L; nuevo.resguardoDesde = rDesde; }
+      if (v.id && v.placas && v.placas !== fd.placas) nuevo.placasDesde = hoy();
+      if (cf) { try { nuevo.circArchivo = await subirVeh(cf, nuevo.id); } catch (e) { return e.message; } }
+      delete nuevo.verifS1; delete nuevo.verifS2; nuevo.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, verifCap(v, Y), { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
       if (pf) { try { nuevo.polizaArchivo = await subirVeh(pf, nuevo.id); } catch (e) { return e.message; } }
       if (n(fd.kmActual) !== n(v.kmActual)) nuevo.kmFecha = hoy();
       const r = await guardar("vehiculos", nuevo);
-      if (v.id && v.placas && v.placas !== fd.placas) await guardar("bitacora", { vehiculo: r.id, fecha: hoy(), tipo: "Placas", descripcion: `Cambio de placas ${v.placas} → ${fd.placas}`, quien: S.me?.nombre });
+      if (v.id && v.placas && v.placas !== fd.placas) await guardar("bitacora", { vehiculo: r.id, fecha: hoy(), tipo: "Placas", descripcion: `Cambio de placas ${v.placas} → ${fd.placas} (las fechas de verificación se capturan de nuevo)`, quien: S.me?.nombre });
+      if (v.id && nuevo.resguardos !== v.resguardos && norm(fd.responsable) !== norm(v.responsable)) await guardar("bitacora", { vehiculo: r.id, fecha: rDesde, tipo: "Otro", descripcion: `Cambio de resguardo: ${v.responsable || "—"} → ${fd.responsable || "—"}`, quien: S.me?.nombre });
       toast(v.id ? "Vehículo actualizado." : "Vehículo dado de alta.");
     }, v.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (!confirm("¿Borrar el vehículo? Mejor márcalo «Baja» para conservar su historial.")) return; await borrar("vehiculos", v.id); S.ficha = null; dlg.close(); render(); } }, "Borrar") : null);
 }
@@ -564,10 +595,10 @@ function dlgDocs(v) {
     campo("Verificación 1er semestre " + Y, inp("verifS1", V0.s1, { type: "date" })), campo("Verificación 2º semestre " + Y, inp("verifS2", V0.s2, { type: "date" })), campo("Tenencia pagada hasta (año)", inp("tenenciaPagada", v.tenenciaPagada, { inputmode: "numeric" })), campo("Tarjeta de circulación vence", inp("circVence", v.circVence, { type: "date" })),
     campo("Aseguradora", inp("aseguradora", v.aseguradora)), campo("No. de póliza", inp("poliza", v.poliza)), campo("Cobertura", sel("cobertura", COBERTURAS, v.cobertura, "—")),
     campo("Tel. de la aseguradora (siniestros)", inp("telSeguro", v.telSeguro, { inputmode: "tel" })), campo("Seguro vence", inp("vigSeguro", v.vigSeguro, { type: "date" })),
-    polizaCampo(v), h("p", { class: "sub full", text: verifSugerida(v.placas) ? "Por terminación de placa le toca verificar " + verifSugerida(v.placas) + "." : "" })),
-    async fd => { const pf = F.querySelector("input[name=polizaFile]").files[0]; delete fd.polizaFile;
-      const up = Object.assign({}, v, fd); delete up.verifS1; delete up.verifS2;
-      up.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, V0, { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
+    circCampo(v), polizaCampo(v), h("p", { class: "sub full", text: verifSugerida(v.placas) ? "Por terminación de placa le toca verificar " + verifSugerida(v.placas) + "." : "" })),
+    async fd => { const pf = F.querySelector("input[name=polizaFile]").files[0]; delete fd.polizaFile; const cf = F.querySelector("input[name=circFile]").files[0]; delete fd.circFile;
+      const up = Object.assign({}, v, fd); if (cf) { try { up.circArchivo = await subirVeh(cf, v.id); } catch (e) { return e.message; } } delete up.verifS1; delete up.verifS2;
+      up.verif = Object.assign({}, v.verif || {}, { [Y]: Object.assign({}, verifCap(v, Y), { s1: fd.verifS1 || "", s2: fd.verifS2 || "" }) });
       if (pf) { try { up.polizaArchivo = await subirVeh(pf, v.id); } catch (e) { return e.message; } }
       await guardar("vehiculos", up); toast("Datos actualizados."); });
 }
@@ -596,12 +627,12 @@ function dlgBit(vehId, tipo, b) {
       const up = Object.assign({}, v); let cambio = false;
       if (n(fd.km) > n(v.kmActual)) { up.kmActual = n(fd.km); up.kmFecha = fd.fecha; cambio = true; }
       if (fd.tipo === "Servicio") { up.ultServicioKm = n(fd.km) || up.ultServicioKm; up.ultServicioFecha = fd.fecha; cambio = true; }
-      if (fd.tipo === "Verificación") { const y = fd.fecha.slice(0, 4), k = +fd.fecha.slice(5, 7) <= 6 ? "s1" : "s2"; up.verif = Object.assign({}, v.verif || {}, { [y]: Object.assign({}, verifDe(v, y), { [k + "ok"]: fd.fecha }) }); cambio = true; }
+      if (fd.tipo === "Verificación") { const y = fd.fecha.slice(0, 4), k = +fd.fecha.slice(5, 7) <= 6 ? "s1" : "s2"; up.verif = Object.assign({}, v.verif || {}, { [y]: Object.assign({}, verifDe(v, y), { proy: undefined, [k + "ok"]: fd.fecha }) }); cambio = true; }
       if (fd.tipo === "Seguro" && fd.proxVence) { up.vigSeguro = fd.proxVence; cambio = true; }
       if (fd.tipo === "Tenencia y derechos" && fd.anioPagado) { up.tenenciaPagada = fd.anioPagado; cambio = true; }
       if (/Reparación|Avería|Incidencia/.test(fd.tipo) && v.estado === "Activo" && confirm("¿Marcar el vehículo «En taller»?")) { up.estado = "En taller"; cambio = true; }
       if (cambio) await guardar("vehiculos", up);
-      if (fd.solicitar) { const so = await guardar("solicitudes", { fecha: hoy(), concepto: BIT_A_CONCEPTO[fd.tipo] || "Otro", proveedor: provOk(fd.proveedor).nombre, obra: fd.obra || "GASTOS GENERALES CASYCO", reparto: [{ obra: fd.obra || "GASTOS GENERALES CASYCO", monto: n(fd.costo), pct: 100 }], vehiculo: fd.vehiculo, monto: n(fd.costo), descripcion: `${fd.tipo} · ${vehNombre(v)} · ${fd.descripcion || ""}`.trim(), estado: "Enviada", solicita: "CARLA", bitacora: r.id, porId: S.uid });
+      if (fd.solicitar) { const so = await guardar("solicitudes", { fecha: hoy(), concepto: BIT_A_CONCEPTO[fd.tipo] || "Otro", proveedor: provOk(fd.proveedor).nombre, obra: fd.obra || "GASTOS GENERALES CASYCO", reparto: [{ obra: fd.obra || "GASTOS GENERALES CASYCO", monto: n(fd.costo), pct: 100 }], vehiculo: fd.vehiculo, monto: n(fd.costo), descripcion: `${fd.tipo} · ${vehNombre(v)} · ${fd.descripcion || ""}`.trim(), estado: "Enviada", solicita: "KARLA", bitacora: r.id, porId: S.uid });
         const ocs = await generarOC(so.id); toast(ocs ? "Guardado · OC " + ocs.join(", ") + " en Compras." : "Guardado, pero no se generó la OC."); }
       else toast("Bitácora guardada.");
     }, b.id ? h("button", { class: "btn danger", type: "button", style: "margin-right:auto", onclick: async () => { if (confirm("¿Borrar el registro?")) { await borrar("bitacora", b.id); dlg.close(); render(); } } }, "Borrar") : null);
@@ -682,7 +713,7 @@ function dlgSol(s) {
       if (yaOC && !edoSol(base).cancelable) return "La OC ya fue autorizada. Solo Dirección puede regresarla a «por autorizar» en Compras para modificarla.";
       const d = Object.assign({}, base, fd); delete d.montoTotal; d.vehiculo = deFlotilla ? "" : fd.vehiculo;
       const vn = d.vehiculo ? vehNombre(vehDe(d.vehiculo)) : ""; if (vn && !String(d.descripcion || "").startsWith(vn)) d.descripcion = vn + (d.descripcion ? " · " + d.descripcion : "");
-      const r = await guardar("solicitudes", Object.assign(d, { proveedor: p.nombre, reparto: R.L, obra: R.L.length > 1 ? "VARIAS OBRAS" : R.L[0].obra, monto: R.total, solicita: "CARLA", porId: base.porId || S.uid, estado: base.estado || "Enviada" }));
+      const r = await guardar("solicitudes", Object.assign(d, { proveedor: p.nombre, reparto: R.L, obra: R.L.length > 1 ? "VARIAS OBRAS" : R.L[0].obra, monto: R.total, solicita: "KARLA", porId: base.porId || S.uid, estado: base.estado || "Enviada" }));
       if (yaOC) { const u = await sb.rpc("veh_actualizar_oc", { p_id: r.id }); await leer(); if (u.error) return u.error.message; toast(`OC ${u.data} actualizada en Compras.`); }
       else { const ocs = await generarOC(r.id); if (ocs) toast(`OC ${ocs.join(", ")} generada · ya está en Compras por autorizar.`); } });
   $("#d-ok").textContent = base.id && S.ocs.some(o => o.solicitud === base.id) ? "Guardar cambios en la OC" : "Enviar y generar OC";
@@ -704,7 +735,16 @@ async function urlArch(bucket, meta, descarga) {
   if (r.error || !r.data) throw new Error((r.error && r.error.message) || "No se pudo abrir el archivo."); return r.data.signedUrl;
 }
 async function abrirArch(bucket, meta) { const w = window.open("", "_blank"); try { const u = await urlArch(bucket, meta); if (w) w.location = u; else location.assign(u); } catch (e) { if (w) w.close(); toast(e.message); } }
+/* número económico consecutivo automático: V-01, V-02… sigue del más alto capturado */
+const ecoNum = e => { const m = String(e || "").match(/(\d+)\s*$/); return m ? +m[1] : 0; };
+const ecoSiguiente = () => "V-" + String(Math.max(0, ...S.vehiculos.map(x => ecoNum(x.eco))) + 1).padStart(2, "0");
+/* historial de resguardo: quién ha tenido el vehículo y desde cuándo */
+const resguardos = v => { const L = (v.resguardos || []).slice(); if (!L.length && v.responsable) L.push({ persona: v.responsable, desde: v.resguardoDesde || "", hasta: "" }); return L; };
+const circCampo = v => h("label", { class: "full" }, "🪪 Tarjeta de circulación (PDF o foto)" + (v.circArchivo ? " · ya está: " + v.circArchivo.nombre + " (sube otra solo para reemplazarla)" : ""),
+  v.circArchivo ? h("a", { href: "#", style: "font-weight:700;margin:2px 0 4px;display:inline-block", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.circArchivo); } }, "📄 Ver tarjeta de circulación") : null,
+  h("input", { type: "file", name: "circFile", accept: "application/pdf,image/*" }));
 const polizaCampo = v => h("label", { class: "full" }, "🛡️ Póliza de seguro · primera hoja (PDF o foto)" + (v.polizaArchivo ? " · ya está: " + v.polizaArchivo.nombre + " (sube otra solo para reemplazarla)" : " · OBLIGATORIA"),
+  v.polizaArchivo ? h("a", { href: "#", style: "font-weight:700;margin:2px 0 4px;display:inline-block", onclick: e => { e.preventDefault(); abrirArch("vehiculos", v.polizaArchivo); } }, "📄 Ver póliza") : null,
   h("input", { type: "file", name: "polizaFile", accept: "application/pdf,image/*" }));
 
 /* ============ OCs de Vehículos: chat, comprobante de pago y factura ============ */
@@ -712,7 +752,7 @@ const sinFactura = () => S.ocs.filter(o => o.estatus !== "CANCELADO" && o.fecha_
 function ocExtras(o) {
   const box = h("div", { class: "ocx" }), c = window.CyChat ? window.CyChat.info(o.oc) : null;
   if (c) { if (c.n) box.append(h("span", { style: c.style, text: c.label }));
-    box.append(h("button", { class: "btn sm light", title: "Chat de la OC " + o.oc + " con Dirección", onclick: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) }, c.n ? c.btn : "💬 Chat " + o.oc)); }
+    box.append(h("button", { class: "btn sm light", title: "Chat de la OC " + o.oc + " con Dirección", onclick: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "KARLA" }) }, c.n ? c.btn : "💬 Chat " + o.oc)); }
   if (o.fecha_pago) {
     const A = o.archivos || {};
     box.append(o.comprobante && o.comprobante.path ? h("button", { class: "btn sm light", onclick: () => abrirArch("pagos", o.comprobante) }, "🧾 Comprobante de pago") : h("span", { class: "sub", text: "Pagada · sin comprobante todavía" }));
@@ -744,8 +784,8 @@ async function subirFactura(o, k) {
 function avisosVeh() {
   const L = [], dir = S.rol === "direccion";
   S.ocs.filter(o => o.estatus !== "CANCELADO").forEach(o => { const c = window.CyChat ? window.CyChat.info(o.oc) : null; if (!c || !c.n) return;
-    if (!dir && c.estado === "pregunta") L.push({ i: "💬", t: "Dirección preguntó sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) });
-    if (dir && (c.estado === "respondida" || c.estado === "nota")) L.push({ i: "💬", t: "Carla respondió sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" }) }); });
+    if (!dir && c.estado === "pregunta") L.push({ i: "💬", t: "Dirección preguntó sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "KARLA" }) });
+    if (dir && (c.estado === "respondida" || c.estado === "nota")) L.push({ i: "💬", t: "Karla respondió sobre " + o.oc, s: (c.ult && c.ult.txt || "").slice(0, 80), go: () => window.CyChat.abrir(o.oc, { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "KARLA" }) }); });
   sinFactura().forEach(o => L.push({ i: "📄", t: "Sube la factura de " + o.oc, s: (o.proveedor || "") + " · " + MXN.format(n(o.monto)) + " · pagada " + fmtD(o.fecha_pago), go: () => { S.tab = "solicitudes"; S.fSol = "todas"; S.ficha = null; S.incVer = null; render(); } }));
   const venc = todosRec().filter(r => r.nivel === "bad"); if (venc.length) L.push({ i: "⏰", t: venc.length + (venc.length === 1 ? " recordatorio vencido" : " recordatorios vencidos"), s: venc.slice(0, 3).map(r => r.tipo + " " + (r.v.eco || r.v.placas)).join(" · "), go: () => { S.tab = "resumen"; S.ficha = null; render(); } });
   const ia = S.incidencias.filter(i => i.estado !== "Cerrada"); if (ia.length) L.push({ i: "⚠️", t: ia.length + (ia.length === 1 ? " incidencia abierta" : " incidencias abiertas"), s: ia.slice(0, 3).map(i => i.folio + " " + (i.tipo || "")).join(" · "), go: () => { S.tab = "incidencias"; S.incVer = null; S.fInc = "abiertas"; render(); } });
@@ -772,11 +812,15 @@ function dlgVerif(anio) {
   abrir("🗓️ Verificaciones " + anio, h("div", {},
     h("div", { class: "actions", style: "margin-bottom:10px" }, h("b", { text: "Año" }), h("select", { onchange: e => { dlg.close(); dlgVerif(e.target.value); } }, ...[Y - 1, Y, Y + 1].map(a => h("option", { value: a, selected: String(a) === anio }, String(a)))),
       h("span", { class: "sub", text: "Captura a mano la fecha de aplicación de cada semestre. Cuando se registra la verificación en la bitácora queda marcada como hecha." })),
-    vs.length ? h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Vehículo", "Le toca (placa)", "1er sem. · fecha", "1er sem. · verificada", "2º sem. · fecha", "2º sem. · verificada"].map(t => h("th", { text: t })))),
-      h("tbody", {}, ...vs.map(v => { const V = verifDe(v, anio); return h("tr", {}, td(h("b", { text: vehNombre(v) })), td(verifSugerida(v.placas) || "—"), td(fi("s1|" + v.id, V.s1)), td(fi("s1ok|" + v.id, V.s1ok)), td(fi("s2|" + v.id, V.s2)), td(fi("s2ok|" + v.id, V.s2ok))); })))) : h("p", { class: "empty", text: "No hay vehículos activos." })),
+    vs.length ? h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Vehículo", "Le toca (placa)", "1er sem. · fecha", "¿Se realizó?", "2º sem. · fecha", "¿Se realizó?"].map(t => h("th", { text: t })))),
+      h("tbody", {}, ...vs.map(v => { const V = verifDe(v, anio), ok = (k) => h("label", { class: "verok" }, h("input", { type: "checkbox", name: k + "ok|" + v.id, checked: !!V[k + "ok"] }), V[k + "ok"] ? "✅ Realizada " + fmtD(V[k + "ok"]) : "Sí, se realizó");
+        return h("tr", {}, td(h("div", {}, h("b", { text: vehNombre(v) }), V.proy ? h("span", { class: "vproy", text: "fechas repetidas de " + V.proy }) : null)), td(verifSugerida(v.placas) || "—"), td(fi("s1|" + v.id, V.s1)), td(ok("s1")), td(fi("s2|" + v.id, V.s2)), td(ok("s2"))); })))) : h("p", { class: "empty", text: "No hay vehículos activos." }),
+    h("p", { class: "sub", style: "margin-top:8px", text: "Las fechas se repiten cada año (2027, 2028…) mientras no cambien las placas. Si no se marca «Se realizó» y pasa la fecha, sale como vencida." })),
     async fd => { let k = 0;
-      for (const v of vs) { const V = Object.assign({}, verifDe(v, anio)); let cambio = false;
-        for (const c of ["s1", "s1ok", "s2", "s2ok"]) { const val = fd[c + "|" + v.id] || ""; if ((V[c] || "") !== val) { V[c] = val; cambio = true; } }
+      for (const v of vs) { const V = Object.assign({}, verifCap(v, anio)); let cambio = false;
+        const V0 = verifDe(v, anio); if (V0.proy && !V.s1 && !V.s2) { V.s1 = V0.s1; V.s2 = V0.s2; }
+        for (const c of ["s1", "s2"]) { const val = fd[c + "|" + v.id] || ""; if ((V[c] || "") !== val) { V[c] = val; cambio = true; } }
+        for (const c of ["s1", "s2"]) { const chk = !!F.querySelector(`input[name="${c}ok|${v.id}"]`)?.checked; if (chk && !V[c + "ok"]) { V[c + "ok"] = V[c] && V[c] <= hoy() ? V[c] : hoy(); cambio = true; } if (!chk && V[c + "ok"]) { V[c + "ok"] = ""; cambio = true; } }
         if (cambio) { await guardar("vehiculos", Object.assign({}, v, { verif: Object.assign({}, v.verif || {}, { [anio]: V }) })); k++; } }
       toast(k ? "Verificaciones guardadas (" + k + " vehículo" + (k === 1 ? "" : "s") + ")." : "Sin cambios."); });
   dlg.style.width = "min(1100px, calc(100vw - 32px))";
@@ -791,7 +835,7 @@ const gastoInc = i => gastosInc(i).reduce((a, s) => a + n(s.monto), 0);
 const incFolio = () => "INC-" + String(Math.max(0, ...S.incidencias.map(i => +((String(i.folio || "").match(/(\d+)$/) || [0, 0])[1]))) + 1).padStart(3, "0");
 function vIncidencias(m) {
   const sel2 = (val, opts, on) => h("select", { onchange: e => on(e.target.value), style: "min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px" }, ...opts.map(([v, t]) => h("option", { value: v, selected: val === v }, t)));
-  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Choques, ponchaduras, fallas… todo lo que le reportan a Carla, con fotos y lo que costó" }), h("h2", { text: "⚠️ Incidencias" })),
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Choques, ponchaduras, fallas… todo lo que le reportan a Karla, con fotos y lo que costó" }), h("h2", { text: "⚠️ Incidencias" })),
     h("div", { class: "actions" }, sel2(S.fInc, [["abiertas", "Abiertas y en reparación"], ["todas", "Todas"], ["cerradas", "Cerradas"]], v => { S.fInc = v; render(); }),
       sel2(S.fIncVeh, [["", "Todos los vehículos"], ...S.vehiculos.map(v => [v.id, vehNombre(v)])], v => { S.fIncVeh = v; render(); }),
       h("button", { class: "btn primary", onclick: () => dlgInc() }, "+ Nueva incidencia"))));
@@ -878,7 +922,7 @@ function vCalendario(m) {
   const [y, mo] = S.calMes.split("-").map(Number), ini = S.calMes + "-01", dias = new Date(y, mo, 0).getDate(), fin = S.calMes + "-" + String(dias).padStart(2, "0");
   const mueve = k => { const d = new Date(y, mo - 1 + k, 1); S.calMes = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); render(); };
   const mt = new Date(y, mo - 1, 1).toLocaleDateString("es-MX", { month: "long", year: "numeric" });
-  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Verificaciones, seguros, servicios e incidencias · lo ven Carla y Dirección" }), h("h2", { text: "📅 Calendario de vehículos" })),
+  m.append(h("div", { class: "head" }, h("div", {}, h("div", { class: "eyebrow", text: "Verificaciones, seguros, servicios e incidencias · lo ven Karla y Dirección" }), h("h2", { text: "📅 Calendario de vehículos" })),
     h("div", { class: "actions" }, h("button", { class: "btn sm", "aria-label": "Mes anterior", onclick: () => mueve(-1) }, "‹"), h("b", { style: "min-width:150px;text-align:center", text: mt.charAt(0).toUpperCase() + mt.slice(1) }), h("button", { class: "btn sm", "aria-label": "Mes siguiente", onclick: () => mueve(1) }, "›"),
       h("button", { class: "btn sm light", onclick: () => { S.calMes = hoy().slice(0, 7); render(); } }, "Hoy"), h("button", { class: "btn", onclick: () => dlgVerif(y) }, "🗓️ Verificaciones"))));
   m.append(h("div", { class: "ley-v" }, ...[["ver", "Verificación"], ["seg", "Seguro"], ["ser", "Servicio por tocar"], ["doc", "Tenencia y tarjeta"], ["inc", "Incidencia"], ["ok", "Hecho"]].map(([k, t]) => h("span", {}, h("i", { class: "k-" + k }), t))));
@@ -1054,8 +1098,9 @@ function seguimiento(m) {
     .sort((a, b) => pasoOC(a) - pasoOC(b) || String(b.fecha_captura || "").localeCompare(String(a.fecha_captura || "")));
   if (!vis.length) { m.append(h("p", { class: "empty box", text: "Sin órdenes de compra con estos filtros." })); return; }
   m.append(h("div", { style: "display:grid;gap:10px" }, ...vis.map(o => { const p = pasoOC(o), s = sol(o), v = vehDe(s.vehiculo);
-    const st = (i, t, f) => h("div", { class: "step" + (i <= p ? (i === 3 ? " done paid" : " done") : i === p + 1 ? " now" : "") }, h("i"), t, h("small", { text: f ? fmtD(f) : (i === p + 1 ? "en proceso" : "") }));
-    return h("div", { class: "ocard" },
+    const IC = ["📤", "✅", "🔓", "💰"];
+    const st = (i, t, f) => h("div", { class: "step k" + i + (i <= p ? (i === 3 ? " done paid" : " done") : i === p + 1 ? " now" : ""), style: i ? "--cp:" + ["#2a78d6", "#d98c00", "#7c3aed", "#1F8A4C"][i - 1] : null }, h("i", { text: IC[i] }), h("div", { text: t }), (f || i === p + 1) ? h("small", { text: f ? fmtD(f) : "en proceso" }) : null);
+    return h("div", { class: "ocard e" + Math.min(3, Math.max(0, p)) },
       h("div", {}, h("div", { class: "t" }, h("b", { text: o.oc || "" }), h("span", { text: o.obra || "" })), h("div", { text: o.proveedor || "" }),
         h("div", { class: "sub", text: [s.concepto, v ? "🚚 " + vehNombre(v) : "", (s.reparto || []).length > 1 ? "Reparto: " + s.reparto.map(r => r.obra + " " + MXN.format(n(r.monto))).join(" / ") : ""].filter(Boolean).join(" · ") }),
         h("div", { class: "m", text: MXN.format(n(o.monto)) }), p === 0 ? h("div", { class: "sub", style: "color:var(--warn);font-weight:700", text: OC_EST[o.estatus] || "Por autorizar" }) : null),
@@ -1073,7 +1118,7 @@ $("#salir").addEventListener("click", async e => { e.preventDefault(); await sb.
   S.me = u; S.uid = ses.user.id; $("#who").textContent = u.nombre || u.email || "";
   try { const rr = await sb.rpc("mi_rol"); S.rol = (rr && rr.data) || ""; } catch (e) {}
   if (window.CyChat) window.CyChat.init({ sb, email: ses.user.email || "", rol: S.rol === "direccion" ? "direccion" : "vehiculos", alCambiar: () => { if (!dlg.open) render(); },
-    ctxDe: oc => { const o = S.ocs.find(x => String(x.oc).toUpperCase() === String(oc).toUpperCase()); return o ? { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "CARLA" } : null; } });
+    ctxDe: oc => { const o = S.ocs.find(x => String(x.oc).toUpperCase() === String(oc).toUpperCase()); return o ? { obra: o.obra, proveedor: o.proveedor, montoTxt: MXN.format(n(o.monto)), solicita: "KARLA" } : null; } });
   try { await leer(); } catch (e) { $("#main").replaceChildren(h("p", { class: "empty", text: /veh_docs/.test(e.message || "") ? "Falta correr el SQL 10 (Vehículos) en Supabase." : "No se pudieron leer los datos: " + (e.message || e) })); return; }
   render();
   let t = null; sb.channel("veh").on("postgres_changes", { event: "*", schema: "public", table: "veh_docs" }, () => { clearTimeout(t); t = setTimeout(async () => { if (dlg.open) return; await leer(); render(); }, 400); }).subscribe();
