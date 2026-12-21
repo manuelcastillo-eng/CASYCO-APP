@@ -2797,6 +2797,8 @@ function repEdoGF(t,m){return{titulo:"Estado de cuenta de gasto fijo",file:"Esta
     firmas:[["","ELABORÓ"],[st.rep.reviso,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],foot:"Cada OC GHA / GIA está en Materialización con su factura, XML y comprobante de pago."},logo);}};}
 /* ===== 📦 Materialización de gastos fijos (solo GHA / GIA): OC + factura + XML + comprobante de pago ===== */
 st.gfMat={rows:null,cargando:false,f:"",mes:""};
+/* al regresar del filtro (otra pestaña) se actualizan pagos y comprobantes */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&st.isAdmin&&$("#gf-mat-box")&&st.gfMat.rows!==null){st.gfMat.rows=null;st.gfEstOk=false;renderGFMat();cargarGFEst();}});
 async function cargarGFMat(){const sb=SB();if(!sb||st.gfMat.cargando)return;st.gfMat.cargando=true;try{const r=await sb.rpc("gf_materializacion");st.gfMat.rows=r.error?[]:(r.data||[]);st.gfMat.err=r.error?r.error.message:"";}catch(x){st.gfMat.rows=[];st.gfMat.err=String(x.message||x);}st.gfMat.cargando=false;renderGFMat();}
 const gfArch=(x,k)=>(((x.exp||{}).archivos)||{})[k]||null;
 const gfNF=x=>Math.max(1,Number((x.exp||{}).nFact)||1);const gfK=(b,i)=>i<=1?b:b+"_"+i;
@@ -2855,7 +2857,7 @@ function renderGFMat(){const box=$("#gf-mat-box");if(!box||!st.isAdmin)return;if
       el("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px"},doc("🧾","Orden de compra",true,el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>openReport(repExpGF(x,true))})),
         doc("💳","Pago"+(o.fechaPago?" "+fmtD(o.fechaPago):""),E.it.pago,o.comprobante?el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>verArchGF("pagos",o.comprobante)})
           :o.fechaPago?el("button",{type:"button",class:"gfx-b p",text:"Subir",title:"Comprobante de la transferencia (PDF)",onclick:()=>subirPagoGF(x)})
-          :el("a",{class:"gfx-b",href:"../compras/",target:"_blank",style:"text-decoration:none",title:"El pago se registra en el Filtro de autorización (Por pagar)",text:"Pagar en el filtro"})),...fdocs),
+          :el("a",{class:"gfx-b",href:"../compras/#oc="+encodeURIComponent(x.oc),target:"_blank",style:"text-decoration:none",title:"Abre el Filtro de autorización justo en esta OC: se libera y luego se registra el pago con su comprobante",text:"Pagar en el filtro"})),...fdocs),
       el("div",null,el("div",{style:"display:flex;justify-content:space-between"},el("span",{class:"hint",text:"Expediente"}),el("b",{text:pc+" %"})),el("div",{class:"gfx-m"},el("i",{style:"width:"+pc+"%;background:"+(pc>=100?"#2E7D32":pc>=50?"#C27C0E":"#B3261E")})),
         el("div",{style:"display:flex;flex-direction:column;gap:4px;margin-top:6px"},el("button",{type:"button",class:"gfx-b p",text:"📄 Expediente (PDF DIC)",onclick:()=>openReport(repExpGF(x,false))}),
           el("button",{type:"button",class:"gfx-b",text:"➕ Otra factura",title:"Anticipo, contraentrega u otro mes",onclick:async()=>{const r=await SB().rpc("gf_set_nfact",{p_folio:x.oc,p_n:E.nf+1});if(r.error)toast(r.error.message);else cargarGFMat();}})))));});}
