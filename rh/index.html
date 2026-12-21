@@ -2743,7 +2743,8 @@ async function generarOCsGF(lista){const sb=SB();if(!sb){toast("Sin conexión co
   for(let g of lista){try{if(g.virtual)g=await fijarVirtual(g);const imp=Number(g.importe)||0,comi=g.pagoPor==="ESTRATEGIA"?r2(imp*pctCom):0,monto=r2(imp+comi),clave=g.clave||(pctH(g)>=50?"GHA":"GIA");
       const m=g.mes||mesDeWk(wk),t=g.plantillaId?st.gfTpl.find(x=>x.id===g.plantillaId):null,c=t&&isPer(t)?cuentaDe(t,m):null,np=c?c.P.findIndex(x=>x.id===g.id)+1:0;
       const rep=gfRepOC(g,monto).map((x,i)=>Object.assign(x,{dest:destDe(((g.reparto&&g.reparto.length)?g.reparto:[{ob:"",pct:100}])[i]||{})}));
-      const p={clave,gfKey:"gfp:"+g.id,monto,comision:comi,pagoPor:g.pagoPor||"FACTURA",proveedor:g.proveedor||"",categoria:g.categoria,
+      const fac=(g.pagoPor||"FACTURA")!=="ESTRATEGIA",sub=fac?r2(monto/1.16):imp,iva=fac?r2(monto-sub):0;
+      const p={clave,gfKey:"gfp:"+g.id,monto,subtotal:sub,iva,comision:comi,pagoPor:g.pagoPor||"FACTURA",proveedor:g.proveedor||"",categoria:g.categoria,
         concepto:String(g.concepto||"").replace(/ · provisión .*$/,"")+" · "+mesLbl(m)+(np?" · pago "+np:""),reparto:rep,repartoTxt:repTxt(g.reparto)};
       const r=await sb.rpc("gf_generar_oc",{p});if(r.error)throw r.error;await st.db.collection("gfPagos").doc(g.id).update({oc:r.data,ocEn:new Date().toISOString()});ok++;}
     catch(x){errs.push((g.concepto||"")+": "+(x.message||x));}}
@@ -2843,7 +2844,8 @@ function renderGFMat(){const box=$("#gf-mat-box");if(!box||!st.isAdmin)return;if
 /* OC en formato DIC y expediente (OC + pago + facturas con sus datos del CFDI) */
 function repExpGF(x,soloOC){const o=x.data||{},ord=x.orden||{},E=gfEdoMat(x);return{titulo:soloOC?"Orden de compra "+x.oc:"Expediente "+x.oc,file:(soloOC?"OC_":"Expediente_")+x.oc,build:async logo=>{
   const lin=(ord.lineas&&ord.lineas.length?ord.lineas:[{desc:o.concepto||"Gasto fijo",unidad:"SERV",cant:1,pu:o.monto}]).map((l,i)=>({cells:[i+1,l.desc||"",l.unidad||"",num(Number(l.cant)||0,2),money(l.pu),money((Number(l.cant)||0)*(Number(l.pu)||0))]}));
-  lin.push({cls:"rp-t",cells:[{v:"TOTAL",span:5},money(o.monto)]});
+  {const est=o.pagoPor==="ESTRATEGIA",com=Number(o.comision)||0,sub=est?r2((Number(o.monto)||0)-com):(o.subtotal!=null?Number(o.subtotal):r2((Number(o.monto)||0)/1.16)),imp2=r2((Number(o.monto)||0)-sub);
+    lin.push({cls:"rp-t",cells:[{v:est?"IMPORTE":"SUBTOTAL",span:5},money(sub)]},{cls:"rp-t",cells:[{v:est?"COMISIÓN ESTRATEGIA "+num(sub?imp2/sub*100:5,0)+" %":"IVA 16 %",span:5},money(imp2)]},{cls:"rp-t",cells:[{v:"TOTAL",span:5},money(o.monto)]});}
   const rep=tblHTML([{t:"Obra / centro"},{t:"Importe",c:"n"},{t:"Va al módulo 5 como"}],(o.reparto&&o.reparto.length?o.reparto:[{obra:"OFICINA CENTRAL",monto:o.monto}]).map(r=>({cells:[r.obra||"OFICINA CENTRAL",money(r.monto),(r.dest==="oficina"||!r.ob)?"Indirecto de oficina central":"Indirecto de campo"]})));
   let body=secHTML("Concepto",tblHTML([{t:"No."},{t:"Descripción"},{t:"Unidad"},{t:"Cant.",c:"n"},{t:"P.U.",c:"n"},{t:"Importe",c:"n"}],lin))+secHTML("Reparto entre obras",rep);
   if(!soloOC){body+=secHTML("Pago",tblHTML([{t:"Dato"},{t:"Valor"}],[["Estatus",o.estatus||""],["Autorizada",o.fechaAut?fmtD(o.fechaAut):"—"],["Pagada",o.fechaPago?fmtD(o.fechaPago):"—"],["Banco",o.banco||"—"],["Lote",o.lote||"—"],["Comprobante",o.comprobante?o.comprobante.nombre:"Falta (lo sube Contabilidad)"]].map(r=>({cells:r}))));
