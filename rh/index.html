@@ -243,6 +243,21 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media (max-width:480px){.fgrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .gf-in{width:110px;text-align:right;font:inherit;padding:4px 6px;border:1px solid var(--line,#ccc);border-radius:4px;background:transparent;color:inherit}
+
+/* Gastos fijos · pantalla dividida (diseño DIC) */
+.gfx{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start;margin:14px 0}
+@media (max-width:980px){.gfx{grid-template-columns:1fr}}
+.gfx-p{background:#fff;border:1px solid #d6d6d8;border-radius:12px;padding:12px 14px}
+.gfx-p h3{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:6px}.gfx-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1f2e5c;color:#fff;font:800 12px Arial}
+.gfx-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.gfx-pill{border:1px solid #d6d6d8;border-radius:16px;padding:4px 10px;font-weight:700;font-size:12px;background:#fff;cursor:pointer;color:#17171a}.gfx-pill.on{background:#1f2e5c;color:#fff;border-color:#1f2e5c}
+.gfx-g{border:1px solid #d6d6d8;border-radius:10px;padding:9px 11px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.gfx-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:#ececec;color:#555;margin-left:3px}.gfx-chip.h{background:#e3eefb;color:#1f5fa8}.gfx-chip.i{background:#fbeedf;color:#8a4b12}.gfx-chip.ok{background:#e3f3e9;color:#1F8A4C}.gfx-chip.w{background:#fff3d6;color:#7a4a00}
+.gfx-m{height:8px;border-radius:4px;background:#eee;overflow:hidden;display:flex;margin-top:4px}.gfx-m i{display:block;height:100%}
+.gfx-b{border:1px solid #1f2e5c;color:#1f2e5c;background:#fff;border-radius:16px;padding:4px 11px;font-weight:700;font-size:12px;cursor:pointer}.gfx-b.p{background:#1f2e5c;color:#fff}.gfx-b.g{background:#1F8A4C;border-color:#1F8A4C;color:#fff;font-size:13.5px;padding:7px 14px}.gfx-b:disabled{opacity:.45;cursor:default}
+.gfx-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:9999;padding:16px}
+.gfx-mod{background:#fff;border:2px solid #1f2e5c;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:min(760px,100%);max-height:92vh;overflow:auto}
+.gfx-sec{display:flex;justify-content:space-between;align-items:center;border:1px solid #d6d6d8;border-radius:9px;padding:7px 11px;margin:6px 0 2px;background:#fafafa;cursor:pointer}
 </style>
 </head>
 <body>
@@ -511,28 +526,39 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <div class="f"><label for="gf-per">Periodicidad</label><select id="gf-per"><option value="semanal">Semanal / único</option><option value="mensual">Mensual</option><option value="bimestral">Bimestral (cada 2 meses)</option><option value="trimestral">Trimestral (cada 3 meses)</option><option value="semestral">Semestral (cada 6 meses)</option><option value="anual">Anual</option></select></div>
         <div class="f"><label for="gf-imp" id="gf-imp-lbl">Importe (MXN)</label><input id="gf-imp" type="number" min="0" step="0.01" inputmode="decimal"></div>
         <div class="f"><label for="gf-hot">% Hotelería</label><input id="gf-hot" type="number" min="0" max="100" step="1" value="50" title="El resto se asigna a Industrial"></div>
+        <div class="f"><label for="gf-clave">OC (clave)</label><select id="gf-clave"><option value="GHA">🏨 GHA · Hotelería y administración</option><option value="GIA">🏭 GIA · Industrial y administración</option></select></div>
+        <div class="f"><label for="gf-pago">Paga por</label><select id="gf-pago"><option value="FACTURA">🧾 Factura</option><option value="ESTRATEGIA">🔀 Estrategia (comisión)</option></select></div>
+        <div class="f" style="flex-basis:100%"><label>🧩 Reparto entre obras <span class="hint" style="font-weight:400">(lo de una obra va al módulo 5 como indirecto de campo; «Oficina central», como indirecto de oficina central)</span></label><div id="gf-rep"></div></div>
         <div id="gf-mwrap" hidden style="display:contents">
           <div class="f"><label for="gf-dia">Día de pago</label><input id="gf-dia" type="number" min="1" max="31" step="1" placeholder="Ej. 30"></div>
           <div class="f"><label for="gf-ini">Inicio / primer pago</label><input id="gf-ini" type="date"></div>
           <div class="f"><label for="gf-fin">Fin del contrato</label><input id="gf-fin" type="date"></div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.88rem;align-self:end;padding-bottom:8px"><input type="checkbox" id="gf-indef"> ∞ Indefinido</label>
+          <div class="f" hidden><label for="gf-nsem">Pagar en (semanas)</label><input id="gf-nsem" type="number" min="1" max="6" step="1" placeholder="todas" title="Vacío = se reparte en todas las semanas previas al pago, como antes"></div>
+          <div class="f" hidden><label for="gf-modo">Cómo se reparte</label><select id="gf-modo"><option value="prop">⚖️ Proporcional</option><option value="manual">✍️ Montos a mano</option></select></div>
+          <div class="f grow" hidden><label for="gf-montos">Montos por semana</label><input id="gf-montos" placeholder="Ej. 5000, 3000, 2000"></div>
         </div>
         <label id="gf-rec-wrap" style="display:flex;gap:6px;align-items:center;font-size:.88rem;align-self:center"><input type="checkbox" id="gf-rec"> Se repite cada semana</label>
         <button class="btn ghost" type="button" id="gf-cancel" hidden>Cancelar</button><button class="btn" type="submit" id="gf-save">Registrar</button>
       </form>
       <p class="err" id="gf-err" hidden></p>
     </div>
+    <div id="gf-split2"></div>
+    <div id="gf-mat-box" class="gfx-p" style="margin-bottom:14px"></div>
     <div class="k-sec">
-      <div class="k-sec-head"><div><h3>Gastos de la semana</h3><p class="hint" id="gf-hint"></p></div><div class="k-actions" id="gf-actions"></div></div>
-      <div class="tscroll"><table class="t"><thead><tr><th>Categoría</th><th>Concepto</th><th class="num">Importe</th><th class="num">% Hotelería</th><th class="num">Hotelería $</th><th class="num">Industrial</th><th>Origen</th><th>Registró</th><th></th></tr></thead><tbody id="gf-body"></tbody></table></div>
+      <div class="k-sec-head"><div><h3>📂 Gastos de la semana</h3><p class="hint" id="gf-hint"></p></div><div class="k-actions" id="gf-actions"></div></div>
+      <div id="gf-filt" class="gfx-bar"></div><div class="tscroll"><table class="t"><thead><tr><th>Categoría</th><th>Concepto</th><th class="num">Importe</th><th class="num">% Hotelería</th><th class="num">Hotelería $</th><th class="num">Industrial</th><th>Origen</th><th>Registró</th><th></th></tr></thead><tbody id="gf-body"></tbody></table></div>
       <p class="hint" style="margin-top:10px">Cambia el importe, el % o el monto de Hotelería en cada renglón (el resto lo paga Industrial). Aplica solo a esta semana y es lo mismo que se carga en Pagos de la semana.</p>
       <div class="tscroll" id="gf-split" style="margin-top:8px;max-width:620px"></div>
     </div>
     <div class="k-sec">
+      <div id="gf-ocs-box"></div>
       <h3>Gastos programados (se repiten)</h3><p class="hint">Rentas, seguros, servicios, contabilidad, etc. Cada uno con su periodicidad (mensual, bimestral, trimestral, semestral o anual), día de pago, inicio y fin. Se apartan solos en las semanas previas a cada fecha de pago, para tener el dinero listo una semana antes; también puedes tener gastos que se repiten cada semana. Con “Editar” cambias monto, fechas o reparto.</p>
-      <div class="tscroll" style="margin-top:8px"><table class="t"><thead><tr><th>Categoría</th><th>Concepto</th><th>Periodicidad y monto</th><th>Provisión de la semana</th><th>División</th><th>Estado</th><th></th></tr></thead><tbody id="gf-tpl"></tbody></table></div>
+      <div class="tscroll" style="margin-top:8px"><table class="t"><thead><tr><th>Categoría</th><th>Concepto</th><th>Periodicidad y monto</th><th>Estado del mes</th><th>División</th><th>Estado</th><th></th></tr></thead><tbody id="gf-tpl"></tbody></table></div>
       <h3 style="margin-top:18px">Calendario de pagos (próximos 4 meses)</h3><p class="hint">Fechas en que vence cada gasto programado. Lo que vence en los próximos 7 días aparece resaltado.</p>
       <div class="tscroll" id="gf-cal" style="margin-top:8px"></div>
     </div>
+    <div class="k-sec" id="gf-mes-box"></div>
   </section>
 
   <!-- PAGOS DE LA SEMANA -->
@@ -2508,8 +2534,8 @@ function navWeek(d){st.nom.monday=d===0?mondayOf(new Date()):addDays(st.nom.mond
 ["gf","pg"].forEach(p=>{$("#"+p+"-prev").onclick=()=>navWeek(-7);$("#"+p+"-next").onclick=()=>navWeek(7);$("#"+p+"-today").onclick=()=>navWeek(0);});
 /* Gastos de la semana = capturados + recurrentes y rentas mensuales que se agregan solos (virtuales) */
 function gfWeekAll(wk){const st0=st.gf.filter(g=>g.semana===wk);const have=new Set(st0.map(g=>g.plantillaId).filter(Boolean));const virt=[];
-  st.gfTpl.filter(t=>t.activo&&!have.has(t.id)).forEach(t=>{const base={id:"tpl:"+t.id+":"+wk,virtual:true,plantillaId:t.id,categoria:t.categoria,proveedor:t.proveedor||"",pctHotel:pctH(t),semana:wk,por:t.por,en:t.creado};
-    if(isPer(t)){const p=provision(t,wk);if(p)virt.push({...base,concepto:t.concepto+" · provisión "+p.idx+"/"+p.n+" para el pago del "+fmtD(p.due),importe:p.monto,provision:p});}
+  st.gfTpl.filter(t=>t.activo&&!have.has(t.id)).forEach(t=>{const base={id:"tpl:"+t.id+":"+wk,virtual:true,plantillaId:t.id,categoria:t.categoria,proveedor:t.proveedor||"",pctHotel:pctH(t),clave:t.clave||"",pagoPor:t.pagoPor||"",reparto:t.reparto||null,semana:wk,por:t.por,en:t.creado};
+    if(isPer(t)){/* los mensuales se meten a la semana a mano (pantalla dividida); ya no se aparta solo */}
     else if(!t.creado||iso(mondayOf(new Date(t.creado)))<=wk)virt.push({...base,concepto:t.concepto,importe:Number(t.importe)||0});});
   return st0.concat(virt).sort((a,b)=>a.categoria.localeCompare(b.categoria,"es")||String(a.concepto).localeCompare(String(b.concepto),"es"));}
 const gfWeek=wk=>gfWeekAll(wk).filter(g=>!g.omitido);
@@ -2527,16 +2553,41 @@ function provision(t,wkIso){if(!isPer(t)||!t.diaPago||!(t.montoMensual>0))return
   if(t.inicio&&iso(due)<t.inicio)return null;if(t.fin&&iso(due)>t.fin)return null;
   const prev=dueDate(due.getFullYear(),due.getMonth()-stp,Number(t.diaPago));let start=mondayOf(prev);if(stp===1&&t.inicio){const mi=mondayOf(parse(t.inicio));if(mi>start)start=mi;}
   if(stp>1&&t.creado){const mc=mondayOf(new Date(t.creado));if(mc>start)start=mc;}
-  if(W<start)return null;const end=addDays(mondayOf(due),-7);const n=Math.round((end-start)/6048e5)+1;const idx=Math.round((W-start)/6048e5)+1;if(idx<1||idx>n||n<1)return null;
-  return{due:iso(due),n,idx,monto:r2(t.montoMensual/n)};}
-function updGfForm(){const m=!!PER[$("#gf-per").value];["#gf-mwrap"].forEach(s=>$(s).hidden=!m);$("#gf-imp-lbl").textContent=m?"Importe de cada pago (MXN)":"Importe (MXN)";$("#gf-rec-wrap").hidden=m;}
-$("#gf-per").addEventListener("change",updGfForm);
-function resetGF(){st.gfEdit=null;st.tplEdit=null;["#gf-concepto","#gf-prov","#gf-imp","#gf-dia","#gf-ini","#gf-fin"].forEach(s=>$(s).value="");$("#gf-hot").value=50;$("#gf-per").value="semanal";$("#gf-per").disabled=false;$("#gf-rec").checked=false;$("#gf-rec").disabled=false;$("#gf-save").textContent="Registrar";$("#gf-cancel").hidden=true;$("#gf-form-title").textContent="Registrar gasto";$("#gf-err").hidden=true;updGfForm();}
+  const end=addDays(mondayOf(due),-7);let n=Math.round((end-start)/6048e5)+1;
+  /* plan del gasto: pagarlo en N semanas (las últimas antes del pago), en partes iguales o con montos a mano */
+  const pl=t.plan||{};const pn=Number(pl.n)||0;if(pn>0&&pn<n){start=addDays(end,-7*(pn-1));n=pn;}
+  if(W<start)return null;const idx=Math.round((W-start)/6048e5)+1;if(idx<1||idx>n||n<1)return null;
+  let monto=r2(t.montoMensual/n);if(idx===n)monto=r2(t.montoMensual-r2(t.montoMensual/n)*(n-1));
+  if(pl.modo==="manual"&&Array.isArray(pl.montos)&&pl.montos.length===n)monto=r2(Number(pl.montos[idx-1])||0);
+  return{due:iso(due),n,idx,monto};}
+/* reparto entre obras del formulario: [{ob:"" (oficina central) | id de obra, pct}] */
+st.gfRep=[{ob:"",pct:100}];
+const gfObras=()=>st.obras.filter(o=>o.activa!==false&&o.id!==GEN&&obraEstado(o.id)!=="terminada");
+const destDe=x=>x.ob?(x.dest==="oficina"?"oficina":"campo"):"oficina";
+const repTxt=r=>(r&&r.length?r:[{ob:"",pct:100}]).map(x=>(x.ob?obraName(x.ob):"Oficina central")+" "+num(Number(x.pct)||0,0)+" %"+(x.ob?(destDe(x)==="oficina"?" (oficina)":" (campo)"):"")).join(" · ");
+function renderRep(){const box=$("#gf-rep");if(!box)return;box.innerHTML="";st.gfRepN=gfObras().length;const R=st.gfRep;const tot=R.reduce((a,x)=>a+(Number(x.pct)||0),0);
+  const wrap=el("div",{style:"display:flex;flex-wrap:wrap;gap:6px;align-items:center"});
+  R.forEach((x,i)=>{const sel=el("select",{"aria-label":"Obra"},el("option",{value:"",text:"🏢 Oficina central"}),...gfObras().map(o=>el("option",{value:o.id,text:"🏗️ "+obraLbl(o.id)})));sel.value=x.ob||"";sel.onchange=()=>{x.ob=sel.value;renderRep();};
+    const pc=el("input",{type:"number",min:"0",max:"100",step:"0.01",value:String(x.pct),style:"width:92px;min-width:92px;text-align:right","aria-label":"%"});pc.onchange=()=>{x.pct=Number(pc.value)||0;renderRep();};
+    const ds=el("select",{"aria-label":"Va al módulo 5 como",title:"A dónde va en el módulo 5 (centro de costos)"},el("option",{value:"campo",text:"Indirecto de campo"}),el("option",{value:"oficina",text:"Oficina central"}));ds.value=destDe(x);ds.onchange=()=>{x.dest=ds.value;};ds.hidden=!x.ob;
+    wrap.append(el("span",{style:"display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 6px"},sel,pc,"%",ds,R.length>1?el("button",{class:"btn ghost small",type:"button",text:"✕",onclick:()=>{R.splice(i,1);renderRep();}}):""));});
+  wrap.append(el("button",{class:"btn ghost small",type:"button",text:"+ Obra",onclick:()=>{R.push({ob:(gfObras()[0]||{}).id||"",pct:0});renderRep();}}),
+    el("button",{class:"btn ghost small",type:"button",text:"Partes iguales",onclick:()=>{const n=R.length;R.forEach((x,i)=>x.pct=i===n-1?r2(100-r2(100/n)*(n-1)):r2(100/n));renderRep();}}),
+    el("span",{class:Math.abs(tot-100)<0.01?"hint":"err",text:Math.abs(tot-100)<0.01?"✅ 100 %":"Suma "+num(tot,2)+" % (debe ser 100 %)"}));box.append(wrap);}
+function updGfForm(){const m=!!PER[$("#gf-per").value];$("#gf-fin").disabled=$("#gf-indef").checked;if($("#gf-indef").checked)$("#gf-fin").value="";$("#gf-montos").disabled=$("#gf-modo").value!=="manual";["#gf-mwrap"].forEach(s=>$(s).hidden=!m);$("#gf-imp-lbl").textContent=m?"Importe de cada pago (MXN)":"Importe (MXN)";$("#gf-rec-wrap").hidden=m;}
+$("#gf-per").addEventListener("change",updGfForm);["#gf-indef","#gf-modo"].forEach(x=>$(x).addEventListener("change",updGfForm));
+$("#gf-hot").addEventListener("change",()=>{$("#gf-clave").value=Number($("#gf-hot").value)>=50?"GHA":"GIA";});
+$("#gf-clave").addEventListener("change",()=>{$("#gf-hot").value=$("#gf-clave").value==="GIA"?0:100;});
+const gfPlanForm=t=>{const p=(t&&t.plan)||{};$("#gf-nsem").value=p.n||"";$("#gf-modo").value=p.modo||"prop";$("#gf-montos").value=(p.montos||[]).join(", ");$("#gf-indef").checked=!!(t&&t.indefinido);};
+const gfDatosForm=g=>{$("#gf-clave").value=(g&&g.clave)||(pctH(g||{})>=50?"GHA":"GIA");$("#gf-pago").value=(g&&g.pagoPor)||"FACTURA";st.gfRep=JSON.parse(JSON.stringify((g&&g.reparto&&g.reparto.length)?g.reparto:[{ob:"",pct:100}]));renderRep();};
+function resetGF(){st.gfEdit=null;st.tplEdit=null;["#gf-concepto","#gf-prov","#gf-imp","#gf-dia","#gf-ini","#gf-fin"].forEach(s=>$(s).value="");$("#gf-hot").value=50;$("#gf-per").value="semanal";$("#gf-per").disabled=false;$("#gf-rec").checked=false;$("#gf-rec").disabled=false;gfPlanForm(null);gfDatosForm({clave:"GHA",pctHotel:50});$("#gf-save").textContent="Registrar";$("#gf-cancel").hidden=true;$("#gf-form-title").textContent="Registrar gasto";$("#gf-err").hidden=true;updGfForm();}
 $("#gf-cancel").onclick=resetGF;
-function editGF(g){st.gfEdit=g;$("#gf-cat").value=g.categoria;$("#gf-concepto").value=g.concepto||"";$("#gf-prov").value=g.proveedor||"";$("#gf-imp").value=g.importe;$("#gf-hot").value=pctH(g);$("#gf-per").value="semanal";$("#gf-per").disabled=true;$("#gf-rec").checked=false;$("#gf-rec").disabled=true;
+function editGF(g){st.gfEdit=g;$("#gf-cat").value=g.categoria;$("#gf-concepto").value=g.concepto||"";$("#gf-prov").value=g.proveedor||"";$("#gf-imp").value=g.importe;$("#gf-hot").value=pctH(g);$("#gf-per").value="semanal";$("#gf-per").disabled=true;$("#gf-rec").checked=false;$("#gf-rec").disabled=true;gfDatosForm(g);
   $("#gf-save").textContent="Guardar cambios";$("#gf-cancel").hidden=false;$("#gf-form-title").textContent="Editar gasto";updGfForm();$("#gf-concepto").focus();}
 $("#form-gf").addEventListener("submit",async ev=>{ev.preventDefault();const err=$("#gf-err");err.hidden=true;const per=$("#gf-per").value;
-  const d={categoria:$("#gf-cat").value,concepto:$("#gf-concepto").value.trim(),proveedor:$("#gf-prov").value.trim(),pctHotel:Math.min(100,Math.max(0,Number($("#gf-hot").value)))};const imp=Math.round(Number($("#gf-imp").value)*100)/100;
+  const d={categoria:$("#gf-cat").value,concepto:$("#gf-concepto").value.trim(),proveedor:$("#gf-prov").value.trim(),pctHotel:Math.min(100,Math.max(0,Number($("#gf-hot").value))),clave:$("#gf-clave").value,pagoPor:$("#gf-pago").value,
+    reparto:st.gfRep.filter(x=>Number(x.pct)>0).map(x=>({ob:x.ob||"",pct:r2(Number(x.pct)),dest:destDe(x)}))};const imp=Math.round(Number($("#gf-imp").value)*100)/100;
+  {const sp=d.reparto.reduce((a,x)=>a+x.pct,0);if(!d.reparto.length||Math.abs(sp-100)>0.01){err.textContent="El reparto entre obras debe sumar 100 % (lleva "+num(sp,2)+" %).";err.hidden=false;return;}}
   if(!d.concepto||!(imp>0)){err.textContent="Captura concepto e importe.";err.hidden=false;return;}
   if(!isFinite(d.pctHotel)){err.textContent="Captura el porcentaje de Hotelería (0 a 100).";err.hidden=false;return;}
   if(pagosLocked(wkNom())&&!st.gfEdit&&!st.tplEdit&&!PER[per]){err.textContent="Esta semana ya está autorizada. Pide a Manuel que la reabra para agregar gastos.";err.hidden=false;return;}
@@ -2544,16 +2595,21 @@ $("#form-gf").addEventListener("submit",async ev=>{ev.preventDefault();const err
     if(st.gfEdit){await st.db.collection("gfPagos").doc(st.gfEdit.id).update({...d,importe:imp,editado:now,editadoPor:st.uid||null});toast("Gasto actualizado.");}
     else if(PER[per]){const dia=Number($("#gf-dia").value);if(!(dia>=1&&dia<=31)){err.textContent="Captura el día de pago (1 a 31).";err.hidden=false;return;}
       if(per!=="mensual"&&!$("#gf-ini").value){err.textContent="Para pagos "+PER[per][1].toLowerCase()+"es captura la fecha del primer pago (inicio), para saber en qué meses toca.";err.hidden=false;return;}
-      const td={...d,periodicidad:per,montoMensual:imp,diaPago:dia,inicio:$("#gf-ini").value||"",fin:$("#gf-fin").value||""};
-      if(st.tplEdit){await st.db.collection("gastosFijos").doc(st.tplEdit.id).update({...td,editado:now,editadoPor:st.uid||null});toast("Gasto programado actualizado.");}
+      const pn=Number($("#gf-nsem").value)||0,modo=$("#gf-modo").value,montos=String($("#gf-montos").value||"").split(/[,;\s]+/).map(x=>Number(String(x).replace(/[$,]/g,""))).filter(x=>x>0);
+      if(pn>0&&modo==="manual"){if(montos.length!==pn){err.textContent="Escribe "+pn+" montos, uno por semana (llevas "+montos.length+").";err.hidden=false;return;}const sm=r2(montos.reduce((a,x)=>a+x,0));if(Math.abs(sm-imp)>0.5){err.textContent="Los montos por semana suman "+money(sm)+" y el pago es de "+money(imp)+".";err.hidden=false;return;}}
+      const indef=$("#gf-indef").checked;
+      const td={...d,periodicidad:per,montoMensual:imp,diaPago:dia,inicio:$("#gf-ini").value||"",fin:indef?"":($("#gf-fin").value||""),indefinido:indef,plan:pn>0?{n:pn,modo,montos:modo==="manual"?montos:[]}:null};
+      if(st.tplEdit){await resolveNames([st.uid]);const a=st.tplEdit,ant={montoMensual:a.montoMensual,reparto:a.reparto||null,clave:a.clave||"",pagoPor:a.pagoPor||"",proveedor:a.proveedor||"",concepto:a.concepto,diaPago:a.diaPago,fin:a.fin||""};
+        const hist=(Array.isArray(a.historial)?a.historial:[]).concat([{en:now,por:st.uid||null,porNombre:whoName(st.uid),antes:ant}]);
+        await st.db.collection("gastosFijos").doc(a.id).update({...td,historial:hist,editado:now,editadoPor:st.uid||null});toast("Gasto actualizado. Lo ya solicitado y las OCs anteriores se quedan con su reparto original.");}
       else{await st.db.collection("gastosFijos").add({...td,activo:true,creado:now,por:st.uid||null});toast("Gasto "+PER[per][1].toLowerCase()+" guardado. Se aparta solo en las semanas previas a cada fecha de pago.");}}
     else{let tplId=null;if($("#gf-rec").checked){const r=await st.db.collection("gastosFijos").add({...d,periodicidad:"semanal",importe:imp,activo:true,creado:now,por:st.uid||null});tplId=r.id;}
       await st.db.collection("gfPagos").add({...d,importe:imp,semana:wkNom(),plantillaId:tplId,por:st.uid||null,en:now});toast("Gasto registrado"+(tplId?" y guardado como recurrente":"")+".");}
     resetGF();}catch(x){err.textContent=writeErr(x);err.hidden=false;}});
-function pendientesTpl(wk){const ya=new Set(gfWeek(wk).map(g=>g.plantillaId).filter(Boolean));return st.gfTpl.filter(t=>t.activo&&!ya.has(t.id)&&(isPer(t)?!!provision(t,wk):true));}
+function pendientesTpl(wk){const ya=new Set(gfWeek(wk).map(g=>g.plantillaId).filter(Boolean));return st.gfTpl.filter(t=>t.activo&&!ya.has(t.id)&&!isPer(t));}
 async function cargarRecurrentes(){const wk=wkNom();const faltan=pendientesTpl(wk);if(!faltan.length){toast("Todos los recurrentes ya están en esta semana.");return;}const now=new Date().toISOString();
   try{for(const t of faltan){let imp=t.importe,con=t.concepto,extra={};if(isPer(t)){const p=provision(t,wk);imp=p.monto;con=t.concepto+" · provisión "+p.idx+"/"+p.n+" para el pago del "+fmtD(p.due);extra={provision:p};}
-      await st.db.collection("gfPagos").add({categoria:t.categoria,concepto:con,proveedor:t.proveedor||"",importe:imp,pctHotel:pctH(t),semana:wk,plantillaId:t.id,...extra,por:st.uid||null,en:now});}
+      await st.db.collection("gfPagos").add({categoria:t.categoria,concepto:con,proveedor:t.proveedor||"",importe:imp,pctHotel:pctH(t),clave:t.clave||"",pagoPor:t.pagoPor||"",reparto:t.reparto||null,semana:wk,plantillaId:t.id,...extra,por:st.uid||null,en:now});}
     toast("Se cargaron "+faltan.length+" gastos recurrentes.");}catch(x){toast(writeErr(x));}}
 function indirectos(wk){const N=calcNomina(wk);const T=nomTot(N.obras);const C=cajaTot(N.caja);const gf=gfWeek(wk).reduce((t,g)=>t+(Number(g.importe)||0),0);const base=T.tot+C.aut;return{gf,base,pct:base>0?gf/base:0};}
 function indirectosProm(){let gf=0,base=0,n=0;Object.values(st.pagosAut).forEach(a=>{if(a&&a.totales){gf+=a.totales.gf||0;base+=(a.totales.nomina||0)+(a.totales.caja||0);n++;}});return{pct:base>0?gf/base:0,n};}
@@ -2565,7 +2621,18 @@ function renderGF(){const kb=$("#gf-kpis");if(!kb||!st.isAdmin)return;const wk=w
   $("#gf-hint").textContent=pagosLocked(wk)?"Semana autorizada por Manuel: los gastos ya no se pueden agregar ni borrar.":"% de indirectos = gastos fijos ÷ (nómina del personal + caja chica autorizada). Cada gasto se reparte entre Hotelería e Industrial según su porcentaje.";
   const tb=$("#gf-body");tb.innerHTML="";const ids=[...new Set(rows.map(g=>g.por).filter(Boolean))];if(ids.some(id=>!(id in namesCache)))resolveNames(ids).then(renderGF);
   if(!rows.length)tb.append(el("tr",null,el("td",{colspan:9,class:"empty",text:"Sin gastos fijos en esta semana. Los recurrentes y las provisiones de rentas mensuales aparecen solos en las semanas que les tocan."})));
-  const lock=pagosLocked(wk);rows.forEach(g=>{const acts=el("td",{class:"num"});if(!lock){acts.append(el("button",{class:"btn ghost small",type:"button",text:"Editar",onclick:async()=>{try{editGF(g.virtual?await fijarVirtual(g):g);}catch(x){toast(writeErr(x));}}})," ");const b=el("button",{class:"btn ghost small",type:"button",text:g.virtual?"Omitir esta semana":"Eliminar"});
+  const lock=pagosLocked(wk);
+  {const F=$("#gf-filt");if(F){F.innerHTML="";const cats=[...new Set(rows.map(g=>g.categoria))];const f=st.gfFilt||"";
+    const pill=(v,t)=>el("button",{type:"button",class:"gfx-pill"+(f===v?" on":""),text:t,onclick:()=>{st.gfFilt=v;st.gfOpen=null;renderGF();}});
+    F.append(pill("","Todos ("+rows.length+")"),...cats.map(c=>pill("c:"+c,c+" ("+rows.filter(g=>g.categoria===c).length+")")),el("span",{style:"flex:1"}),pill("k:GHA","🏨 GHA"),pill("k:GIA","🏭 GIA"));}}
+  const fF=st.gfFilt||"",claveDe=g=>g.clave||(pctH(g)>=50?"GHA":"GIA");
+  const vis=rows.filter(g=>!fF||(fF.startsWith("c:")?g.categoria===fF.slice(2):claveDe(g)===fF.slice(2)));
+  if(!st.gfOpen)st.gfOpen=new Set(vis.length<=6||fF?vis.map(g=>g.categoria):[]);
+  let lastC=null;vis.forEach(g=>{
+    if(g.categoria!==lastC){lastC=g.categoria;const cat=g.categoria,its=vis.filter(x=>x.categoria===cat),abierto=st.gfOpen.has(cat);
+      tb.append(el("tr",{class:"sumrow",style:"cursor:pointer",onclick:()=>{abierto?st.gfOpen.delete(cat):st.gfOpen.add(cat);renderGF();}},el("td",{colspan:2,text:(abierto?"▾ ":"▸ ")+cat+" · "+its.length+" gasto"+(its.length===1?"":"s")}),el("td",{class:"num",text:money(its.reduce((t,x)=>t+(Number(x.importe)||0),0))}),el("td",{colspan:6})));}
+    if(!st.gfOpen.has(g.categoria))return;
+    const acts=el("td",{class:"num"});if(!lock){acts.append(el("button",{class:"btn ghost small",type:"button",text:"Editar",onclick:async()=>{try{editGF(g.virtual?await fijarVirtual(g):g);}catch(x){toast(writeErr(x));}}})," ");const b=el("button",{class:"btn ghost small",type:"button",text:g.virtual?"Omitir esta semana":"Eliminar"});
       b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed="1";b.textContent=g.virtual?"¿Omitir?":"¿Eliminar?";return;}try{if(g.virtual){await fijarVirtual(g,{omitido:true,importe:0});toast("Omitido esta semana.");}else{await st.db.collection("gfPagos").doc(g.id).delete();toast("Gasto eliminado.");}}catch(x){toast(writeErr(x));}};acts.append(b);}
     const h=pctH(g),imp=Number(g.importe)||0,hv=r2(imp*h/100);
     const save=async(patch)=>{try{if(g.virtual)await fijarVirtual(g,patch);else await st.db.collection("gfPagos").doc(g.id).update({...patch,editado:new Date().toISOString(),editadoPor:st.uid||null});toast("Reparto actualizado: "+g.concepto);}catch(x){toast(writeErr(x));renderGF();}};
@@ -2573,7 +2640,7 @@ function renderGF(){const kb=$("#gf-kpis");if(!kb||!st.isAdmin)return;const wk=w
     const cImp=lock?el("td",{class:"num",text:money(imp)}):el("td",{class:"num"},inp(imp,"0.01","Importe de esta semana",n=>save({importe:r2(n)})));
     const cPct=lock?el("td",{class:"num",text:num(h,2)+"%"}):el("td",{class:"num"},inp(r2(h),"0.01","% que paga Hotelería",n=>save({pctHotel:Math.min(100,n)})));
     const cHot=lock?el("td",{class:"num",text:money(hv)}):el("td",{class:"num"},inp(hv,"0.01","Monto que paga Hotelería (el resto lo paga Industrial)",n=>{const m=Math.min(n,imp);save({pctHotel:imp?Math.round(m/imp*1e6)/1e4:50});}));
-    tb.append(el("tr",null,el("td",{text:g.categoria}),el("td",null,el("div",{text:g.concepto}),g.proveedor?el("div",{class:"sub",text:g.proveedor}):""),cImp,cPct,cHot,el("td",{class:"num",text:money(imp-hv)+" · "+num(100-h,2)+"%"}),el("td",{text:(g.provision?"Mensual":g.plantillaId?"Recurrente":"Único")+(g.virtual?" · automático":"")}),el("td",null,el("div",{text:whoName(g.por)}),el("div",{class:"sub",text:g.en?fechaHora(g.en):""})),acts));});
+    tb.append(el("tr",null,el("td",{text:g.categoria}),el("td",null,el("div",{text:g.concepto}),g.proveedor?el("div",{class:"sub",text:g.proveedor}):""),cImp,cPct,cHot,el("td",{class:"num",text:money(imp-hv)+" · "+num(100-h,2)+"%"}),el("td",null,el("div",{text:(g.provision?"Mensual":g.plantillaId?"Recurrente":"Único")+(g.virtual?" · automático":"")}),g.oc?el("span",{class:"pill ok",text:"🧾 "+g.oc}):""),el("td",null,el("div",{text:whoName(g.por)}),el("div",{class:"sub",text:g.en?fechaHora(g.en):""})),acts));});
   if(rows.length){tb.append(el("tr",{class:"sumrow"},el("td",{text:"Total"}),el("td"),el("td",{class:"num",text:money(tot)}),el("td",{class:"num",text:tot?num(hot/tot*100,1)+"%":"—"}),el("td",{class:"num",text:money(hot)}),el("td",{class:"num",text:money(tot-hot)}),el("td"),el("td"),el("td")));}
   {const sb=$("#gf-split");if(sb){sb.innerHTML="";sb.append(el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Aportación de la semana"}),el("th",{class:"num",text:"Monto"}),el("th",{class:"num",text:"%"}))),
     el("tbody",null,el("tr",null,el("td",{class:"nm",text:"Hotelería · "+DIV_OPERA.hotel}),el("td",{class:"num",text:money(hot)}),el("td",{class:"num",text:tot?num(hot/tot*100,1)+"%":"—"})),
@@ -2582,19 +2649,237 @@ function renderGF(){const kb=$("#gf-kpis");if(!kb||!st.isAdmin)return;const wk=w
   const tp=$("#gf-tpl");tp.innerHTML="";if(!st.gfTpl.length)tp.append(el("tr",null,el("td",{colspan:7,class:"empty",text:"Sin gastos programados. Elige una periodicidad (mensual, bimestral, anual…) o marca “Se repite cada semana”."})));
   st.gfTpl.slice().sort((a,b)=>a.categoria.localeCompare(b.categoria,"es")).forEach(t=>{const del=el("button",{class:"btn ghost small",type:"button",text:"Eliminar"});del.onclick=async()=>{if(!del.dataset.armed){del.dataset.armed="1";del.textContent="¿Eliminar?";return;}try{await st.db.collection("gastosFijos").doc(t.id).delete();}catch(x){toast(writeErr(x));}};
     const m=isPer(t);const p=m?provision(t,wk):null;
-    const det=m?(PER[t.periodicidad][1]+" "+money(t.montoMensual)+" · paga el día "+t.diaPago+(stepOf(t)>1?" cada "+stepOf(t)+" meses":"")+(t.inicio?" · desde "+fmtD(t.inicio):"")+(t.fin?" hasta "+fmtD(t.fin):"")):"Semanal "+money(t.importe);
-    const prov=m?(p?"Esta semana: "+money(p.monto)+" ("+p.idx+"/"+p.n+") para el pago del "+fmtD(p.due):"Sin provisión esta semana"):"—";
-    tp.append(el("tr",{class:t.activo?null:"is-baja"},el("td",{text:t.categoria}),el("td",null,el("div",{text:t.concepto}),el("div",{class:"sub",text:t.proveedor||""})),el("td",{text:det}),el("td",{class:"sub",text:prov}),el("td",{class:"mono sub",text:"H "+num(pctH(t),0)+"% · I "+num(100-pctH(t),0)+"%"}),el("td",null,el("span",{class:"pill "+(t.activo?"ok":"idle"),text:t.activo?"Activo":"Pausado"})),
-      el("td",{class:"num",style:"white-space:nowrap"},m?el("button",{class:"btn ghost small",type:"button",text:"Editar",onclick:()=>editTpl(t)}):"",m?" ":"",el("button",{class:"btn ghost small",type:"button",text:t.activo?"Pausar":"Activar",onclick:async()=>{try{await st.db.collection("gastosFijos").doc(t.id).update({activo:!t.activo});}catch(x){toast(writeErr(x));}}})," ",del)));});
-  renderGFCal();}
+    const det=m?(PER[t.periodicidad][1]+" "+money(t.montoMensual)+" · paga el día "+t.diaPago+(stepOf(t)>1?" cada "+stepOf(t)+" meses":"")+(t.inicio?" · desde "+fmtD(t.inicio):"")+(t.fin?" hasta "+fmtD(t.fin):" · ∞ indefinido")+(t.plan&&t.plan.n?" · en "+t.plan.n+" semana"+(t.plan.n>1?"s":"")+(t.plan.modo==="manual"?" ("+t.plan.montos.map(x=>money(x)).join(" · ")+")":""):"")):"Semanal "+money(t.importe);
+    const prov=m?(c0=>c0.due?"Este mes: solicitado "+money(c0.sol)+" · falta "+money(c0.falta):"No le toca este mes")(cuentaDe(t,mesDeWk(wk))):"—";
+    tp.append(el("tr",{class:t.activo?null:"is-baja"},el("td",{text:t.categoria}),el("td",null,el("div",{text:t.concepto}),el("div",{class:"sub",text:t.proveedor||""})),el("td",{text:det}),el("td",{class:"sub",text:prov}),el("td",{class:"mono sub",text:"H "+num(pctH(t),0)+"% · I "+num(100-pctH(t),0)+"%"}),el("td",null,el("span",{class:"pill "+(t.activo?"ok":"idle"),text:t.activo?"Activo":"⏸ Pausado"+(t.pausadoDesde?" desde "+fmtD(t.pausadoDesde):"")}),el("div",{class:"sub",text:(t.clave||"GHA")+" · "+(t.pagoPor==="ESTRATEGIA"?"estrategia":"factura")+" · "+repTxt(t.reparto)})),
+      el("td",{class:"num",style:"white-space:nowrap"},m?el("button",{class:"btn ghost small",type:"button",text:"Editar",onclick:()=>editTpl(t)}):"",m?" ":"",el("button",{class:"btn ghost small",type:"button",text:t.activo?"⏸ Pausar":"▶ Reanudar",onclick:async()=>{try{await st.db.collection("gastosFijos").doc(t.id).update(t.activo?{activo:false,pausadoDesde:iso(new Date()),pausadoPor:st.uid||null}:{activo:true,pausadoDesde:"",reanudado:iso(new Date())});}catch(x){toast(writeErr(x));}}})," ",del)));});
+  renderGFCal();renderGFSplit();renderGFMat();renderGFMes();if($("#gf-rep")&&(!$("#gf-rep").children.length||gfObras().length!==st.gfRepN))renderRep();}
 function editTpl(t){resetGF();st.tplEdit=t;$("#gf-cat").value=t.categoria;$("#gf-concepto").value=t.concepto||"";$("#gf-prov").value=t.proveedor||"";$("#gf-imp").value=t.montoMensual;$("#gf-hot").value=pctH(t);
-  $("#gf-per").value=t.periodicidad;$("#gf-dia").value=t.diaPago||"";$("#gf-ini").value=t.inicio||"";$("#gf-fin").value=t.fin||"";updGfForm();
+  $("#gf-per").value=t.periodicidad;$("#gf-dia").value=t.diaPago||"";$("#gf-ini").value=t.inicio||"";$("#gf-fin").value=t.fin||"";gfPlanForm(t);gfDatosForm(t);updGfForm();
   $("#gf-form-title").textContent="Editar gasto programado";$("#gf-save").textContent="Guardar cambios";$("#gf-cancel").hidden=false;$("#form-gf").scrollIntoView({behavior:"smooth",block:"start"});}
 function renderGFCal(){const box=$("#gf-cal");if(!box)return;box.innerHTML="";const hoy=parse(iso(new Date()));const hasta=addDays(hoy,120);const L=[];
   st.gfTpl.filter(t=>t.activo&&isPer(t)).forEach(t=>vencimientos(t,hoy,hasta).forEach(d=>L.push({d,t})));L.sort((a,b)=>a.d-b.d);
   if(!L.length){box.append(el("p",{class:"hint",text:"Sin pagos programados en los próximos 4 meses."}));return;}
   const tb=el("tbody");L.forEach(({d,t})=>{const dias=Math.round((d-hoy)/864e5);tb.append(el("tr",{class:dias<=7?"pend":null},el("td",{class:"mono",text:fmtD(iso(d))}),el("td",{class:"sub",text:dias===0?"hoy":dias===1?"mañana":"en "+dias+" días"}),el("td",null,el("div",{class:"nm",text:t.concepto}),el("div",{class:"sub",text:t.categoria+(t.proveedor?" · "+t.proveedor:"")})),el("td",{text:PER[t.periodicidad][1]}),el("td",{class:"num",text:money(t.montoMensual)}),el("td",{class:"mono sub",text:"H "+num(pctH(t),0)+"% · I "+num(100-pctH(t),0)+"%"})));});
   box.append(el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Fecha de pago"}),el("th",{text:""}),el("th",{text:"Concepto"}),el("th",{text:"Periodicidad"}),el("th",{class:"num",text:"Monto"}),el("th",{text:"División"}))),tb));}
+/* ===== OCs GHA / GIA de los gastos fijos (SQL 42) ===== */
+st.gfEst={};st.gfEstOk=false;
+async function cargarGFEst(){const sb=SB();if(!sb)return;try{const r=await sb.rpc("gf_estado_ocs");if(!r.error){const m={};(r.data||[]).forEach(x=>m[x.gf_key]=x);st.gfEst=m;st.gfEstOk=true;renderGFOcs();}}catch(_){}}
+const gfKey=(g,wk)=>(g.plantillaId||g.id)+"|"+wk;
+const gfRepOC=(g,monto)=>{const R=(g.reparto&&g.reparto.length)?g.reparto:[{ob:"",pct:100}];let acc=0;return R.map((x,i)=>{const m=i===R.length-1?r2(monto-acc):r2(monto*(Number(x.pct)||0)/100);acc=r2(acc+m);return{ob:x.ob||"",obra:x.ob?obraName(x.ob):"OFICINA CENTRAL",pct:Number(x.pct)||0,monto:m};});};
+function renderGFOcs(){const box=$("#gf-ocs-box");if(!box||!st.isAdmin)return;const wk=wkNom();const rows=gfWeek(wk).filter(g=>Number(g.importe)>0);box.innerHTML="";
+  const pctCom=((st.cfg||{}).comision||5)/100;
+  box.append(el("h3",{text:"🧾 OCs de gastos fijos de la semana (GHA / GIA)"}),el("p",{class:"hint",text:"Cada gasto sale como su propia OC con folio GHA-año-5xx (hotelería y administración) o GIA-año-5xx (industrial y administración), con su reparto entre obras. Va al filtro de autorización; solo la ven dueños, RH y Dulce. Lo que ya tiene OC deja de salir en Pagos de la semana (se paga por el filtro)."}));
+  if(!rows.length){box.append(el("p",{class:"hint",text:"Sin gastos fijos esta semana."}));return;}
+  const chks=[];const tb=el("tbody");let totSel=0;
+  rows.forEach(g=>{const est=st.gfEst[gfKey(g,wk)]||null,folio=g.oc||(est&&est.oc)||"";const imp=Number(g.importe)||0,comi=g.pagoPor==="ESTRATEGIA"?r2(imp*pctCom):0;
+    const c=el("input",{type:"checkbox"});c.checked=!folio;c.disabled=!!folio;if(!folio){chks.push([c,g,imp,comi]);totSel+=imp+comi;}
+    const edo=folio?(est&&est.fecha_pago?"✅ Pagada "+fmtD(est.fecha_pago):est&&est.fecha_aut?"Autorizada "+fmtD(est.fecha_aut):"En filtro"):"Por generar";
+    tb.append(el("tr",null,el("td",null,c),el("td",null,el("div",{class:"nm",text:g.concepto}),el("div",{class:"sub",text:g.categoria+(g.proveedor?" · "+g.proveedor:"")})),
+      el("td",null,el("span",{class:"pill "+((g.clave||(pctH(g)>=50?"GHA":"GIA"))==="GIA"?"warn":"ok"),text:g.clave||(pctH(g)>=50?"GHA":"GIA")})),el("td",{class:"num",text:money(imp+comi)}),el("td",{class:"sub",text:g.pagoPor==="ESTRATEGIA"?"🔀 Estrategia (+"+money(comi)+" comisión)":"🧾 Factura"}),
+      el("td",{class:"sub",text:repTxt(g.reparto)}),el("td",null,folio?el("span",{class:"pill ok",text:folio}):"",el("div",{class:"sub",text:edo}))));});
+  const btn=el("button",{class:"btn",type:"button",text:"🧾 Generar "+chks.length+" OC"+(chks.length===1?"":"s")+" y mandarlas al filtro"});btn.disabled=!chks.length;
+  btn.onclick=async()=>{const sel=chks.filter(([c])=>c.checked);if(!sel.length){toast("No hay gastos marcados.");return;}const sb=SB();if(!sb){toast("Sin conexión con la base.");return;}
+    btn.disabled=true;let ok=0;const errs=[];
+    for(const [,g,imp,comi] of sel){const monto=r2(imp+comi),clave=g.clave||(pctH(g)>=50?"GHA":"GIA");const rep=gfRepOC(g,monto);
+      const mes=parse(wk);const mesTxt=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][mes.getMonth()]+" "+mes.getFullYear();
+      const p={clave,gfKey:gfKey(g,wk),monto,comision:comi,pagoPor:g.pagoPor||"FACTURA",proveedor:g.proveedor||"",categoria:g.categoria,
+        concepto:String(g.concepto||"").replace(/ · provisión .*$/,"")+" · "+mesTxt+(g.provision?" · pago "+g.provision.idx+"/"+g.provision.n:""),reparto:rep,repartoTxt:repTxt(g.reparto)};
+      try{const r=await sb.rpc("gf_generar_oc",{p});if(r.error)throw r.error;const folio=r.data;
+        if(g.virtual)await fijarVirtual(g,{oc:folio});else await st.db.collection("gfPagos").doc(g.id).update({oc:folio});ok++;}catch(x){errs.push((g.concepto||"")+": "+(x.message||x));}}
+    await cargarGFEst();st.gfMes.rows=null;renderGFMes();toast(ok+" OC"+(ok===1?"":"s")+" generada"+(ok===1?"":"s")+(errs.length?" · "+errs.length+" con error: "+errs[0]:" y mandadas al filtro."));btn.disabled=false;};
+  box.append(el("div",{class:"tscroll",style:"margin-top:8px"},el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:""}),el("th",{text:"Gasto fijo"}),el("th",{text:"Clave"}),el("th",{class:"num",text:"Importe"}),el("th",{text:"Paga por"}),el("th",{text:"Reparto"}),el("th",{text:"OC"}))),tb)),
+    el("div",{style:"display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:8px 0 18px"},el("span",{class:"hint",text:"Por generar: "+money(totSel)}),btn));
+  if(!st.gfEstOk)cargarGFEst();}
+/* ===== Pantalla dividida: izquierda = gastos mensuales registrados; derecha = lo que entra esta semana ===== */
+const MES_GF=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const mesLbl=m=>MES_GF[+m.slice(5,7)-1]+" "+m.slice(0,4);
+const mesDeWk=wk=>iso(addDays(parse(wk),3)).slice(0,7);
+const mesMov=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+k,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");};
+const estOc=folio=>Object.values(st.gfEst||{}).find(x=>x.oc===folio)||null;
+/* lo que toca pagar de un gasto en el mes m (0 si no le toca) */
+function dueMes(t,m){if(!isPer(t))return 0;const y=+m.slice(0,4),mo=+m.slice(5,7)-1;if(!enCiclo(t,y,mo))return 0;const f1=m+"-01",fN=iso(new Date(y,mo+1,0));
+  if(t.inicio&&t.inicio>fN)return 0;if(t.fin&&t.fin<f1)return 0;if(!t.activo&&!(t.pausadoDesde&&t.pausadoDesde>fN))return 0;return Number(t.montoMensual)||0;}
+/* pagos (solicitudes semanales) de un gasto en el mes m */
+const pagosDe=(t,m)=>st.gf.filter(g=>g.plantillaId===t.id&&!g.omitido&&(g.mes||mesDeWk(g.semana))===m&&Number(g.importe)>0).sort((a,b)=>String(a.semana).localeCompare(String(b.semana)));
+function cuentaDe(t,m){const P=pagosDe(t,m),due=dueMes(t,m),sol=P.reduce((a,g)=>a+(Number(g.importe)||0),0),pag=P.filter(g=>g.oc&&(estOc(g.oc)||{}).fecha_pago).reduce((a,g)=>a+(Number(g.importe)||0),0);
+  return{P,due,sol:r2(sol),pag:r2(pag),falta:r2(Math.max(0,due-sol))};}
+st.gfMesL=null;
+function renderGFSplit(){const box=$("#gf-split2");if(!box||!st.isAdmin)return;const wk=wkNom();if(!st.gfMesL||st.gfMesWk!==wk){st.gfMesL=mesDeWk(wk);st.gfMesWk=wk;}const m=st.gfMesL;box.innerHTML="";
+  if(!st.gfEstOk)cargarGFEst();
+  const L=el("div",{class:"gfx-p"}),Rr=el("div",{class:"gfx-p"});
+  /* --- izquierda --- */
+  const f=st.gfLF||"saldo";const tpls=st.gfTpl.filter(isPer).map(t=>({t,c:cuentaDe(t,m)})).filter(x=>f==="pausa"?!x.t.activo:f==="todos"?(x.c.due>0||x.c.sol>0):(x.c.due>0&&x.c.falta>0.5)||(x.c.due>0&&x.c.sol>x.c.pag));
+  const pl=(v,t)=>el("button",{type:"button",class:"gfx-pill"+(f===v?" on":""),text:t,onclick:()=>{st.gfLF=v;renderGFSplit();}});
+  L.append(el("h3",null,el("span",{class:"gfx-n",text:"1"}),"📋 Gastos mensuales registrados"),el("div",{class:"hint",text:"Solo están registrados: no entran a la semana hasta que los pases a la derecha. Cada uno lleva su estado de cuenta del mes."}),
+    el("div",{class:"gfx-bar"},el("button",{type:"button",class:"gfx-pill",text:"◀",onclick:()=>{st.gfMesL=mesMov(m,-1);renderGFSplit();}}),el("span",{class:"gfx-pill on",text:mesLbl(m)}),el("button",{type:"button",class:"gfx-pill",text:"▶",onclick:()=>{st.gfMesL=mesMov(m,1);renderGFSplit();}}),
+      pl("saldo","Con saldo"),pl("todos","Todos"),pl("pausa","⏸ Pausados"),el("span",{style:"flex:1"}),el("button",{type:"button",class:"gfx-b",text:"+ Registrar gasto",onclick:()=>{resetGF();$("#gf-per").value="mensual";updGfForm();$("#form-gf").scrollIntoView({behavior:"smooth",block:"start"});}})));
+  if(!tpls.length)L.append(el("p",{class:"hint",text:f==="saldo"?"Nada pendiente en "+mesLbl(m)+". Cambia a «Todos» para ver lo ya pagado.":"Sin gastos."}));
+  tpls.forEach(({t,c})=>{const k=t.clave||(pctH(t)>=50?"GHA":"GIA"),enSem=c.P.filter(g=>g.semana===wk).reduce((a,g)=>a+(Number(g.importe)||0),0);
+    const pw=x=>c.due?Math.min(100,x/c.due*100):0;
+    L.append(el("div",{class:"gfx-g"},el("div",null,el("b",{text:t.concepto}),el("span",{class:"gfx-chip "+(k==="GIA"?"i":"h"),text:k}),el("span",{class:"gfx-chip",text:t.pagoPor==="ESTRATEGIA"?"🔀 Estrategia":"🧾 Factura"}),!t.activo?el("span",{class:"gfx-chip w",text:"⏸ Pausado"}):"",
+        el("div",{class:"hint",text:t.categoria+(t.proveedor?" · "+t.proveedor:"")+" · paga el "+t.diaPago+(t.fin?" · hasta "+fmtD(t.fin):" · ∞ indefinido")}),el("div",{class:"hint",text:repTxt(t.reparto)}),
+        el("div",{class:"gfx-m"},el("i",{style:"width:"+pw(c.pag)+"%;background:#1F8A4C"}),el("i",{style:"width:"+pw(c.sol-c.pag)+"%;background:#d98c00"})),
+        el("div",{class:"hint"},"Pagado "+money(c.pag)+(enSem?" · En esta semana "+money(enSem):"")+" · ",c.falta>0.5?el("b",{text:"Falta "+money(c.falta)}):el("b",{style:"color:#1F8A4C",text:"✅ Solicitado completo"}))),
+      el("div",{class:"num"},el("b",{text:money(c.due)}),el("div",{style:"margin-top:6px"},c.falta>0.5&&!pagosLocked(wk)?el("button",{type:"button",class:"gfx-b p",text:"➡ Meter a la semana",onclick:()=>meterSemana(t,m)}):""),
+        el("div",{style:"margin-top:4px"},el("button",{type:"button",class:"gfx-b",text:"📒 Estado de cuenta",onclick:()=>edoCuentaGF(t,m)})),
+        el("div",{style:"margin-top:4px"},el("button",{type:"button",class:"gfx-b",text:"✏️ Editar",title:"Cambiar obras, %, importe… Lo ya solicitado y las OCs pagadas se quedan como estaban",onclick:()=>editTpl(t)})))));});
+  /* --- derecha --- */
+  const rows=gfWeek(wk).filter(g=>Number(g.importe)>0);const pctCom=((st.cfg||{}).comision||5)/100;
+  Rr.append(el("h3",null,el("span",{class:"gfx-n",text:"2"}),"🗓️ Lo que entra esta semana",el("span",{style:"flex:1"}),el("button",{type:"button",class:"gfx-b",text:"📦 Materialización",onclick:()=>$("#gf-mat-box").scrollIntoView({behavior:"smooth",block:"start"})}),el("a",{class:"gfx-b",href:"../compras/",target:"_blank",style:"text-decoration:none",text:"✅ Filtro"})),el("div",{class:"hint",text:"Aquí se revisa y se genera la OC de cada gasto (GHA / GIA). Solo lo que está aquí cuenta en el gasto de la semana; lo que ya tiene OC se paga por el filtro, no en Pagos de la semana."}));
+  const tb=el("tbody");let tot=0,tGHA=0,tGIA=0,porGen=[];
+  rows.forEach(g=>{const est=g.oc?estOc(g.oc):null,imp=Number(g.importe)||0,comi=g.pagoPor==="ESTRATEGIA"?r2(imp*pctCom):0,k=g.clave||(pctH(g)>=50?"GHA":"GIA");
+    if(!g.oc){porGen.push(g);tot+=imp+comi;k==="GIA"?tGIA+=imp+comi:tGHA+=imp+comi;}
+    const t=g.plantillaId?st.gfTpl.find(x=>x.id===g.plantillaId):null,c=t&&isPer(t)?cuentaDe(t,g.mes||mesDeWk(wk)):null;
+    tb.append(el("tr",null,el("td",null,el("b",{text:String(g.concepto||"").replace(/ · provisión .*$/,"")}),el("div",{class:"hint",text:c?"pago "+(c.P.findIndex(x=>x.id===g.id)+1)+" · falta "+money(c.falta)+" después":g.categoria})),
+      el("td",{class:"num"},el("b",{text:money(imp+comi)}),c&&c.due?el("div",{class:"hint",text:num(imp/c.due*100,0)+" %"}):""),el("td",{class:"hint",text:repTxt(g.reparto)}),
+      el("td",null,g.oc?el("a",{class:"gfx-chip ok",href:"#",onclick:e=>{e.preventDefault();const x=(st.gfMat.rows||[]).find(r=>r.oc===g.oc);if(x)openReport(repExpGF(x,true));else{st.gfMat.rows=null;renderGFMat();toast("Cargando la OC… vuelve a dar clic.");}},title:"Ver la OC en formato DIC",text:"📄 "+g.oc+(est&&est.fecha_pago?" · pagada":est&&est.fecha_aut?" · autorizada":" · en filtro")}):el("span",{class:"gfx-chip w",text:"Por generar"})),
+      el("td",{class:"num",style:"white-space:nowrap"},g.oc?"":el("button",{type:"button",class:"gfx-b p",text:"🧾 Generar OC",onclick:()=>generarOCsGF([g])}),g.oc||g.virtual?"":" ",g.oc||g.virtual||pagosLocked(wk)?"":el("button",{type:"button",class:"gfx-b",text:"✕",title:"Quitar de la semana",onclick:async()=>{try{await st.db.collection("gfPagos").doc(g.id).delete();toast("Quitado de la semana.");}catch(x){toast(writeErr(x));}}}))));});
+  Rr.append(el("div",{class:"tscroll",style:"margin-top:8px"},el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Gasto"}),el("th",{class:"num",text:"Esta semana"}),el("th",{text:"Reparto"}),el("th",{text:"OC"}),el("th",{text:""}))),
+    rows.length?tb:el("tbody",null,el("tr",null,el("td",{colspan:5,class:"empty",text:"Nada en esta semana. Pasa gastos desde la izquierda con «➡ Meter a la semana»."}))))),
+    el("div",{class:"gfx-bar",style:"justify-content:flex-end"},el("span",{class:"hint",text:"Por generar "+money(tot)+" · 🏨 GHA "+money(tGHA)+" · 🏭 GIA "+money(tGIA)}),el("button",{type:"button",class:"gfx-b g",text:"🧾 Generar "+porGen.length+" OC"+(porGen.length===1?"":"s")+" y mandarlas al filtro",disabled:!porGen.length,onclick:()=>generarOCsGF(porGen)})));
+  box.append(el("div",{class:"gfx"},L,Rr));}
+async function generarOCsGF(lista){const sb=SB();if(!sb){toast("Sin conexión con la base.");return;}const wk=wkNom(),pctCom=((st.cfg||{}).comision||5)/100;let ok=0;const errs=[];
+  for(let g of lista){try{if(g.virtual)g=await fijarVirtual(g);const imp=Number(g.importe)||0,comi=g.pagoPor==="ESTRATEGIA"?r2(imp*pctCom):0,monto=r2(imp+comi),clave=g.clave||(pctH(g)>=50?"GHA":"GIA");
+      const m=g.mes||mesDeWk(wk),t=g.plantillaId?st.gfTpl.find(x=>x.id===g.plantillaId):null,c=t&&isPer(t)?cuentaDe(t,m):null,np=c?c.P.findIndex(x=>x.id===g.id)+1:0;
+      const rep=gfRepOC(g,monto).map((x,i)=>Object.assign(x,{dest:destDe(((g.reparto&&g.reparto.length)?g.reparto:[{ob:"",pct:100}])[i]||{})}));
+      const p={clave,gfKey:"gfp:"+g.id,monto,comision:comi,pagoPor:g.pagoPor||"FACTURA",proveedor:g.proveedor||"",categoria:g.categoria,
+        concepto:String(g.concepto||"").replace(/ · provisión .*$/,"")+" · "+mesLbl(m)+(np?" · pago "+np:""),reparto:rep,repartoTxt:repTxt(g.reparto)};
+      const r=await sb.rpc("gf_generar_oc",{p});if(r.error)throw r.error;await st.db.collection("gfPagos").doc(g.id).update({oc:r.data,ocEn:new Date().toISOString()});ok++;}
+    catch(x){errs.push((g.concepto||"")+": "+(x.message||x));}}
+  await cargarGFEst();st.gfMes.rows=null;st.gfMat.rows=null;renderGF();toast(ok+" OC"+(ok===1?"":"s")+" generada"+(ok===1?"":"s")+(errs.length?" · error: "+errs[0]:" y mandadas al filtro."));}
+/* ventana emergente: cuánto de este gasto entra esta semana y a dónde va cada obra en este pago */
+function meterSemana(t,m){const wk=wkNom(),c=cuentaDe(t,m);let monto=c.falta;const rep=JSON.parse(JSON.stringify((t.reparto&&t.reparto.length)?t.reparto:[{ob:"",pct:100}]));
+  const ov=el("div",{class:"gfx-ov"}),md=el("div",{class:"gfx-mod"});ov.append(md);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close();};
+  const inp=el("input",{type:"number",step:"0.01",min:"0",value:String(monto),style:"width:140px;text-align:right;font-weight:800"});
+  const pills=el("div",{class:"gfx-bar"});const tbl=el("tbody");
+  const pinta=()=>{pills.innerHTML="";[[25,"25 %"],[30,"30 %"],[50,"50 %"],["falta","Lo que falta"]].forEach(([v,tx])=>{const val=v==="falta"?c.falta:r2(c.due*v/100);pills.append(el("button",{type:"button",class:"gfx-pill"+(Math.abs(val-monto)<0.01?" on":""),text:tx,onclick:()=>{monto=Math.min(val,c.falta);inp.value=String(monto);pinta();}}));});
+    tbl.innerHTML="";let acc=0;rep.forEach((x,i)=>{const mm=i===rep.length-1?r2(monto-acc):r2(monto*(Number(x.pct)||0)/100);acc=r2(acc+mm);
+      const sel=x.ob?el("span",null,...["campo","oficina"].map(d=>el("button",{type:"button",class:"gfx-pill"+(destDe(x)===d?" on":""),text:d==="campo"?"Indirecto de campo":"Oficina central",onclick:()=>{x.dest=d;pinta();}}))):el("span",{class:"gfx-pill on",text:"Oficina central"});
+      tbl.append(el("tr",null,el("td",{text:(x.ob?"🏗️ "+obraName(x.ob):"🏢 Oficina central")}),el("td",{class:"num",text:num(Number(x.pct)||0,0)}),el("td",{class:"num",text:money(mm)}),el("td",null,sel)));});};
+  inp.oninput=()=>{monto=Math.max(0,Number(inp.value)||0);pinta();};pinta();
+  md.append(el("b",{style:"font-size:15px",text:t.concepto+" · "+mesLbl(m)}),el("div",{class:"hint",text:"Mensual "+money(c.due)+" · ya solicitado "+money(c.sol)+" · pagado "+money(c.pag)+" · falta "+money(c.falta)}),
+    el("div",{class:"gfx-bar",style:"margin-top:10px;align-items:end"},el("div",null,el("div",{class:"hint",style:"font-weight:700",text:"¿Cuánto entra esta semana?"}),pills),el("div",{style:"margin-left:auto"},el("div",{class:"hint",style:"font-weight:700",text:"Monto"}),inp)),
+    el("div",{class:"hint",style:"font-weight:700;margin-top:6px",text:"Reparto de este pago (puedes cambiar a dónde va cada obra solo para este pago)"}),
+    el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Obra"}),el("th",{class:"num",text:"%"}),el("th",{class:"num",text:"Monto"}),el("th",{text:"Va al módulo 5 como"}))),tbl),
+    el("div",{class:"gfx-bar",style:"justify-content:flex-end;margin-top:10px"},el("span",{class:"hint",text:"No es obligatorio pagarlo completo: lo que falte se queda pendiente en su estado de cuenta."}),
+      el("button",{type:"button",class:"gfx-b",text:"Cancelar",onclick:close}),el("button",{type:"button",class:"gfx-b p",text:"➡ Agregar a la semana",onclick:async()=>{
+        if(!(monto>0)){toast("Escribe el monto de esta semana.");return;}if(monto>c.falta+0.5&&!confirm("El monto pasa lo que falta del mes ("+money(c.falta)+"). ¿Agregarlo así?"))return;
+        try{await st.db.collection("gfPagos").add({categoria:t.categoria,concepto:t.concepto,proveedor:t.proveedor||"",importe:r2(monto),pctHotel:pctH(t),clave:t.clave||(pctH(t)>=50?"GHA":"GIA"),pagoPor:t.pagoPor||"FACTURA",
+          reparto:rep.map(x=>({ob:x.ob||"",pct:Number(x.pct)||0,dest:destDe(x)})),semana:wk,mes:m,plantillaId:t.id,por:st.uid||null,en:new Date().toISOString()});close();toast("Agregado a la semana: "+money(monto));}catch(x){toast(writeErr(x));}}})));
+  document.body.append(ov);inp.focus();}
+/* estado de cuenta de un gasto: en qué semana se solicitó, con qué OC, cuándo se pagó y el saldo del mes */
+function edoCuentaGF(t,m){const c=cuentaDe(t,m);const ov=el("div",{class:"gfx-ov"}),md=el("div",{class:"gfx-mod"});ov.append(md);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close();};
+  let saldo=c.due;const tb=el("tbody");c.P.forEach(g=>{saldo=r2(saldo-(Number(g.importe)||0));const e=g.oc?estOc(g.oc):null;
+    tb.append(el("tr",null,el("td",{text:semLbl(parse(g.semana))}),el("td",{class:"mono"},g.oc||"por generar",el("div",{class:"hint",text:repTxt(g.reparto)})),el("td",{class:"num",text:money(g.importe)}),el("td",null,el("span",{class:"gfx-chip "+(e&&e.fecha_pago?"ok":"w"),text:e&&e.fecha_pago?"Pagada "+fmtD(e.fecha_pago):e&&e.fecha_aut?"Autorizada":"Pendiente"})),el("td",{class:"num",text:money(saldo)})));});
+  md.append(el("b",{style:"font-size:15px",text:"📒 "+t.concepto+" · "+mesLbl(m)}),el("div",{class:"hint",text:"Mensual "+money(c.due)+" · solicitado "+money(c.sol)+" · pagado "+money(c.pag)+" · falta "+money(c.falta)}),
+    el("table",{class:"t",style:"margin-top:8px"},el("thead",null,el("tr",null,el("th",{text:"Semana en que se solicitó"}),el("th",{text:"OC"}),el("th",{class:"num",text:"Solicitado"}),el("th",{text:"Pagado"}),el("th",{class:"num",text:"Saldo del mes"}))),
+      c.P.length?tb:el("tbody",null,el("tr",null,el("td",{colspan:5,class:"empty",text:"Sin pagos solicitados en este mes."})))),
+    el("div",{class:"hint",style:"margin-top:6px",text:"Cada OC (GHA / GIA) está en «📦 Materialización de gastos fijos» (aquí mismo, abajo de la semana) con su factura, XML y comprobante de pago."}),
+    (t.historial||[]).length?el("details",{style:"margin-top:8px"},el("summary",{text:"🕘 Cambios al gasto ("+t.historial.length+")"}),...t.historial.slice().reverse().map(h=>el("div",{class:"hint",text:fechaHora(h.en)+" · "+(h.porNombre||"")+" · antes: "+money(h.antes.montoMensual)+" · "+repTxt(h.antes.reparto)}))):"",
+    el("div",{class:"gfx-bar",style:"justify-content:flex-end"},el("button",{type:"button",class:"gfx-b",text:"Cerrar",onclick:close}),el("button",{type:"button",class:"gfx-b p",text:"🖨️ PDF (formato DIC)",onclick:()=>{close();openReport(repEdoGF(t,m));}})));
+  document.body.append(ov);}
+function repEdoGF(t,m){return{titulo:"Estado de cuenta de gasto fijo",file:"Estado_cuenta_"+String(t.concepto||"gasto").replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,"_")+"_"+m,build:async logo=>{
+  const c=cuentaDe(t,m);let saldo=c.due;const rows=c.P.map((g,i)=>{saldo=r2(saldo-(Number(g.importe)||0));const e=g.oc?estOc(g.oc):null;
+    return{cells:[i+1,"Sem. "+isoWeek(parse(g.semana))+" · "+fmtD(g.semana),(g.oc||"Por generar")+" · "+repTxt(g.reparto),money(g.importe),e&&e.fecha_pago?fmtD(e.fecha_pago):e&&e.fecha_aut?"Autorizada":"Pendiente",money(saldo)]};});
+  rows.push({cls:"rp-t",cells:[{v:"TOTAL SOLICITADO",span:3},money(c.sol),"Pagado "+money(c.pag),money(c.falta)]});
+  const H=[{t:"No."},{t:"Semana en que se solicitó"},{t:"OC"},{t:"Solicitado",c:"n"},{t:"Pagado"},{t:"Saldo del mes",c:"n"}];
+  const rep=tblHTML([{t:"Obra / centro"},{t:"%",c:"n"},{t:"Va al módulo 5 como"}],((t.reparto&&t.reparto.length)?t.reparto:[{ob:"",pct:100}]).map(x=>({cells:[x.ob?obraName(x.ob):"Oficina central",num(Number(x.pct)||0,2)+" %",destDe(x)==="campo"?"Indirecto de campo":"Indirecto de oficina central"]})));
+  return repShell({titulo:"ESTADO DE CUENTA · GASTO FIJO",sub:(t.clave||"GHA")+" · "+t.concepto+" · "+mesLbl(m),
+    kv:[["Gasto",t.concepto],["Categoría",t.categoria],["Proveedor",t.proveedor||"—"],["Paga por",t.pagoPor==="ESTRATEGIA"?"Estrategia (comisión)":"Factura"],["Día de pago",String(t.diaPago||"—")],["Vigencia",(t.inicio?fmtD(t.inicio):"—")+" → "+(t.fin?fmtD(t.fin):"indefinido")]],
+    kpi:[["Mensual",money(c.due)],["Solicitado",money(c.sol)],["Pagado",money(c.pag)],["Falta",money(c.falta)]],
+    body:secHTML("Pagos solicitados en el mes",tblHTML(H,rows,{empty:"Sin pagos solicitados en este mes."}))+secHTML("Reparto vigente entre obras",rep)
+      +((t.historial||[]).length?secHTML("Cambios al gasto",tblHTML([{t:"Fecha"},{t:"Quién"},{t:"Antes"}],t.historial.map(h=>({cells:[fechaHora(h.en),h.porNombre||"",money(h.antes.montoMensual)+" · "+repTxt(h.antes.reparto)]})))):""),
+    firmas:[["","ELABORÓ"],[st.rep.reviso,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],foot:"Cada OC GHA / GIA está en Materialización con su factura, XML y comprobante de pago."},logo);}};}
+/* ===== 📦 Materialización de gastos fijos (solo GHA / GIA): OC + factura + XML + comprobante de pago ===== */
+st.gfMat={rows:null,cargando:false,f:"",mes:""};
+async function cargarGFMat(){const sb=SB();if(!sb||st.gfMat.cargando)return;st.gfMat.cargando=true;try{const r=await sb.rpc("gf_materializacion");st.gfMat.rows=r.error?[]:(r.data||[]);st.gfMat.err=r.error?r.error.message:"";}catch(x){st.gfMat.rows=[];st.gfMat.err=String(x.message||x);}st.gfMat.cargando=false;renderGFMat();}
+const gfArch=(x,k)=>(((x.exp||{}).archivos)||{})[k]||null;
+const gfNF=x=>Math.max(1,Number((x.exp||{}).nFact)||1);const gfK=(b,i)=>i<=1?b:b+"_"+i;
+function gfEdoMat(x){const o=x.data||{},nf=gfNF(x),slots=Array.from({length:nf},(_,j)=>j+1);
+  const it={oc:true,pago:!!(o.fechaPago&&o.comprobante),pdf:slots.every(i=>gfArch(x,gfK("facturaPdf",i))),xml:slots.every(i=>gfArch(x,gfK("facturaXml",i)))};
+  const v=Object.values(it),n=v.filter(Boolean).length;return{it,n,pct:n/v.length,nf,slots};}
+function leerCfdiGF(txt){try{const d=new DOMParser().parseFromString(txt,"text/xml");const all=t=>[...d.getElementsByTagName("*")].find(e=>e.localName===t);const c=all("Comprobante");if(!c)return null;const em=all("Emisor")||{getAttribute:()=>""},re=all("Receptor")||{getAttribute:()=>""},tf=all("TimbreFiscalDigital")||{getAttribute:()=>""};
+  return{uuid:tf.getAttribute("UUID")||"",serie:c.getAttribute("Serie")||"",folio:c.getAttribute("Folio")||"",fecha:(c.getAttribute("Fecha")||"").slice(0,10),total:Number(c.getAttribute("Total"))||0,subtotal:Number(c.getAttribute("SubTotal"))||0,emisor:em.getAttribute("Nombre")||"",rfcEmisor:em.getAttribute("Rfc")||"",rfcReceptor:re.getAttribute("Rfc")||""};}catch(_){return null;}}
+function elegirGF(acc){return new Promise(res=>{const i=el("input",{type:"file",accept:acc});i.onchange=()=>res(i.files[0]||null);i.click();});}
+async function subirGF(x,k){const sb=SB();if(!sb)return;const pdf=/^factura(Pdf)/.test(k),acc=pdf?".pdf":".xml";const f=await elegirGF(acc);if(!f)return;
+  const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||"";if(("."+ext)!==acc){toast("El archivo debe ser "+acc.slice(1).toUpperCase()+".");return;}if(f.size>10*1048576){toast("Máximo 10 MB.");return;}
+  let cfdi=null;if(!pdf){cfdi=leerCfdiGF(await f.text());if(!cfdi){toast("El XML no parece una factura (CFDI).");return;}}
+  const path=x.oc+"/"+k+"-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext;toast("Subiendo "+f.name+"…");
+  const up=await sb.storage.from("expedientes").upload(path,f,{contentType:pdf?"application/pdf":"text/xml",upsert:false});if(up.error){toast("No se subió: "+up.error.message);return;}
+  await resolveNames([st.uid]);const meta=Object.assign({path,nombre:f.name,tipo:pdf?"application/pdf":"text/xml",tam:f.size,fecha:iso(new Date()),por:whoName(st.uid)},cfdi?{cfdi}:{});
+  const r=await sb.rpc("gf_guardar_archivo",{p_folio:x.oc,p_k:k,p_meta:meta});if(r.error){toast(r.error.message);return;}
+  let av="";const m=Number((x.data||{}).monto)||0;if(cfdi&&gfNF(x)===1&&m&&Math.abs(cfdi.total-m)>Math.max(1,m*0.01))av=" ⚠ La factura es por "+money(cfdi.total)+" y la OC por "+money(m)+".";
+  toast((pdf?"Factura PDF":"XML")+" de "+x.oc+" guardada."+av);await cargarGFMat();}
+async function verArchGF(bucket,m){const sb=SB();if(!sb||!m)return;const r=await sb.storage.from(bucket).download(m.path);if(r.error){toast(r.error.message);return;}const u=URL.createObjectURL(r.data);const a=el("a",{href:u,download:m.nombre||"archivo",target:"_blank"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+function renderGFMat(){const box=$("#gf-mat-box");if(!box||!st.isAdmin)return;if(st.gfMat.rows===null&&!st.gfMat.cargando)cargarGFMat();box.innerHTML="";
+  const R0=(st.gfMat.rows||[]).map(x=>Object.assign(x,{e:gfEdoMat(x)})),f=st.gfMat.f||"",mes=st.gfMat.mes||"";
+  const pag=R0.filter(x=>(x.data||{}).fechaPago);const comp=pag.filter(x=>x.e.n===4).length,sinF=R0.filter(x=>!x.e.it.pdf||!x.e.it.xml).length,sinP=pag.filter(x=>!x.e.it.pago).length;
+  const meses=[...new Set(R0.map(x=>String((x.data||{}).fechaPago||(x.data||{}).fechaCaptura||"").slice(0,7)).filter(Boolean))].sort().reverse();
+  const pill=(v,t)=>el("button",{type:"button",class:"gfx-pill"+(f===v?" on":""),text:t,onclick:()=>{st.gfMat.f=v;renderGFMat();}});
+  const ms=el("select",{"aria-label":"Mes"},el("option",{value:"",text:"Cualquier mes"}),...meses.map(m=>el("option",{value:m,text:mesLbl(m)})));ms.value=mes;ms.onchange=()=>{st.gfMat.mes=ms.value;renderGFMat();};
+  box.append(el("h3",null,el("span",{class:"gfx-n",text:"3"}),"📦 Materialización de gastos fijos",el("span",{style:"flex:1"}),el("button",{type:"button",class:"gfx-b",text:"↻ Actualizar",onclick:()=>{st.gfMat.rows=null;renderGFMat();}})),
+    el("div",{class:"hint",text:"Solo las OCs GHA / GIA. Cada una con su orden, comprobante de pago, factura PDF y XML. El comprobante de pago lo sube Contabilidad al pagar el lote."}));
+  const kb=el("div",{class:"qg"});globosKPI(kb,[["📦","OCs pagadas",String(pag.length),"gastos fijos"],["✅","Expediente completo",String(comp),pag.length?Math.round(comp/pag.length*100)+" %":"—"],["🧾","Sin factura",String(sinF),"PDF o XML pendiente"],["💳","Sin comprobante de pago",String(sinP),"lo sube Contabilidad"]]);box.append(kb);
+  box.append(el("div",{class:"gfx-bar"},pill("","Todas"),pill("inc","Incompletas"),pill("sinf","Sin factura"),pill("comp","Completas"),pill("GHA","🏨 GHA"),pill("GIA","🏭 GIA"),el("span",{style:"flex:1"}),ms));
+  if(st.gfMat.err){box.append(el("p",{class:"err",text:"No se pudo cargar: "+st.gfMat.err+" (¿falta correr el SQL 42?)"}));return;}
+  if(st.gfMat.rows===null){box.append(el("p",{class:"hint",text:"Cargando…"}));return;}
+  const L=R0.filter(x=>(!mes||String((x.data||{}).fechaPago||(x.data||{}).fechaCaptura||"").slice(0,7)===mes)&&(!f||(f==="inc"?x.e.n<4:f==="comp"?x.e.n===4:f==="sinf"?(!x.e.it.pdf||!x.e.it.xml):x.oc.startsWith(f)))&&((x.data||{}).estatus!=="CANCELADO"))
+    .sort((a,b)=>String((b.data||{}).fechaPago||(b.data||{}).fechaCaptura||"").localeCompare(String((a.data||{}).fechaPago||(a.data||{}).fechaCaptura||""))||b.oc.localeCompare(a.oc));
+  if(!L.length){box.append(el("p",{class:"hint",text:"Sin OCs de gastos fijos con estos filtros."}));return;}
+  L.forEach(x=>{const o=x.data||{},E=x.e,pc=Math.round(E.pct*100);
+    const doc=(ic,t,ok,btn)=>el("div",{style:"border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:center;background:"+(ok?"#e3f3e9":"#fde8e6")+";color:"+(ok?"#1F6B3F":"#8b1a12")},el("span",{text:ic+" "+t+(ok?" ✓":"")}),btn||(ok?"":el("span",{text:"falta"})));
+    const slots=E.slots.map(i=>[gfK("facturaPdf",i),gfK("facturaXml",i),i]);
+    const fdocs=[].concat(...slots.map(([kp,kx,i])=>{const mp=gfArch(x,kp),mx=gfArch(x,kx),sfx=E.nf>1?" "+i:"";
+      return[doc("📑","Factura PDF"+sfx,!!mp,mp?el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>verArchGF("expedientes",mp)}):el("button",{type:"button",class:"gfx-b p",text:"Subir",onclick:()=>subirGF(x,kp)})),
+        doc("🔣","XML"+sfx,!!mx,mx?el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>verArchGF("expedientes",mx)}):el("button",{type:"button",class:"gfx-b p",text:"Subir",onclick:()=>subirGF(x,kx)}))];}));
+    box.append(el("div",{class:"gfx-g",style:"grid-template-columns:minmax(200px,1fr) 2fr minmax(170px,auto)"},
+      el("div",null,el("b",{class:"mono",text:x.oc}),el("div",{class:"hint",text:String(o.concepto||"")}),el("div",{class:"hint",text:o.proveedor||""}),el("div",null,el("b",{text:money(o.monto)}),el("span",{class:"hint",text:o.fechaPago?" · pagada "+fmtD(o.fechaPago)+(o.banco?" · "+o.banco:""):" · "+(o.fechaAut?"autorizada":"en filtro")}))),
+      el("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px"},doc("🧾","Orden de compra",true,el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>openReport(repExpGF(x,true))})),
+        doc("💳","Pago",E.it.pago,o.comprobante?el("button",{type:"button",class:"gfx-b",text:"Ver",onclick:()=>verArchGF("pagos",o.comprobante)}):null),...fdocs),
+      el("div",null,el("div",{style:"display:flex;justify-content:space-between"},el("span",{class:"hint",text:"Expediente"}),el("b",{text:pc+" %"})),el("div",{class:"gfx-m"},el("i",{style:"width:"+pc+"%;background:"+(pc>=100?"#2E7D32":pc>=50?"#C27C0E":"#B3261E")})),
+        el("div",{style:"display:flex;flex-direction:column;gap:4px;margin-top:6px"},el("button",{type:"button",class:"gfx-b p",text:"📄 Expediente (PDF DIC)",onclick:()=>openReport(repExpGF(x,false))}),
+          el("button",{type:"button",class:"gfx-b",text:"➕ Otra factura",title:"Anticipo, contraentrega u otro mes",onclick:async()=>{const r=await SB().rpc("gf_set_nfact",{p_folio:x.oc,p_n:E.nf+1});if(r.error)toast(r.error.message);else cargarGFMat();}})))));});}
+/* OC en formato DIC y expediente (OC + pago + facturas con sus datos del CFDI) */
+function repExpGF(x,soloOC){const o=x.data||{},ord=x.orden||{},E=gfEdoMat(x);return{titulo:soloOC?"Orden de compra "+x.oc:"Expediente "+x.oc,file:(soloOC?"OC_":"Expediente_")+x.oc,build:async logo=>{
+  const lin=(ord.lineas&&ord.lineas.length?ord.lineas:[{desc:o.concepto||"Gasto fijo",unidad:"SERV",cant:1,pu:o.monto}]).map((l,i)=>({cells:[i+1,l.desc||"",l.unidad||"",num(Number(l.cant)||0,2),money(l.pu),money((Number(l.cant)||0)*(Number(l.pu)||0))]}));
+  lin.push({cls:"rp-t",cells:[{v:"TOTAL",span:5},money(o.monto)]});
+  const rep=tblHTML([{t:"Obra / centro"},{t:"Importe",c:"n"},{t:"Va al módulo 5 como"}],(o.reparto&&o.reparto.length?o.reparto:[{obra:"OFICINA CENTRAL",monto:o.monto}]).map(r=>({cells:[r.obra||"OFICINA CENTRAL",money(r.monto),(r.dest==="oficina"||!r.ob)?"Indirecto de oficina central":"Indirecto de campo"]})));
+  let body=secHTML("Concepto",tblHTML([{t:"No."},{t:"Descripción"},{t:"Unidad"},{t:"Cant.",c:"n"},{t:"P.U.",c:"n"},{t:"Importe",c:"n"}],lin))+secHTML("Reparto entre obras",rep);
+  if(!soloOC){body+=secHTML("Pago",tblHTML([{t:"Dato"},{t:"Valor"}],[["Estatus",o.estatus||""],["Autorizada",o.fechaAut?fmtD(o.fechaAut):"—"],["Pagada",o.fechaPago?fmtD(o.fechaPago):"—"],["Banco",o.banco||"—"],["Lote",o.lote||"—"],["Comprobante",o.comprobante?o.comprobante.nombre:"Falta (lo sube Contabilidad)"]].map(r=>({cells:r}))));
+    E.slots.forEach(i=>{const mp=gfArch(x,gfK("facturaPdf",i)),mx=gfArch(x,gfK("facturaXml",i)),c=(mx&&mx.cfdi)||{};
+      body+=secHTML("Factura"+(E.nf>1?" "+i:""),tblHTML([{t:"Dato"},{t:"Valor"}],[["UUID (folio fiscal)",c.uuid||"—"],["Serie y folio",[c.serie,c.folio].filter(Boolean).join(" ")||"—"],["Fecha",c.fecha?fmtD(c.fecha):"—"],["Emisor",[c.emisor,c.rfcEmisor].filter(Boolean).join(" · ")||"—"],["Total de la factura",c.total?money(c.total):"—"],["Archivo PDF",mp?mp.nombre+" · "+fmtD(mp.fecha):"Falta"],["Archivo XML",mx?mx.nombre+" · "+fmtD(mx.fecha):"Falta"]].map(r=>({cells:r}))));});
+    body+=secHTML("Hoja de control",tblHTML([{t:"Documento"},{t:"Estado"}],[["Orden de compra","✓"],["Comprobante de pago",E.it.pago?"✓":"Falta"],["Factura PDF",E.it.pdf?"✓":"Falta"],["Factura XML",E.it.xml?"✓":"Falta"],["Avance del expediente",Math.round(E.pct*100)+" %"]].map(r=>({cells:r}))));}
+  return repShell({titulo:soloOC?"ORDEN DE COMPRA · GASTO FIJO":"EXPEDIENTE DE MATERIALIZACIÓN · GASTO FIJO",sub:x.oc+" · "+(x.oc.startsWith("GIA")?"Industrial y administración":"Hotelería y administración"),
+    kv:[["Folio",x.oc],["Fecha",fmtD(o.fechaCaptura||"")],["Proveedor",o.proveedor||"—"],["Paga por",o.pagoPor==="ESTRATEGIA"?"Estrategia (comisión)":"Factura"],["Concepto",o.concepto||""]],
+    body,firmas:[["RH · GASTOS FIJOS","ELABORÓ"],[st.rep.reviso,"REVISÓ"],[st.rep.autorizo,"AUTORIZÓ"]],foot:soloOC?"":"Los archivos (factura PDF, XML y comprobante de pago) se descargan desde Materialización de gastos fijos con «Ver»."},logo);}};}
+/* ===== ¿Cuánto nos cuestan los gastos mensuales? (GHA / GIA + recurrentes de Compras) ===== */
+st.gfMes={mes:iso(new Date()).slice(0,7),rows:null,cargando:false,busca:null};
+async function cargarGFMes(){const sb=SB();if(!sb||st.gfMes.cargando)return;st.gfMes.cargando=true;const m=st.gfMes.mes,y=+m.slice(0,4),mm=+m.slice(5,7);
+  const desde=m+"-01",hasta=iso(new Date(y,mm,0));try{const r=await sb.rpc("gastos_mensuales",{p_desde:desde,p_hasta:hasta});st.gfMes.rows=r.error?[]:r.data||[];st.gfMes.err=r.error?r.error.message:"";}catch(x){st.gfMes.rows=[];st.gfMes.err=String(x.message||x);}
+  st.gfMes.cargando=false;renderGFMes();}
+function renderGFMes(){const box=$("#gf-mes-box");if(!box||!st.isAdmin)return;if(st.gfMes.rows===null){cargarGFMes();}box.innerHTML="";
+  const mi=el("input",{type:"month",value:st.gfMes.mes});mi.onchange=()=>{st.gfMes.mes=mi.value||st.gfMes.mes;st.gfMes.rows=null;renderGFMes();};
+  box.append(el("div",{class:"k-sec-head"},el("div",null,el("h3",{text:"🔁 ¿Cuánto nos cuestan los gastos mensuales?"}),el("p",{class:"hint",text:"Junta los gastos fijos con OC GHA / GIA y las OCs de Compras marcadas como «gasto mensual recurrente» (baños, andamios, contenedores…). Se cuenta por la fecha de pago, o la de captura si aún no se paga."})),
+    el("div",{class:"k-actions"},mi,el("button",{class:"btn ghost small",type:"button",text:"➕ Agregar OC de Compras",onclick:()=>{st.gfMes.busca=st.gfMes.busca?null:{q:"",res:[]};renderGFMes();}}))));
+  if(st.gfMes.busca){const B=st.gfMes.busca;const q=el("input",{placeholder:"Folio, proveedor u obra (ej. sanitarios)",value:B.q,style:"min-width:260px"});
+    const buscar=async()=>{B.q=q.value.trim();const sb=SB();if(!sb)return;const r=await sb.rpc("gf_buscar_ocs",{p_q:B.q});B.res=r.error?[]:r.data||[];renderGFMes();};q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();buscar();}};
+    const lst=el("tbody");(B.res||[]).forEach(x=>lst.append(el("tr",null,el("td",{class:"mono",text:x.folio}),el("td",{text:x.obra||""}),el("td",{text:x.proveedor||""}),el("td",{class:"num",text:x.monto!=null?money(x.monto):"—"}),el("td",{class:"sub",text:x.fecha?fmtD(String(x.fecha).slice(0,10)):""}),
+      el("td",null,x.recurrente?el("span",{class:"pill ok",text:"🔁 "+x.recurrente}):"",el("button",{class:"btn ghost small",type:"button",text:x.recurrente?"Quitar":"🔁 Marcar",onclick:async()=>{let t="";if(!x.recurrente){t=await window.casycoPedir("Tipo de gasto mensual de "+x.folio+" (ej. Renta de baños, Andamios, Contenedor)","Renta de baños");if(!t)return;}
+        const r=await SB().rpc("gf_marcar_recurrente",{p_folio:x.folio,p_tipo:t});if(r.error){toast(r.error.message);return;}x.recurrente=t||null;st.gfMes.rows=null;renderGFMes();}})))));
+    box.append(el("div",{class:"bar",style:"margin:6px 0"},q,el("button",{class:"btn small",type:"button",text:"Buscar",onclick:buscar})),B.res&&B.res.length?el("div",{class:"tscroll"},el("table",{class:"t"},el("thead",null,el("tr",null,...["Folio","Obra","Proveedor","Monto","Fecha",""].map(t=>el("th",{text:t})))),lst)):el("p",{class:"hint",text:B.q?"Sin resultados.":"Escribe y presiona Buscar."}));}
+  const rows=st.gfMes.rows;if(rows===null){box.append(el("p",{class:"hint",text:"Cargando…"}));return;}if(st.gfMes.err){box.append(el("p",{class:"err",text:"No se pudo cargar: "+st.gfMes.err+" (¿falta correr el SQL 42?)"}));return;}
+  const OF="OFICINA CENTRAL",obras=[...new Set(rows.map(r=>r.obra||OF))].sort((a,b)=>a===OF?1:b===OF?-1:a.localeCompare(b,"es"));
+  const G={};rows.forEach(r=>{const k=r.fuente+"|"+(r.fuente==="FIJO"?(r.concepto||"").replace(/ · (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) .*$/,""):r.tipo_gasto+"|"+(r.proveedor||""));
+    const g=G[k]=G[k]||{fuente:r.fuente,nom:r.fuente==="FIJO"?(r.concepto||"").replace(/ · (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) .*$/,""):r.tipo_gasto,prov:r.proveedor||"",folios:new Set(),por:{},tot:0};
+    g.folios.add(r.folio);const o=r.obra||OF;g.por[o]=r2((g.por[o]||0)+(Number(r.monto)||0));g.tot=r2(g.tot+(Number(r.monto)||0));});
+  const L=Object.values(G).sort((a,b)=>a.fuente.localeCompare(b.fuente)||b.tot-a.tot);const tF=L.filter(x=>x.fuente==="FIJO").reduce((a,x)=>a+x.tot,0),tC=L.filter(x=>x.fuente==="COMPRAS").reduce((a,x)=>a+x.tot,0);
+  const kb=el("div",{class:"qg"});globosKPI(kb,[["🏢","Gastos fijos GHA / GIA",money(tF),""],["🛒","Recurrentes de Compras",money(tC),""],["💰","Costo mensual total",money(tF+tC),"","fuerte"]]);box.append(kb);
+  if(!L.length){box.append(el("p",{class:"hint",text:"Sin gastos mensuales en este mes."}));return;}
+  const tb=el("tbody");L.forEach(g=>tb.append(el("tr",null,el("td",null,el("div",{class:"nm",text:(g.fuente==="FIJO"?"🏢 ":"🛒 ")+g.nom}),el("div",{class:"sub",text:g.prov})),el("td",null,el("span",{class:"pill "+(g.fuente==="FIJO"?"ok":"warn"),text:g.fuente==="FIJO"?"Gasto fijo":"Compras"})),
+    el("td",{class:"sub mono",text:[...g.folios].join(", ")}),...obras.map(o=>el("td",{class:"num",text:g.por[o]?money(g.por[o]):"—"})),el("td",{class:"num nm",text:money(g.tot)}))));
+  tb.append(el("tr",{class:"sumrow"},el("td",{text:"Total del mes"}),el("td"),el("td"),...obras.map(o=>el("td",{class:"num",text:money(L.reduce((a,g)=>a+(g.por[o]||0),0))})),el("td",{class:"num",text:money(tF+tC)})));
+  box.append(el("div",{class:"tscroll",style:"margin-top:8px"},el("table",{class:"t"},el("thead",null,el("tr",null,el("th",{text:"Gasto mensual"}),el("th",{text:"Quién lo paga"}),el("th",{text:"Folio"}),...obras.map(o=>el("th",{class:"num",text:o==="OFICINA CENTRAL"?"Of. central":o})),el("th",{class:"num",text:"Total mes"}))),tb)));}
 function repGF(ext){const mon=st.nom.monday,wk=iso(mon);return{titulo:"Gastos fijos de oficina central",file:"Gastos_fijos_"+(ext?"extendido":"corto")+"_sem"+isoWeek(mon)+"_"+wk,build:async logo=>{
   const rows=gfWeek(wk);await resolveNames([...new Set(rows.map(g=>g.por).filter(Boolean))]);const tot=rows.reduce((t,g)=>t+(Number(g.importe)||0),0);const I=indirectos(wk);
   const byC={};rows.forEach(g=>{const c=byC[g.categoria]=byC[g.categoria]||{n:0,imp:0,h:0};const v=Number(g.importe)||0;c.n++;c.imp+=v;c.h+=v*pctH(g)/100;});
@@ -2628,7 +2913,7 @@ function calcPagos(wk,divF){const N=calcNomina(wk);const pct=N.pct;let lines=[];
     lines.push({sec:"nom",key:"nom:"+o.ob,ob:o.ob,div:dv,label:"Nómina estrategia · "+sem(o.ob)+(o.via?" (incluye viáticos "+money(o.via)+")":""),monto:r2(o.est),partidas:o.via>0?{mo:r2(Math.max(0,o.est-o.via)),ofp:r2(Math.min(o.via,o.est))}:null,forma:(f=>OPTS_NOM.includes(f)?f:"est")(forma(wk,"nom:"+o.ob,autForma(wk,"nom:"+o.ob)||cuentaObra(o.ob))),opts:OPTS_NOM,pers:o.pers.size});});
   const partCaja=ob=>{const P={};Object.entries(st.auths).forEach(([id,a])=>{if(a.estado!=="autorizado"||a.semana!==wk||a.obraId!==ob)return;const it=st.gastos.find(g=>g.id===id)||{};const k=CC_PART[a.partida]?a.partida:CC_PART[it.partida]?it.partida:"ofp";P[k]=r2((P[k]||0)+(Number(a.importe)||0));});return P;};
   N.caja.forEach(c=>lines.push({sec:"caja",key:"caja:"+c.ob,ob:c.ob,div:obraDiv(c.ob),label:"Caja chica · "+obraLbl(c.ob),monto:r2(c.aut),n:c.n,partidas:partCaja(c.ob),forma:forma(wk,"caja:"+c.ob,"est"),opts:OPTS_TODAS}));
-  const byC={};gfWeek(wk).forEach(g=>{const v=Number(g.importe)||0,h=pctH(g)/100;[["hotel",v*h],["industrial",v*(1-h)]].forEach(([d,m])=>{if(m<=0)return;const k=g.categoria+"|"+d;const c=byC[k]=byC[k]||{cat:g.categoria,div:d,n:0,imp:0};c.n++;c.imp+=m;});});
+  const byC={};gfWeek(wk).filter(g=>!g.oc).forEach(g=>{const v=Number(g.importe)||0,h=pctH(g)/100;[["hotel",v*h],["industrial",v*(1-h)]].forEach(([d,m])=>{if(m<=0)return;const k=g.categoria+"|"+d;const c=byC[k]=byC[k]||{cat:g.categoria,div:d,n:0,imp:0};c.n++;c.imp+=m;});});
   Object.values(byC).sort((a,b)=>a.cat.localeCompare(b.cat,"es")||a.div.localeCompare(b.div)).forEach(c=>{const key="gf:"+c.cat+":"+c.div;lines.push({sec:"gf",key,cat:c.cat,div:c.div,label:"Gastos fijos · "+c.cat+" · "+divLbl(c.div),monto:r2(c.imp),n:c.n,forma:forma(wk,key,"est"),opts:OPTS_TODAS});});
   /* otros pagos de la semana (TAG, Silverado, reembolsos…): se capturan en Pagos › 5 */
   {const X=((st.pagos[wk]||{}).extras)||{};Object.entries(X).forEach(([id,x])=>{if(!x||!(Number(x.monto)>0))return;const key="otro:"+id;const pk=CC_PART[x.partida]?x.partida:x.ob?"ofp":"ofc";lines.push({sec:"gf",otro:true,key,cat:x.concepto||"Otro pago",div:x.div||(x.ob?obraDiv(x.ob):""),ob:x.ob||"",partidas:x.ob?{[pk]:r2(Number(x.monto))}:null,label:"Otro pago · "+(x.concepto||"")+(x.ob?" · "+obraLbl(x.ob):x.div?" · "+divLbl(x.div):""),monto:r2(Number(x.monto)),n:1,forma:forma(wk,key,x.forma||"est"),opts:OPTS_TODAS});});}
