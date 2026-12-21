@@ -2160,7 +2160,14 @@ window.__rolesApi = {
 let __arrancada = false;
 /* el menú agrupado navega con #sección (index.html#finanzas, #santander…) */
 const TABS_HASH = ['filtro', 'finanzas', 'semana', 'depositos', 'personal', 'santander', 'banorte', 'catalogos', 'captura'];
-function irHash() { const t = decodeURIComponent(location.hash.slice(1)); if (t === 'comprobaciones' && __inst) { if (__inst.state.tab !== 'filtro') __inst.setState({ tab: 'filtro', report: null }); let n = 0; const iv = setInterval(() => { const e = document.getElementById('comprobaciones'); if (e || ++n > 30) { clearInterval(iv); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 200); return; } if (__inst && TABS_HASH.indexOf(t) >= 0 && __inst.state.tab !== t) __inst.setState({ tab: t, report: null }); }
+function irHash() { const t = decodeURIComponent(location.hash.slice(1));
+  /* #oc=FOLIO (desde RH › Gastos fijos): abre el filtro justo donde está esa OC (por autorizar, liberar o por pagar) */
+  if (/^oc=/.test(t) && __inst) { const folio = t.slice(3).toUpperCase(); let n = 0; const iv = setInterval(() => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === folio);
+      if (r || ++n > 40) { clearInterval(iv); if (!r) { __inst.setState({ tab: 'filtro', report: null, flash: 'No encontré ' + folio + ' en el filtro.' }); return; } const b = __inst.bucket(r);
+        __inst.setState({ tab: 'filtro', report: null, buscar: folio, reviewer: String(r.division || '').toUpperCase() === 'INDUSTRIAL' ? 'JCE' : 'LMCM',
+          filtroVista: b === 'VALIDADO' ? 'liberar' : b === 'POR_PAGAR' ? 'pagar' : b === 'PAGADO' ? 'pagar' : 'autorizar',
+          flash: folio + (b === 'VALIDADO' ? ': está autorizada; márcala y dale «Liberar para pago». Después aparece en «Liberado · por pagar».' : b === 'POR_PAGAR' ? ': está en «Liberado · por pagar». Elige la cuenta y la fecha y regístrala como pagada con su comprobante.' : b === 'PAGADO' ? ': ya está pagada.' : ': está por autorizar.') }); } }, 250); return; }
+  if (t === 'comprobaciones' && __inst) { if (__inst.state.tab !== 'filtro') __inst.setState({ tab: 'filtro', report: null }); let n = 0; const iv = setInterval(() => { const e = document.getElementById('comprobaciones'); if (e || ++n > 30) { clearInterval(iv); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 200); return; } if (__inst && TABS_HASH.indexOf(t) >= 0 && __inst.state.tab !== t) __inst.setState({ tab: t, report: null }); }
 window.addEventListener('hashchange', irHash);
 async function arrancar(session) {
   loginEl.hidden = true; appEl.hidden = false;
