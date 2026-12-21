@@ -125,6 +125,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:var(--sunk)}
 html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible}
 
 #e-acc .auto{font-size:12.5px;color:#5B5F68;align-self:center;margin-left:6px}#e-acc .auto.ok{color:#1F6B3F;font-weight:700}#e-acc .auto.warn{color:#8A5A00}#e-acc .auto.bad{color:#B42318;font-weight:700}
+
+.provnuevo{display:block;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FDE8E6;color:#9F1D12;font-size:11.5px;font-weight:700;line-height:1.3}
 </style>
 <style id="pg">@page{size:letter portrait;margin:12mm}</style>
 </head>
@@ -232,7 +234,7 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
         <label class="f">No. requisición de la obra<input id="e-req" inputmode="numeric"></label>
         <label class="f">Solicita (residente)<select id="e-sol"></select></label>
         <label class="f">Comprador<select id="e-comp"></select></label>
-        <label class="f">Proveedor<select id="e-prov"></select></label>
+        <label class="f">Proveedor<select id="e-prov"></select><span id="e-provnuevo" class="provnuevo" hidden></span></label>
         <label class="f">Entrega<select id="e-ent"><option>EN OBRA</option><option>EN ALMACÉN</option></select></label>
         <label class="f">Prioridad<select id="e-pri"></select></label>
         <label class="f">Fecha requerida en obra<input id="e-freq" type="date"></label>
@@ -342,7 +344,7 @@ const PART_TIPO = { P: ["MATERIALES", "HERRAMIENTA Y EQUIPO", "SEGURIDAD E HIGIE
 const partidasDe = o => PART_TIPO[tipoDe(o)] || PART_TIPO.P;
 const PKEY = Object.fromEntries(PARTIDAS), COMPRADORES = ["FERNANDA", "JULIETA", "DULCE", "MANUEL"];
 /* Tipos de orden: cada uno con su consecutivo (SQL 14) */
-const TIPOS = { P: { n: "Compra general", ej: "P-0001", doc: "Orden de compra" }, SE: { n: "Solicitud por estrategia", ej: "SE-001", doc: "Solicitud por estrategia" }, SUB: { n: "Subcontrato / pago a contratista o proveedor", ej: "OC-GP42-001", doc: "Orden de compra · subcontrato" }, VEH: { n: "Vehículos (los genera Carla en su módulo)", ej: "VEH-001", doc: "Orden de compra · vehículos" } };
+const TIPOS = { P: { n: "Compra general", ej: "P-0001", doc: "Orden de compra" }, SE: { n: "Solicitud por estrategia", ej: "SE-001", doc: "Solicitud por estrategia" }, SUB: { n: "Subcontrato / pago a contratista o proveedor", ej: "OC-GP42-001", doc: "Orden de compra · subcontrato" }, VEH: { n: "Vehículos (los genera Karla en su módulo)", ej: "VEH-001", doc: "Orden de compra · vehículos" } };
 const tiposDe = rol => ["direccion", "contabilidad", "compras"].includes(rol) ? ["P", "SE", "SUB"] : [];
 const tipoDe = o => { if (o.veh) return "VEH"; const t = o.tipo === "OC" ? "P" : o.tipo; return t || (/^SE-/.test(o.folio) ? "SE" : /^OC-[A-Z]/.test(o.folio) && !/^OC-\d/.test(o.folio) ? "SUB" : "P"); };
 const conReq = o => tipoDe(o) === "P";   /* SE y subcontratos: sin número de requisición ni solicitud de cotización; seguimiento por obra */
@@ -427,7 +429,8 @@ const partidaDominante = o => Object.entries(porPartida(o)).sort((a, b) => b[1] 
 /* ---------- factura, expediente en Drive y recepción en obra (por OC) ---------- */
 const FACT = { PENDIENTE: ["Pedir al proveedor", "can"], SOLICITADA: ["Solicitada", "fil"], RECIBIDA: ["Recibida", "pag"], NO_APLICA: ["No aplica", ""] };
 const enFiltro = o => o.veh || o.estado === "FILTRO";
-const factDe = o => { const e = S.EXP[o.folio] || {}; return e.factura || (((f => f.pagoPor === "ESTRATEGIA" || Number(f.comision) > 0)(ocFiltro(o) || {})) ? "NO_APLICA" : "PENDIENTE"); };
+/* la factura y el XML se piden SIEMPRE (también en pagos por estrategia); «No aplica» solo si alguien lo marca a mano */
+const factDe = o => { const e = S.EXP[o.folio] || {}; return e.factura || "PENDIENTE"; };
 async function guardarExp(folio, patch) {
   const d = Object.assign({}, S.EXP[folio] || {}, patch, { actualizo: S.nombre || S.user.email }); delete d.tiempos; delete d.bitacora;
   const r = await sb.from("docs").upsert({ coleccion: "expediente", id: folio, data: d }); if (r.error) throw r.error;
@@ -441,8 +444,8 @@ function recDe(o) { if (o.veh || !enFiltro(o) || tipoDe(o) === "SE") return null
 /* Compras es responsable de cerrar la recepción de toda OC pagada (llegó, llegó una parte o no llegó) */
 const porConfirmar = o => { const r = recDe(o), f = ocFiltro(o) || {}; return !!r && !r[3] && !!f.fechaPago; };
 const sinLlegar = o => { const r = recDe(o), f = ocFiltro(o) || {}; return r && !r[3] && !f.fechaPago && ( ["VALIDADO", "AUTORIZADO"].includes(f.estatus)) && semaforo(o).lim <= masDias(hoy(), -2); };
-/* OCs de Vehículos (folio VEH, las genera Carla): no tienen orden en esta pantalla, se ven desde el filtro */
-const vehRows = () => Object.values(S.OCS).filter(x => x.origen === "VEHICULOS" || /^VEH-/.test(x.oc || "")).map(x => ({ folio: x.oc, tipo: "VEH", veh: true, fecha: x.fechaCaptura || "", estado: x.estatus === "CANCELADO" ? "CANCELADA" : "FILTRO", obra: x.obra || "", req: "", solicita: x.solicita || "CARLA", proveedor: x.proveedor || "", comprador: "CARLA", lineas: [], prioridad: "NORMAL", fechaFiltro: x.fechaCaptura || "" }));
+/* OCs de Vehículos (folio VEH, las genera Karla): no tienen orden en esta pantalla, se ven desde el filtro */
+const vehRows = () => Object.values(S.OCS).filter(x => x.origen === "VEHICULOS" || /^VEH-/.test(x.oc || "")).map(x => ({ folio: x.oc, tipo: "VEH", veh: true, fecha: x.fechaCaptura || "", estado: x.estatus === "CANCELADO" ? "CANCELADA" : "FILTRO", obra: x.obra || "", req: "", solicita: x.solicita || "KARLA", proveedor: x.proveedor || "", comprador: "KARLA", lineas: [], prioridad: "NORMAL", fechaFiltro: x.fechaCaptura || "" }));
 
 /* ---------- datos ---------- */
 async function cargar() {
@@ -785,26 +788,37 @@ const DOCS_EXP = [["cotizacion", "Cotización del proveedor"], ["facturaPdf", "F
 /* archivos del expediente de materialización (bucket privado «expedientes», SQL 19): los suben Compras, Contabilidad o Dirección */
 const EXP_ARCH = [["cotizacion", "Cotización del proveedor", ".pdf,.jpg,.jpeg,.png", "🧾"], ["facturaPdf", "Factura PDF", ".pdf", "📄"], ["facturaXml", "Factura XML (CFDI)", ".xml", "🗂️"]];
 const archDe = (folio, k) => ((S.EXP[folio] || {}).archivos || {})[k] || null;
+/* varias facturas por OC (anticipo y contraentrega, o pagos que caen en meses distintos): factura 1 = facturaPdf/facturaXml, la 2 = facturaPdf_2… */
+const nFactDe = o => Math.max(1, Number((S.EXP[o.folio] || {}).nFact) || 1);
+const kF = (base, i) => i <= 1 ? base : base + "_" + i;
+const baseK = k => String(k).replace(/_\d+$/, ""), numK = k => Number((String(k).match(/_(\d+)$/) || [0, 1])[1]);
+const parcN = (o, i) => tipoDe(o) === "SUB" && Array.isArray(o.parcialidades) && o.parcialidades.length > 1 ? o.parcialidades[i - 1] || null : null;
+const etqFact = (o, i) => { const p = parcN(o, i); return "Factura " + i + (p && p.concepto ? " · " + p.concepto : ""); };
+const factSlots = o => Array.from({ length: nFactDe(o) }, (_, j) => j + 1);
+const factFaltante = (o, base) => { const i = factSlots(o).find(i => !archDe(o.folio, kF(base, i))); return i ? kF(base, i) : null; };
 function leerCfdi(txt) { try { const x = new DOMParser().parseFromString(txt, "application/xml"), c = x.getElementsByTagNameNS("*", "Comprobante")[0]; if (!c) return null;
   const at = (el, k) => el ? (el.getAttribute(k) || "") : "", em = x.getElementsByTagNameNS("*", "Emisor")[0], re = x.getElementsByTagNameNS("*", "Receptor")[0], tf = x.getElementsByTagNameNS("*", "TimbreFiscalDigital")[0];
   return { uuid: at(tf, "UUID"), total: Number(at(c, "Total")) || 0, subtotal: Number(at(c, "SubTotal")) || 0, fecha: at(c, "Fecha").slice(0, 10), serie: at(c, "Serie"), folio: at(c, "Folio"), rfcEmisor: at(em, "Rfc"), emisor: at(em, "Nombre"), rfcReceptor: at(re, "Rfc") }; } catch (e) { return null; } }
 function elegirArchivo(accept) { return new Promise(res => { const i = h("input", { type: "file", accept }); i.addEventListener("change", () => res(i.files[0] || null)); i.click(); }); }
 async function subirArchExp(o, k, fPre) {
-  const def = EXP_ARCH.find(x => x[0] === k); const f = fPre || await elegirArchivo(def[2]); if (!f) return;
+  const bk = baseK(k), nk = numK(k), def0 = EXP_ARCH.find(x => x[0] === bk), def = [k, def0[1] + (nFactDe(o) > 1 && bk !== "cotizacion" ? " (" + etqFact(o, nk) + ")" : ""), def0[2], def0[3]];
+  const f = fPre || await elegirArchivo(def[2]); if (!f) return;
   const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || ""; if (!def[2].split(",").includes("." + ext)) return emsg(def[1] + ": el archivo debe ser " + def[2].replace(/\./g, "").toUpperCase() + ".", "bad");
   if (f.size > 10 * 1048576) return emsg("El archivo pesa " + (f.size / 1048576).toFixed(1) + " MB; el máximo es 10 MB.", "bad");
   const tipo = ext === "pdf" ? "application/pdf" : ext === "xml" ? "text/xml" : ext === "png" ? "image/png" : "image/jpeg";
-  let cfdi = null; if (k === "facturaXml") { cfdi = leerCfdi(await f.text()); if (!cfdi) return emsg("El XML no parece una factura (CFDI). Revisa que sea el XML que mandó el proveedor.", "bad"); }
+  let cfdi = null; if (bk === "facturaXml") { cfdi = leerCfdi(await f.text()); if (!cfdi) return emsg("El XML no parece una factura (CFDI). Revisa que sea el XML que mandó el proveedor.", "bad"); }
   emsg("Subiendo " + f.name + "…", "ok");
   const path = o.folio.replace(/[^A-Za-z0-9-]/g, "_") + "/" + k + "-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + ext;
   const r = await sb.storage.from("expedientes").upload(path, f, { contentType: tipo, upsert: false });
   if (r.error) return emsg(/bucket|not found/i.test(r.error.message || "") ? "Falta correr el SQL 19 en Supabase (bucket de expedientes)." : r.error.message, "bad");
   const e = S.EXP[o.folio] || {}, meta = Object.assign({ path, nombre: f.name, tipo, tam: f.size, fecha: hoy(), por: S.nombre || S.user.email }, cfdi ? { cfdi } : {});
   const patch = { archivos: Object.assign({}, e.archivos || {}, { [k]: meta }), docs: Object.assign({}, e.docs || {}, { [k]: true }) };
-  if (k === "facturaPdf" || k === "facturaXml") { patch.factura = "RECIBIDA"; patch.facturaFecha = e.facturaFecha && e.factura === "RECIBIDA" ? e.facturaFecha : hoy(); }
+  if (bk === "facturaPdf" || bk === "facturaXml") { patch.factura = "RECIBIDA"; patch.facturaFecha = e.facturaFecha && e.factura === "RECIBIDA" ? e.facturaFecha : hoy(); }
   await guardarExp(o.folio, patch);
   const fo = ocFiltro(o) || {}; let av = "";
-  if (cfdi && fo.monto && Math.abs(cfdi.total - Number(fo.monto)) > Math.max(1, Number(fo.monto) * 0.01)) av = " ⚠ La factura es por " + M(cfdi.total) + " y la OC por " + M(fo.monto) + ".";
+  const pz = parcN(o, nk), pm = nFactDe(o) > 1 ? (pz && Array.isArray(fo.parcialidades) && fo.parcialidades[nk - 1] ? Number(fo.parcialidades[nk - 1].monto) : 0) : Number(fo.monto);
+  if (cfdi && pm && Math.abs(cfdi.total - pm) > Math.max(1, pm * 0.01)) av = " ⚠ La factura es por " + M(cfdi.total) + " y " + (nFactDe(o) > 1 ? "ese pago es por " : "la OC por ") + M(pm) + ".";
+  if (cfdi && nFactDe(o) > 1) { const tot = factSlots(o).reduce((t, i) => t + Number(((i === nk ? { cfdi } : archDe(o.folio, kF("facturaXml", i))) || {}).cfdi?.total || 0), 0); if (fo.monto && tot > Number(fo.monto) + 1) av += " ⚠ Las facturas suman " + M(tot) + " y la OC es por " + M(fo.monto) + "."; }
   if (cfdi && cfdi.rfcEmisor && (S.PROVD[o.proveedor] || {}).rfc && U(cfdi.rfcEmisor) !== U(S.PROVD[o.proveedor].rfc)) av += " ⚠ El RFC del emisor (" + cfdi.rfcEmisor + ") no es el del proveedor en el catálogo.";
   if (S.vista === "ed") pintarEditor(); if (S.vista === "mat") listaMat(); emsg(def[1] + " de " + o.folio + " guardada." + av, av ? "warn" : "ok");
 }
@@ -821,12 +835,18 @@ async function pedirFactura(o) {
 }
 function filaArchivos(o) {
   const puede = puedeCapturar(), na = factDe(o) === "NO_APLICA";
-  return h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0" }, ...EXP_ARCH.map(([k, t, acc, ic]) => { const m = archDe(o.folio, k), noAplica = na && k !== "cotizacion";
+  const nf = nFactDe(o), slots = [EXP_ARCH[0]].concat(...factSlots(o).map(i => [1, 2].map(j => { const d = EXP_ARCH[j]; return [kF(d[0], i), d[1] + (nf > 1 ? " · " + etqFact(o, i) : ""), d[2], d[3]]; })));
+  const ultVacia = nf > 1 && !archDe(o.folio, kF("facturaPdf", nf)) && !archDe(o.folio, kF("facturaXml", nf));
+  const masF = puede ? h("div", { style: "grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+    h("button", { type: "button", class: "btn light sm", title: "Cuando el pago se divide (anticipo y contraentrega) o cae en otro mes y el proveedor manda otra factura", onclick: () => guardarExp(o.folio, { nFact: nf + 1 }).then(() => { pintarEditor(); emsg("Se agregó la factura " + (nf + 1) + " a " + o.folio + ".", "ok"); }).catch(er => emsg(er.message || String(er), "bad")) }, "➕ Agregar otra factura (anticipo / contraentrega / otro mes)"),
+    ultVacia ? h("button", { type: "button", class: "btn light sm", onclick: () => guardarExp(o.folio, { nFact: nf - 1 }).then(() => pintarEditor()).catch(er => emsg(er.message || String(er), "bad")) }, "Quitar la factura " + nf + " (vacía)") : null,
+    nf > 1 ? h("span", { style: "font-size:12px;color:var(--muted)", text: nf + " facturas en esta OC" }) : null) : null;
+  return h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0" }, ...slots.map(([k, t, acc, ic]) => { const m = archDe(o.folio, k), noAplica = na && k !== "cotizacion" && !m;
     return h("div", { style: "border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:" + (m ? "var(--ok-soft)" : noAplica ? "#F3F3F2" : "#fff") },
       h("div", { style: "font-weight:700;font-size:13px", text: ic + " " + t }),
-      h("div", { style: "font-size:12px;color:var(--muted);margin:2px 0 6px", text: m ? "«" + m.nombre + "» · " + fmtD(m.fecha) + " · " + (m.por || "") + (m.cfdi && m.cfdi.uuid ? " · UUID " + m.cfdi.uuid.slice(0, 8) + "… · " + M(m.cfdi.total) : "") : noAplica ? "No aplica (pago por estrategia)" : "Falta" }),
+      h("div", { style: "font-size:12px;color:var(--muted);margin:2px 0 6px", text: m ? "«" + m.nombre + "» · " + fmtD(m.fecha) + " · " + (m.por || "") + (m.cfdi && m.cfdi.uuid ? " · UUID " + m.cfdi.uuid.slice(0, 8) + "… · " + M(m.cfdi.total) : "") : noAplica ? "Marcada «No aplica» · si llega, súbela" : "Falta" }),
       h("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, m ? h("button", { type: "button", class: "btn light sm", onclick: () => verArch(m) }, "Ver") : null,
-        puede && !noAplica ? h("button", { type: "button", class: "btn sm" + (m ? " light" : ""), onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, m ? "Reemplazar" : "Subir") : null)); }));
+        puede ? h("button", { type: "button", class: "btn sm" + (m || noAplica ? " light" : ""), onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, m ? "Reemplazar" : "Subir") : null)); }), masF);
 }
 function pintarExp(o) {
   const box = $("#e-exp"); if (!enFiltro(o) || o.estado === "CANCELADA") { box.hidden = true; return; } box.hidden = false;
@@ -856,7 +876,7 @@ function pintarExp(o) {
       Array.isArray(f.parcialidades) && f.parcialidades.length > 1 ? h("div", { style: "font-size:13px;width:100%" }, ...f.parcialidades.map((p, i) => h("div", {}, "💳 Pago " + (i + 1) + "/" + f.parcialidades.length + " · " + (p.concepto || "") + " " + n(p.pct) + "% · " + M(p.monto) + " · " + (p.fechaPago ? "pagado " + fmtD(p.fechaPago) + (p.banco ? " · " + p.banco : "") : p.fechaLib ? "liberado " + fmtD(p.fechaLib) : "pendiente"), p.comprobante ? h("button", { type: "button", class: "btn light sm", style: "margin-left:8px", onclick: () => CyPago.abrir(sb, p.comprobante).catch(er => emsg(er.message, "bad")) }, "🧾 comprobante") : null))) : null,
       h("span", { style: "font-size:13px", text: f.fechaPago ? "Pago: " + fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (comp ? " · comprobante «" + comp.nombre + "» (" + Math.round((comp.tam || 0) / 1024) + " KB) subido " + fmtD(comp.fecha) : " · sin comprobante todavía") : "Pago: pendiente (el comprobante lo sube Contabilidad al registrar el pago)" }), bComp),
     h("b", { style: "display:block;margin-top:6px", text: "Documentos (se guardan en la plataforma)" }), filaArchivos(o),
-    h("div", {}, puede && factDe(o) !== "NO_APLICA" && !archDe(o.folio, "facturaPdf") ? h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px" }, h("button", { type: "button", class: "btn light sm", onclick: () => pedirFactura(o) }, "📧 Pedir factura al proveedor"),
+    h("div", {}, puede && factDe(o) !== "NO_APLICA" && factFaltante(o, "facturaPdf") ? h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px" }, h("button", { type: "button", class: "btn light sm", onclick: () => pedirFactura(o) }, "📧 Pedir factura al proveedor"),
       h("span", { style: "font-size:12px;color:var(--muted)", text: (S.EXP[o.folio] || {}).factura === "SOLICITADA" ? "Solicitada el " + fmtD((S.EXP[o.folio] || {}).facturaFecha) + " · al subir el PDF o XML queda «Recibida»." : "Abre tu correo con la solicitud lista y la marca como «Solicitada»." })) : null),
     h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0" }, h("label", { class: "f" }, "Factura", sel), h("label", { class: "f", style: "flex:1;min-width:260px" }, "Carpeta en Drive (cotización, factura, pago)", h("div", { style: "display:flex;gap:6px" }, liga, e.drive ? h("a", { class: "btn light sm", href: e.drive, target: "_blank", rel: "noopener" }, "Abrir") : null))),
     h("div", { style: "display:flex;gap:14px;flex-wrap:wrap;font-size:13px" }, h("span", { style: "color:var(--muted)", text: "Ya están en Drive:" }), ...chks.map(([k, c, t]) => h("label", { style: "display:flex;gap:5px;align-items:center" }, c, t))),
@@ -914,9 +934,9 @@ async function hojasArchivo(o, titulo, m, getBlob, nota) {
       h("img", { src, alt: titulo, style: "display:block;max-width:100%;max-height:6.5in;margin:8px auto;border:1px solid #ccc" })));
   } catch (e) { return [h("div", { class: "doc land" }, cabEmpresa(), h("h2", { text: titulo + " · " + o.folio }), h("p", { text: "No se pudo anexar «" + (m.nombre || "") + "» (" + (e.message || e) + "). Descárgalo desde la OC." }))]; }
 }
-function hojaXml(o, m) {
+function hojaXml(o, m, etq) {
   if (!m) return []; const c = m.cfdi || {}, f = ocFiltro(o) || {}, fila = (k, v) => h("tr", {}, h("td", { style: "width:34%;font-weight:700", text: k }), h("td", { text: v || "—" }));
-  return [h("div", { class: "doc land", style: "padding-bottom:40px" }, cabEmpresa(), h("h2", { text: "Factura (CFDI) · " + o.folio }),
+  return [h("div", { class: "doc land", style: "padding-bottom:40px" }, cabEmpresa(), h("h2", { text: (etq ? etq + " (CFDI)" : "Factura (CFDI)") + " · " + o.folio }),
     h("div", { class: "tb" }, h("table", {}, h("tbody", {}, fila("UUID (folio fiscal)", c.uuid), fila("Serie y folio", [c.serie, c.folio].filter(Boolean).join(" ")), fila("Fecha", c.fecha ? fmtD(c.fecha) : ""), fila("Emisor", [c.emisor, c.rfcEmisor].filter(Boolean).join(" · ")),
       fila("Receptor (RFC)", c.rfcReceptor), fila("Subtotal", c.subtotal ? M(c.subtotal) : ""), fila("Total de la factura", c.total ? M(c.total) : ""), fila("Total de la OC", f.monto ? M(f.monto) : ""),
       fila("Archivo XML", m.nombre + " · subido " + fmtD(m.fecha) + " · " + (m.por || ""))))), ...pie())];
@@ -942,7 +962,7 @@ async function docsExpediente(o) {
   const rq = o.reqId ? reqDe(o.reqId) : null, f = ocFiltro(o), cm = o.comparativo ? cmpDe(o.comparativo) : null;
   return [].concat(rq ? [CyReqForm.docReq(rq)] : [], conReq(o) ? [docOC(o, true)] : [], cm ? [docCmp(cm, true)] : [],
     await hojasArchivo(o, "Cotización del proveedor", archDe(o.folio, "cotizacion"), blobArch, (o.proveedor || "") + " · "), [docOC(o)], await hojasPago(o, f),
-    await hojasArchivo(o, "Factura", archDe(o.folio, "facturaPdf"), blobArch, (o.proveedor || "") + " · "), hojaXml(o, archDe(o.folio, "facturaXml")), [docControl(o)], docChat(o, await chatDe(o.folio)));
+    ...(await Promise.all(factSlots(o).map(async i => [].concat(await hojasArchivo(o, nFactDe(o) > 1 ? etqFact(o, i) : "Factura", archDe(o.folio, kF("facturaPdf", i)), blobArch, (o.proveedor || "") + " · "), hojaXml(o, archDe(o.folio, kF("facturaXml", i)), nFactDe(o) > 1 ? etqFact(o, i) : ""))))), [docControl(o)], docChat(o, await chatDe(o.folio)));
 }
 async function imprimirExpediente(o, desdeLista) {
   if (!desdeLista) o = leerForm();
@@ -953,8 +973,8 @@ async function imprimirExpediente(o, desdeLista) {
 /* ---------- Materialización: qué tiene y qué le falta al expediente de cada OC ---------- */
 const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 function estadoMat(o) {
-  const f = ocFiltro(o) || {}, est = tipoDe(o) === "SE" || factDe(o) === "NO_APLICA", ok = (b, na) => na ? null : !!b;
-  const it = { req: ok(o.reqId, !conReq(o)), cot: ok(archDe(o.folio, "cotizacion") || o.comparativo, tipoDe(o) === "SE"), oc: true, pago: !!(f.fechaPago && f.comprobante), facPdf: ok(archDe(o.folio, "facturaPdf"), est), facXml: ok(archDe(o.folio, "facturaXml"), est) };
+  const f = ocFiltro(o) || {}, est = factDe(o) === "NO_APLICA", ok = (b, na) => b ? true : na ? null : false;
+  const it = { req: ok(o.reqId, !conReq(o)), cot: ok(archDe(o.folio, "cotizacion") || o.comparativo, tipoDe(o) === "SE"), oc: true, pago: !!(f.fechaPago && f.comprobante), facPdf: ok(!factFaltante(o, "facturaPdf"), est), facXml: ok(!factFaltante(o, "facturaXml"), est) };
   const ap = Object.values(it).filter(v => v !== null), n = ap.filter(Boolean).length;
   return { it, n, tot: ap.length, pct: ap.length ? n / ap.length : 1, completo: n === ap.length, f };
 }
@@ -976,7 +996,7 @@ function listaMat() {
     ["🧾", "Sin factura", String(sinF), "PDF o XML pendiente"], ["💳", "Sin comprobante de pago", String(sinP), "lo sube Contabilidad"]].map(([i, t, v, d]) => h("div", {}, h("span", { text: i + " " + t }), h("b", { text: v }), h("i", { text: d }))));
   const doc = (ic, t, v, tip, k, o) => h("div", { class: "mdoc " + (v === null ? "na" : v ? "ok" : "no"), title: tip || "" },
     h("span", { text: ic + " " + t + (v === null ? " · n/a" : v ? " ✓" : "") }),
-    v === false && k && puedeCapturar() ? h("button", { type: "button", onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, "Subir") : v === false ? h("span", { text: "falta" }) : null);
+    v !== true && k && puedeCapturar() ? h("button", { type: "button", onclick: () => subirArchExp(o, k).catch(er => emsg(er.message || String(er), "bad")) }, "Subir") : v === false ? h("span", { text: "falta" }) : null);
   $("#mat-tb").replaceChildren(...(L.length ? L.map(x => { const o = x.o, f = x.f, pc = Math.round(x.pct * 100);
     return h("div", { class: "matc" },
       h("div", { class: "fo" }, h("a", { href: "#", onclick: ev => { ev.preventDefault(); abrir(o.folio); } }, o.folio), h("small", { text: TIPOS[tipoDe(o)].n }),
@@ -985,7 +1005,8 @@ function listaMat() {
       h("div", { class: "mdocs" },
         doc("📋", "Requisición", x.it.req, o.reqId || ""), doc("📄", "Cotización", x.it.cot, archDe(o.folio, "cotizacion") ? "archivo del proveedor" : o.comparativo || "", "cotizacion", o),
         doc("🧾", "Orden de compra", true), doc("💳", "Pago", x.it.pago, f.fechaPago ? "falta el comprobante (lo sube Contabilidad)" : "sin pagar"),
-        doc("📑", "Factura PDF", x.it.facPdf, "", "facturaPdf", o), doc("🔣", "XML", x.it.facXml, "", "facturaXml", o)),
+        ...(nf => { const cnt = b => nf > 1 ? " " + factSlots(o).filter(i => archDe(o.folio, kF(b, i))).length + "/" + nf : "";
+          return [doc("📑", "Factura PDF" + cnt("facturaPdf"), x.it.facPdf, "", factFaltante(o, "facturaPdf") || "facturaPdf", o), doc("🔣", "XML" + cnt("facturaXml"), x.it.facXml, "", factFaltante(o, "facturaXml") || "facturaXml", o)]; })(nFactDe(o))),
       h("div", { class: "mfin" }, h("div", { class: "pc" }, h("span", { text: "Expediente" }), h("b", { text: pc + " %" })), h("div", { class: "mbar" }, h("i", { style: "width:" + pc + "%;background:" + (pc >= 100 ? "#2E7D32" : pc >= 50 ? "#C27C0E" : "#B3261E") })),
         h("div", { class: "ac" }, x.it.facPdf === false && puedeCapturar() ? h("button", { type: "button", class: "btn light sm", title: "Pedir factura al proveedor", onclick: () => pedirFactura(o) }, "📧 Pedir factura") : null,
           h("button", { type: "button", class: "btn sm", onclick: () => imprimirExpediente(o, true).catch(er => emsg(er.message || String(er), "bad")) }, "📄 Expediente")))); })
@@ -1147,7 +1168,7 @@ function docCmp(c, compacto) {
 function abrir(folio, aviso, tipo) {
   if (AUTO.sucio) autoFlush();
   const o = S.ORD.find(x => x.folio === folio); if (!o) return; AUTO.en = ""; AUTO.sucio = false;
-  S.ed = JSON.parse(JSON.stringify(o)); vista("ed"); pintarEditor();
+  S.ed = JSON.parse(JSON.stringify(o)); S.corr = ""; vista("ed"); pintarEditor();
   if (aviso) emsg(aviso, tipo || "ok");
 }
 function emsgSi(t) { const m = $("#e-msg"); if (m.hidden) emsg(t, "warn"); }
@@ -1206,7 +1227,7 @@ function pintarSem() {
   $("#e-sem").replaceChildren(semEl(o), h("span", { text: "Prioridad " + s.p.k + " · pedida el " + fmtD(s.ini) + " · entrega en obra a más tardar el " + fmtD(s.lim) + (o.fechaReq ? " (fecha requerida)" : " (plazo de la prioridad)") }));
 }
 function pintarEditor() {
-  const o = S.ed, ed = editable(o), e = estadoDe(o);
+  const o = S.ed, ed = editable(o), e = estadoDe(o), cx = S.corr === o.folio && !ed;
   $("#e-folio").textContent = o.folio;
   $("#e-tipo").textContent = TIPOS[tipoDe(o)].n.toUpperCase();
   $("#e-req").closest("label").hidden = !conReq(o);
@@ -1230,9 +1251,13 @@ function pintarEditor() {
   opt($("#e-comp"), [{ v: "", t: "— elige —" }].concat(COMPRADORES), o.comprador);
   const provOpts = actual => [...(actual && !S.PROV.includes(actual) ? [{ v: actual, t: actual + " (no está en catálogo)" }] : []), ...S.PROV.map(p => ({ v: p, t: p }))];
   opt($("#e-prov"), [{ v: "", t: S.PROV.length ? "— elige del catálogo —" : "— no hay proveedores dados de alta —" }].concat(provOpts(o.proveedor)), o.proveedor);
+  { const pv = o.proveedor, nm = $("#e-provnuevo"), np = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const pagado = pv && Object.values(S.OCS || {}).some(x => x.fechaPago && np(x.proveedor) === np(pv));
+    nm.hidden = !pv || pagado; nm.textContent = "🆕 Proveedor nuevo: nunca se le ha pagado. Dirección tiene que darlo de alta en el banco (30–60 min): manda su CLABE y carátula del estado de cuenta desde ya."; }
   opt($("#e-pri"), PRIORIDADES.map(p => ({ v: p.k, t: ["🟢", "🟡", "🟠", "🔴"][p.c] + " " + p.k })), priDe(o.prioridad).k);
   const set = (id, v) => { const el = $(id); if (v !== undefined) el.value = v ?? ""; el.disabled = !ed; };
   set("#e-obra"); set("#e-sol"); set("#e-comp"); set("#e-pri"); set("#e-req", o.req); set("#e-prov"); set("#e-freq", o.fechaReq); set("#e-ent", entNorm(o.entrega)); set("#e-cond", o.condiciones || "CONTADO"); set("#e-iva", impVal(o)); set("#e-notas", o.notas);
+  if (cx) $("#e-notas").disabled = false;
   $("#e-add").hidden = !ed; $("#e-leer").hidden = !ed || !C.leerCotizacion || o.veh;
   pintarDir(o); pintarParc(o);
   if (o.estado === "FILTRO" && ed && !porCorregir(o)) emsgSi("Esta OC está en el filtro «por autorizar»: todavía la puedes cambiar. Al dar «Guardar cambios en el filtro», Dirección verá qué cambió.");
@@ -1248,8 +1273,8 @@ function pintarEditor() {
     if (ps.length) out.push(h("span", { text: "Ya existe:" }), ...ps.map(c => h("button", { type: "button", onclick: () => { l.desc = c.desc; l.unidad = c.unidad || l.unidad; leerForm(); pintarEditor(); } }, c.desc + " · " + c.unidad + (c.pu ? " · última " : " · ") + precioTxt(c))));
     cont.replaceChildren(...out); };
   $("#e-lin").replaceChildren(...o.lineas.map((l, i) => {
-    const inp = (k, cls, extra) => { const el = h("input", Object.assign({ value: l[k] ?? "", class: cls || "", "aria-label": k }, extra || {})); el.disabled = !ed; el.addEventListener("input", () => { l[k] = el.value; if (k === "cant" || k === "pu") pintarTot(i); }); return el; };
-    const sel = (k, arr) => { const el = h("select", { "aria-label": k }, ...[...new Set(arr.concat(l[k] && !arr.includes(l[k]) ? [l[k]] : []))].map(x => h("option", { value: x, text: x }))); el.value = l[k] || arr[0]; el.disabled = !ed; el.addEventListener("change", () => { l[k] = el.value; }); return el; };
+    const inp = (k, cls, extra) => { const el = h("input", Object.assign({ value: l[k] ?? "", class: cls || "", "aria-label": k }, extra || {})); el.disabled = !ed && !(cx && ["desc", "obs"].includes(k)); el.addEventListener("input", () => { l[k] = el.value; if (k === "cant" || k === "pu") pintarTot(i); }); return el; };
+    const sel = (k, arr) => { const el = h("select", { "aria-label": k }, ...[...new Set(arr.concat(l[k] && !arr.includes(l[k]) ? [l[k]] : []))].map(x => h("option", { value: x, text: x }))); el.value = l[k] || arr[0]; el.disabled = !ed && !(cx && k === "unidad"); el.addEventListener("change", () => { l[k] = el.value; }); return el; };
     const dIn = inp("desc", "", { list: "dl-prod", autocomplete: "off" }), sug = h("div", { class: "sug" }); pista(l, sug); dIn.addEventListener("input", () => pista(l, sug));
     const puIn = inp("pu", "n", { inputmode: "decimal", placeholder: "0.00" }); puIn.addEventListener("input", () => pista(l, sug));
     const pvIn = h("select", { "aria-label": "prov" }, h("option", { value: "", text: o.proveedor ? "El de la OC (" + o.proveedor + ")" : "El de la OC" }), ...provOpts(l.prov).map(x => h("option", { value: x.v, text: x.t })));
@@ -1271,6 +1296,12 @@ function pintarEditor() {
   if (puedeCapturar() && pendGrupo > 1) A.push(h("button", { type: "button", class: "btn ok", onclick: enviarGrupo, title: "Manda al filtro todas las OCs de esta requisición que estén completas" }, "Enviar las " + pendGrupo + " de la requisición al filtro"));
   if (ed && o.estado === "FILTRO") A.push(h("button", { type: "button", class: "btn ok", onclick: () => accion("filtro"), title: "Actualiza la OC en el filtro; Dirección ve qué cambió" }, porCorregir(o) ? "Mandar corrección al filtro" : "Guardar cambios en el filtro"));
   if (puedeCapturar() && tiposDe(S.rol).includes(tipoDe(o)) && (o.estado === "BORRADOR" || o.estado === "COTIZACION")) A.push(h("button", { type: "button", class: "btn bad", onclick: () => accion("cancelar") }, "Cancelar OC"));
+  /* corrección especial: solo el dueño, con la OC ya autorizada o pagada; cambia textos (concepto, unidad, aclaraciones, notas), nunca cantidades ni precios */
+  if (S.corrEsp && !ed && o.estado === "FILTRO" && e.k !== "CANCELADA") {
+    if (!cx) A.push(h("button", { type: "button", class: "btn light", title: "Solo Manuel: corrige el concepto de una OC ya autorizada o pagada sin mover montos, pagos ni partidas", onclick: () => { S.corr = o.folio; pintarEditor(); emsg("🔐 Corrección especial: puedes cambiar concepto, unidad, aclaraciones y notas. Cantidades, precios, proveedor y obra no se mueven.", "ok"); } }, "🔐 Corrección especial"));
+    else A.push(h("button", { type: "button", class: "btn ok", onclick: () => guardarCorreccion().catch(er => emsg("No se pudo guardar la corrección: " + (er.message || er), "bad")) }, "💾 Guardar corrección"),
+      h("button", { type: "button", class: "btn light", onclick: () => abrir(o.folio, "Corrección cancelada; no se cambió nada.") }, "Cancelar corrección"));
+  }
   $("#e-acc").replaceChildren(...A, ...(ed && ["BORRADOR", "COTIZACION"].includes(o.estado) ? [h("span", { id: "e-auto", class: "auto" })] : []));
   if (ed && ["BORRADOR", "COTIZACION"].includes(o.estado)) autoPinta();
   const cg = (ocFiltro(o) || {}).corregir;
@@ -1284,6 +1315,34 @@ function pintarTot(i) {
   pintarCot();
   pintarParcMontos();
   $("#e-tot").replaceChildren(h("span", { text: "Subtotal" }), h("b", { text: M(t.sub) }), h("span", { text: t.lbl }), h("b", { text: M(t.iva) }), h("span", { class: "g", text: "Total" }), h("b", { class: "g", text: M(t.total) }));
+}
+async function guardarCorreccion() {
+  const o = S.ed, antes = S.ORD.find(x => x.folio === o.folio); if (!antes || S.corr !== o.folio || !S.corrEsp) return;
+  o.notas = $("#e-notas").value.trim();
+  o.lineas.forEach(l => { l.desc = String(l.desc || "").trim().toUpperCase(); l.obs = String(l.obs || "").trim(); });
+  const dif = [];
+  o.lineas.forEach((l, i) => { const a = antes.lineas[i] || {};
+    if (n(l.cant) !== n(a.cant) || n(l.pu) !== n(a.pu)) throw new Error("La corrección especial no cambia cantidades ni precios.");
+    if (l.desc !== String(a.desc || "")) dif.push("Renglón " + (i + 1) + ": «" + (a.desc || "") + "» → «" + l.desc + "»");
+    if ((l.unidad || "") !== (a.unidad || "")) dif.push("Renglón " + (i + 1) + " unidad: " + (a.unidad || "—") + " → " + (l.unidad || "—"));
+    if ((l.obs || "") !== (a.obs || "")) dif.push("Renglón " + (i + 1) + " aclaración: «" + (l.obs || "") + "»"); });
+  if ((o.notas || "") !== (antes.notas || "")) dif.push("Notas corregidas");
+  if (!dif.length) { emsg("No cambiaste nada.", "bad"); return; }
+  if (!confirm("¿Guardar la corrección especial de " + o.folio + "?\n\n" + dif.join("\n") + "\n\nMontos, pagos y partidas no cambian.")) return;
+  const quien = S.nombre || S.user.email, ts = new Date().toISOString();
+  const nuevo = Object.assign(JSON.parse(JSON.stringify(antes)), { lineas: antes.lineas.map((a, i) => Object.assign({}, a, { desc: o.lineas[i].desc, unidad: o.lineas[i].unidad, obs: o.lineas[i].obs })), notas: o.notas });
+  nuevo.bitacora = (antes.bitacora || []).concat([{ ts, por: quien, accion: "🔐 Corrección especial (después de autorizar/pagar): " + dif.join(" · ") }]);
+  await guardar(nuevo);
+  /* en el filtro solo se actualiza el texto del resumen y queda registrado el cambio; el dinero no se toca */
+  const f = ocFiltro(nuevo);
+  if (f) { const resumen = nuevo.lineas.slice(0, 3).map(l => N2.format(l.cant) + " " + l.unidad + " " + l.desc).join(", ") + (nuevo.lineas.length > 3 ? " y " + (nuevo.lineas.length - 3) + " más" : "");
+    const viejo = antes.lineas.slice(0, 3).map(l => N2.format(l.cant) + " " + l.unidad + " " + l.desc).join(", ") + (antes.lineas.length > 3 ? " y " + (antes.lineas.length - 3) + " más" : "");
+    const nv = Object.assign({}, f, { notas: String(f.notas || "").includes(viejo) ? String(f.notas).replace(viejo, resumen) : f.notas,
+      editada: (Array.isArray(f.editada) ? f.editada : []).concat([{ fecha: hoy(), hora: new Date().toTimeString().slice(0, 5), por: quien, cambios: "Corrección especial: " + dif.join(" · ") }]) });
+    delete nv.tiempos; delete nv.bitacora;
+    const r = await sb.from("docs").upsert({ coleccion: "ocs", id: nuevo.folio, data: nv }); if (r.error) throw r.error;
+    S.OCS[nuevo.folio] = Object.assign(f, { notas: nv.notas, editada: nv.editada }); await refrescar("ocs", nuevo.folio).catch(() => {}); }
+  abrir(nuevo.folio, "✅ Corrección guardada en " + nuevo.folio + ". Montos, pagos y partidas quedaron igual; el cambio queda en la bitácora.");
 }
 function leerForm(filtrar) {
   const o = S.ed, g = id => $(id).value.trim();
@@ -1653,10 +1712,13 @@ function docReporte() {
   const { data } = await sb.auth.getSession(); const ses = data.session;
   if (!ses) { location.replace("../?m=compras"); return; }
   S.user = ses.user;
-  const { data: u } = await sb.from("app_usuarios").select("nombre,email,modulos").eq("user_id", ses.user.id).maybeSingle();
+  const { data: u } = await sb.from("app_usuarios").select("nombre,email,modulos,rol_rh").eq("user_id", ses.user.id).maybeSingle();
   if (!u || !(u.modulos || []).includes("compras")) { location.replace("../?sin=compras"); return; }
   const rr = await sb.rpc("mi_rol"); S.rol = (rr && rr.data) || "";
   if (!["direccion", "compras", "contabilidad"].includes(S.rol)) { location.replace("index.html"); return; }
+  S.dueno = S.rol === "direccion" && u.rol_rh === "dueno";
+  /* la corrección especial de OCs ya pagadas es SOLO de Manuel */
+  S.corrEsp = S.dueno && String(ses.user.email || "").toLowerCase() === "manuel.castillo@casyco.com";
   S.nombre = u.nombre || ""; $("#who").textContent = (u.nombre || u.email || "") + " · " + S.rol;
   if (!puedeCapturar()) { $("#drop").hidden = true; $("#nueva-bar").hidden = true; }
   const tps = tiposDe(S.rol); $("#tipo").replaceChildren(...tps.map(t => h("option", { value: t, text: TIPOS[t].n + " · " + TIPOS[t].ej }))); $("#tipo-l").hidden = tps.length < 2;
