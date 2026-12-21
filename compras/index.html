@@ -383,7 +383,7 @@ class Component extends DCLogic {
     const fl = (msg, pag) => this.setState({ flash: msg, flashPagar: !!pag, undo: { id, prev, oc: r.oc } });
     return Object.assign({}, r, {
       bucket: b, fdiv: /^NAN\d/i.test(String(r.oc || id || '')) ? 'RH' : r.division, chat: window.CyChat ? window.CyChat.info(r._ocBase || r.oc) : null,
-      onChat: () => window.CyChat && window.CyChat.abrir(r._ocBase || r.oc, { obra: r.obra, proveedor: r.proveedor, montoTxt: this.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' }),
+      onChat: () => window.CyChat && window.CyChat.abrir(r._ocBase || r.oc, { obra: r.obra, proveedor: r.proveedor, montoTxt: this.money(r.monto), solicita: r.solicita, pdf: (r.origen === 'ORDENES' || r.origen === 'GASTOS_FIJOS') ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' }),
       chipLabel: (r.corregir && !r.corregir.hecha && !r.fechaPago) ? 'Regresada a Compras' : M.label, chipStyle: this.chip(M),
       montoTxt: this.money(r.monto), fcTxt: this.fd(r.fechaCaptura), fcCorto: this.fd(r.fechaCaptura).slice(0, 5), faTxt: this.fd(r.fechaAut), flTxt: this.fd(r.fechaLib), loteTxt: r.lote || '', fpTxt: this.fd(r.fechaPago),
       bloq: !!r._bloq, sel: !r._bloq && !!this.state.selLib[id], onSel: (e) => { if (r._bloq) { e.target.checked = false; this.setState({ flash: '⏳ ' + String(r.oc).split(' · ')[0] + ': este pago espera el visto bueno del residente (trabajo entregado) antes de liberarse.', flashPagar: false, undo: null }); return; } const on = e.target.checked; this.setState(s => { const m = Object.assign({}, s.selLib); if (on) m[id] = true; else delete m[id]; return { selLib: m }; }); },
@@ -423,7 +423,7 @@ class Component extends DCLogic {
             if (!pend.length && delLote.length) this.setState({ flashLote: { lote: r.lote, n: delLote.length, obra: r.obra } }); }
         })();
       },
-      pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '',
+      pdf: (r.origen === 'ORDENES' || r.origen === 'GASTOS_FIJOS') ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '',
       tieneComp: !!r.comprobante, puedeSubirComp: !!r.fechaPago && !r.comprobante && ['direccion', 'contabilidad'].indexOf(this.state.rol) >= 0,
       puedeCorregirPago: !!r.fechaPago && ['direccion', 'contabilidad'].indexOf(this.state.rol) >= 0 && !!window.CyPago && !!window.CyPago.corregir,
       onCorregirPago: async () => {
@@ -2176,7 +2176,7 @@ async function arrancar(session) {
   try { const me2 = await sb.from('app_usuarios').select('rol_rh').eq('user_id', session.user.id).maybeSingle(); if (me2.data && me2.data.rol_rh === 'dueno') __inst.setState({ esDueno: true, quien: 'Manuel Castillo' }); } catch (e) {}
   if (rr && rr.data === 'direccion') window.__rolesApi.cargar();
   if (window.CyChat) window.CyChat.init({ sb, email: session.user.email || '', rol: __inst.state.rol, alCambiar: () => __inst && __inst.forceUpdate(),
-    ctxDe: (oc) => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === String(oc).toUpperCase()); return r ? { obra: r.obra, proveedor: r.proveedor, montoTxt: __inst.money(r.monto), solicita: r.solicita, pdf: r.origen === 'ORDENES' ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' } : null; } });
+    ctxDe: (oc) => { const r = (__inst.state.rows || []).find(x => String(x.oc || '').toUpperCase() === String(oc).toUpperCase()); return r ? { obra: r.obra, proveedor: r.proveedor, montoTxt: __inst.money(r.monto), solicita: r.solicita, pdf: (r.origen === 'ORDENES' || r.origen === 'GASTOS_FIJOS') ? 'ordenes.html?oc=' + encodeURIComponent(r._ocBase || r.oc) + '&pdf=1' : '' } : null; } });
   irHash(); __render();
   if (!__arrancada) { __arrancada = true; await __cargarDatos(__inst); }
 }

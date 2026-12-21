@@ -126,6 +126,9 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
 
 #e-acc .auto{font-size:12.5px;color:#5B5F68;align-self:center;margin-left:6px}#e-acc .auto.ok{color:#1F6B3F;font-weight:700}#e-acc .auto.warn{color:#8A5A00}#e-acc .auto.bad{color:#B42318;font-weight:700}
 
+.recchip{display:inline-block;margin-top:3px;font:700 11px var(--f-body);color:#1f5fa8;background:#e3eefb;border-radius:9px;padding:1px 7px}
+.recbox{border:2px solid #26446e;border-radius:10px;padding:10px 12px;background:#f3f6fb}.recbox .rr{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.recbox select,.recbox input[type=month],.recbox input[type=text]{min-height:34px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px}
+.recsug{background:var(--warn-soft);border:1px solid #E6CFA3;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .provnuevo{display:block;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FDE8E6;color:#9F1D12;font-size:11.5px;font-weight:700;line-height:1.3}
 </style>
 <style id="pg">@page{size:letter portrait;margin:12mm}</style>
@@ -242,6 +245,7 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
         <label class="f">IVA<select id="e-iva"><option value="16">16 %</option><option value="8">8 % (frontera)</option><option value="0">Sin IVA</option></select></label>
         <label class="f" style="grid-column:span 2">Notas generales (frente de obra, horario de entrega…)<input id="e-notas"></label>
       </div>
+      <div id="e-rec" style="margin:4px 0 10px"></div>
       <div id="e-dir" style="margin:4px 0 10px"></div>
       <div id="e-parc" hidden style="margin:4px 0 12px"></div>
       <div class="semcard" id="e-sem"></div>
@@ -266,7 +270,7 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
     <div class="band" id="mat-band"></div>
     <div class="bar">
       <label class="f">Mostrar<select id="mat-est"><option value="INC">Expedientes incompletos</option><option value="SINFACT">Sin factura</option><option value="COMP">Completos</option><option value="">Todos</option></select></label>
-      <label class="f">Tipo<select id="mat-tipo"><option value="">Todos (incluye estrategia)</option><option value="PSUB">Solo compras y subcontratos</option></select></label>
+      <label class="f">Tipo<select id="mat-tipo"><option value="">Todos (incluye estrategia)</option><option value="PSUB">Solo compras y subcontratos</option><option value="GF">Gastos fijos (GHA / GIA)</option></select></label>
       <label class="f">Obra<select id="mat-obra"><option value="">Todas</option></select></label>
       <label class="f">Pagadas en<select id="mat-mes"><option value="">Cualquier fecha</option></select></label>
       <label class="f" style="flex:1;min-width:200px">Buscar<input id="mat-q" type="search" placeholder="Folio, proveedor u obra"></label>
@@ -345,11 +349,14 @@ const partidasDe = o => PART_TIPO[tipoDe(o)] || PART_TIPO.P;
 const PKEY = Object.fromEntries(PARTIDAS), COMPRADORES = ["FERNANDA", "JULIETA", "DULCE", "MANUEL"];
 /* Tipos de orden: cada uno con su consecutivo (SQL 14) */
 const TIPOS = { P: { n: "Compra general", ej: "P-0001", doc: "Orden de compra" }, SE: { n: "Solicitud por estrategia", ej: "SE-001", doc: "Solicitud por estrategia" }, SUB: { n: "Subcontrato / pago a contratista o proveedor", ej: "OC-GP42-001", doc: "Orden de compra · subcontrato" }, VEH: { n: "Vehículos (los genera Karla en su módulo)", ej: "VEH-001", doc: "Orden de compra · vehículos" } };
+/* gastos fijos de RH (GHA / GIA): solo lectura aquí; sirven para el expediente (OC + factura + XML + pago) */
+TIPOS.GF = { n: "Gasto fijo (GHA / GIA)", ej: "GHA-2026-500", doc: "Orden de pago · gasto fijo" };
 const tiposDe = rol => ["direccion", "contabilidad", "compras"].includes(rol) ? ["P", "SE", "SUB"] : [];
-const tipoDe = o => { if (o.veh) return "VEH"; const t = o.tipo === "OC" ? "P" : o.tipo; return t || (/^SE-/.test(o.folio) ? "SE" : /^OC-[A-Z]/.test(o.folio) && !/^OC-\d/.test(o.folio) ? "SUB" : "P"); };
+const tipoDe = o => { if (o.veh) return "VEH"; if (o.tipo === "GF" || /^(GHA|GIA)-/.test(o.folio || "")) return "GF"; const t = o.tipo === "OC" ? "P" : o.tipo; return t || (/^SE-/.test(o.folio) ? "SE" : /^OC-[A-Z]/.test(o.folio) && !/^OC-\d/.test(o.folio) ? "SUB" : "P"); };
 const conReq = o => tipoDe(o) === "P";   /* SE y subcontratos: sin número de requisición ni solicitud de cotización; seguimiento por obra */
 /* Impuesto: P lleva IVA; SE lleva comisión 5 % en lugar de IVA; SUB elige factura (IVA 16 %) o estrategia (comisión 5 %) */
 const IMP_OPC = { P: [["16", "Factura · IVA 16 %"], ["8", "Factura · IVA 8 % (frontera)"], ["0", "Sin IVA"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]], SE: [["C5", "Comisión estrategia 5 % (sin IVA)"]], SUB: [["16", "Factura · IVA 16 %"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]] };
+IMP_OPC.GF = [["0", "Importe total (IVA o comisión incluidos)"], ["16", "Factura · IVA 16 %"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]];
 const impVal = o => tipoDe(o) === "SE" ? "C5" : (o.comision ? "C" : "") + String(o.ivaTasa ?? 16);
 function impAplicar(o, v) { const t = tipoDe(o); if (t === "SE") v = "C5"; if (t === "SUB" && !["16", "C5"].includes(v)) v = "16"; if (t === "P" && /^C/.test(v)) v = "C5";
   o.comision = /^C/.test(v); o.ivaTasa = n(String(v).replace(/^C/, "")); }
@@ -568,7 +575,8 @@ function lista() {
     const fs = enFiltro(o) && e.k !== "CANCELADA" ? h("select", { class: "fsel " + FACT[factDe(o)][1], "aria-label": "Factura de " + o.folio, onclick: ev => ev.stopPropagation(), onchange: async ev => { ev.stopPropagation(); try { await guardarExp(o.folio, { factura: ev.target.value, facturaFecha: hoy() }); lista(); } catch (er) { msg("No se pudo guardar la factura: " + (er.message || er)); } } },
       ...Object.entries(FACT).map(([k, v]) => h("option", { value: k, text: v[0] }))) : null; if (fs) { fs.value = factDe(o); fs.disabled = !puedeCapturar(); }
     const rc = recDe(o);
-    return h("tr", { class: "clic", onclick: () => o.veh ? location.assign("index.html") : abrir(o.folio), title: o.veh ? "OC de Vehículos: se revisa en el filtro de autorización" : "" }, h("td", {}, semEl(o, true)), h("td", { class: "mono", style: "white-space:nowrap" }, o.folio, tipoDe(o) !== "P" ? h("div", { style: "font-family:var(--f-body);font-size:11px;color:var(--muted)", text: { SE: "Estrategia", SUB: "Subcontrato", VEH: "Vehículos" }[tipoDe(o)] }) : null), h("td", { class: "num", text: fmtD(o.fecha) }), h("td", { text: o.obra || "" }), h("td", { class: "num", text: o.req || "" }),
+    return h("tr", { class: "clic", onclick: () => o.veh ? location.assign("index.html") : abrir(o.folio), title: o.veh ? "OC de Vehículos: se revisa en el filtro de autorización" : "" }, h("td", {}, semEl(o, true)), h("td", { class: "mono", style: "white-space:nowrap" }, o.folio, tipoDe(o) !== "P" ? h("div", { style: "font-family:var(--f-body);font-size:11px;color:var(--muted)", text: { SE: "Estrategia", SUB: "Subcontrato", VEH: "Vehículos", GF: "Gasto fijo" }[tipoDe(o)] }) : null,
+      o.recurrente && o.recurrente.tipo ? h("div", { class: "recchip", text: "🔁 Mensual · " + o.recurrente.tipo }) : null), h("td", { class: "num", text: fmtD(o.fecha) }), h("td", { text: o.obra || "" }), h("td", { class: "num", text: o.req || "" }),
       h("td", { text: o.solicita || "" }), h("td", { text: o.proveedor || "— sin proveedor —" }), h("td", { text: o.comprador || "" }), h("td", { class: "num", text: t.sub ? M(t.total) : "—" }), h("td", {}, h("span", { class: "chip " + e.c, text: e.t }), (ocFiltro(o) || {}).comprobante ? h("button", { type: "button", class: "btn light sm", style: "margin-left:6px;min-height:28px", title: "Descargar comprobante de pago", onclick: ev => { ev.stopPropagation(); CyPago.abrir(sb, ocFiltro(o).comprobante).catch(er => msg(er.message)); } }, "🧾") : null), h("td", {}, fs || "—"), h("td", {}, rc ? h("span", { class: "chip " + rc[1], text: rc[0] }) : "—")); }));
 }
 
@@ -974,14 +982,14 @@ async function imprimirExpediente(o, desdeLista) {
 const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 function estadoMat(o) {
   const f = ocFiltro(o) || {}, est = factDe(o) === "NO_APLICA", ok = (b, na) => b ? true : na ? null : false;
-  const it = { req: ok(o.reqId, !conReq(o)), cot: ok(archDe(o.folio, "cotizacion") || o.comparativo, tipoDe(o) === "SE"), oc: true, pago: !!(f.fechaPago && f.comprobante), facPdf: ok(!factFaltante(o, "facturaPdf"), est), facXml: ok(!factFaltante(o, "facturaXml"), est) };
+  const it = { req: ok(o.reqId, !conReq(o)), cot: ok(archDe(o.folio, "cotizacion") || o.comparativo, ["SE", "GF"].includes(tipoDe(o))), oc: true, pago: !!(f.fechaPago && f.comprobante), facPdf: ok(!factFaltante(o, "facturaPdf"), est), facXml: ok(!factFaltante(o, "facturaXml"), est) };
   const ap = Object.values(it).filter(v => v !== null), n = ap.filter(Boolean).length;
   return { it, n, tot: ap.length, pct: ap.length ? n / ap.length : 1, completo: n === ap.length, f };
 }
 function filasMat() {
   const est = $("#mat-est").value, tp = $("#mat-tipo").value, ob = $("#mat-obra").value, mes = $("#mat-mes").value, q = U($("#mat-q").value);
   return S.ORD.filter(o => o.estado === "FILTRO" && !o.veh && (ocFiltro(o) || {}).estatus !== "CANCELADO").map(o => Object.assign({ o }, estadoMat(o)))
-    .filter(x => (!tp || ["P", "SUB"].includes(tipoDe(x.o))) && (!ob || x.o.obra === ob) && (!mes || String(x.f.fechaPago || "").slice(0, 7) === mes)
+    .filter(x => (tp === "GF" ? tipoDe(x.o) === "GF" : tipoDe(x.o) !== "GF" && (!tp || ["P", "SUB"].includes(tipoDe(x.o)))) && (!ob || x.o.obra === ob) && (!mes || String(x.f.fechaPago || "").slice(0, 7) === mes)
       && (!est || (est === "INC" ? !x.completo : est === "COMP" ? x.completo : est === "SINFACT" ? x.it.facPdf === false || x.it.facXml === false : true))
       && (!q || U([x.o.folio, x.o.proveedor, x.o.obra].join(" ")).includes(q)))
     .sort((a, b) => String(b.f.fechaPago || "0").localeCompare(String(a.f.fechaPago || "0")) || b.o.folio.localeCompare(a.o.folio));
@@ -990,7 +998,7 @@ function listaMat() {
   const so = $("#mat-obra"), sm = $("#mat-mes"), base = S.ORD.filter(o => o.estado === "FILTRO" && !o.veh);
   [...new Set(base.map(o => o.obra))].sort().forEach(x => { if (x && ![...so.options].some(z => z.value === x)) so.append(h("option", { value: x, text: x })); });
   [...new Set(base.map(o => String((ocFiltro(o) || {}).fechaPago || "").slice(0, 7)).filter(Boolean))].sort().reverse().forEach(x => { if (![...sm.options].some(z => z.value === x)) sm.append(h("option", { value: x, text: MESES_L[Number(x.slice(5)) - 1] + " " + x.slice(0, 4) })); });
-  const L = filasMat(), todas = base.map(o => Object.assign({ o }, estadoMat(o))).filter(x => x.f.fechaPago && (x.f.estatus || "") !== "CANCELADO");
+  const L = filasMat(), todas = base.map(o => Object.assign({ o }, estadoMat(o))).filter(x => x.f.fechaPago && (x.f.estatus || "") !== "CANCELADO" && tipoDe(x.o) !== "GF");
   const comp = todas.filter(x => x.completo).length, sinF = todas.filter(x => x.it.facPdf === false || x.it.facXml === false).length, sinP = todas.filter(x => !x.it.pago).length;
   $("#mat-band").replaceChildren(...[["📦", "OCs pagadas", String(todas.length), "compras, subcontratos y estrategia"], ["✅", "Expediente completo", String(comp), todas.length ? Math.round(comp / todas.length * 100) + " %" : "—"],
     ["🧾", "Sin factura", String(sinF), "PDF o XML pendiente"], ["💳", "Sin comprobante de pago", String(sinP), "lo sube Contabilidad"]].map(([i, t, v, d]) => h("div", {}, h("span", { text: i + " " + t }), h("b", { text: v }), h("i", { text: d }))));
@@ -1238,7 +1246,7 @@ function pintarEditor() {
   const rq = o.reqId ? reqDe(o.reqId) : null;
   $("#e-origen").replaceChildren(...(o.reqId ? [h("a", { href: "#", style: "color:var(--ink);font-weight:700", onclick: ev => { ev.preventDefault(); leerForm(); abrirReq(o.reqId); } }, "Requisición " + o.reqId), " · " + (rq && rq.tiempos && rq.tiempos.subida ? "subida " + fmtTs(rq.tiempos.subida) + " por " + (rq.subio || "") : "") + " · archivo no guardado"]
     : [(o.origen && o.origen.archivo ? "Leída de «" + o.origen.archivo + "» · " + o.origen.formato + " (archivo no guardado)" : "Capturada a mano") + " · " + fmtD(o.fecha)]));
-  pintarExp(o);
+  pintarExp(o); pintarRec(o, ed);
   if (o.comparativo) $("#e-origen").append(" · ", h("a", { href: "#", style: "color:var(--ink);font-weight:700", onclick: ev => { ev.preventDefault(); leerForm(); abrirCmp(o.comparativo); } }, "⚖️ Comparativo " + o.comparativo));
   const fo = ocFiltro(o); $("#e-tiempos").hidden = !(o.tiempos || rq);
   $("#e-tiempos").replaceChildren(...[h("b", { text: "Tiempos (hora del servidor)" }), lineaTiempo(rq, Object.assign({}, o, { tiemposFiltro: fo && fo.tiempos })),
@@ -1315,6 +1323,40 @@ function pintarTot(i) {
   pintarCot();
   pintarParcMontos();
   $("#e-tot").replaceChildren(h("span", { text: "Subtotal" }), h("b", { text: M(t.sub) }), h("span", { text: t.lbl }), h("b", { text: M(t.iva) }), h("span", { class: "g", text: "Total" }), h("b", { class: "g", text: M(t.total) }));
+}
+/* 🔁 gasto mensual recurrente: Compras lo marca en su OC; solo sirve para el tablero de costos mensuales (dueños, RH y Dulce) */
+const TIPOS_REC = ["Renta de baños", "Renta de andamios", "Contenedor / retiro de cascajo", "Renta de equipo", "Internet y telefonía", "Vigilancia", "Limpieza", "Otro"];
+async function guardarRecDe(o, patch) {
+  Object.assign(S.ed, patch); if ("recurrente" in patch && !patch.recurrente) delete S.ed.recurrente;
+  /* se guarda al momento sobre la OC guardada (no toca montos ni lo que se esté editando) */
+  const base = S.ORD.find(x => x.folio === o.folio); if (!base) return;
+  const nv = Object.assign(JSON.parse(JSON.stringify(base)), patch); if ("recurrente" in patch && !patch.recurrente) delete nv.recurrente; await guardar(nv);
+}
+function recSugerido(o) {
+  if (o.recurrente || o.recNo || !o.proveedor || !o.obra) return null;
+  const f0 = String(o.fecha || hoy()).slice(0, 7), mes = (m, k) => { const d = new Date(m + "-15T12:00:00"); d.setMonth(d.getMonth() - k); return d.toISOString().slice(0, 7); };
+  const prev = S.ORD.filter(x => x.folio !== o.folio && x.estado !== "CANCELADA" && U(x.proveedor) === U(o.proveedor) && x.obra === o.obra);
+  const m1 = prev.find(x => String(x.fecha || "").slice(0, 7) === mes(f0, 1)), m2 = prev.find(x => String(x.fecha || "").slice(0, 7) === mes(f0, 2));
+  return m1 && m2 ? [m2, m1] : null;
+}
+function pintarRec(o, ed) {
+  const box = $("#e-rec"); if (!box) return; box.replaceChildren(); if (o.veh || tipoDe(o) === "GF" || !puedeCapturar() || o.estado === "CANCELADA") return;
+  const r = o.recurrente || null;
+  const sug = recSugerido(o);
+  if (sug) box.append(h("div", { class: "recsug", style: "margin-bottom:8px" }, h("span", { style: "font-size:20px", text: "💡" }), h("div", { style: "flex:1;min-width:240px" }, h("b", { text: "¿Es un gasto mensual?" }),
+      h("div", { style: "font-size:12.5px;color:var(--muted)", text: "A " + o.proveedor + " se le hicieron OCs parecidas para " + o.obra + ": " + sug.map(x => x.folio + " (" + fmtD(x.fecha) + ")").join(" y ") + "." })),
+    h("button", { type: "button", class: "btn sm", onclick: () => guardarRecDe(o, { recurrente: { tipo: "", desde: String(o.fecha || hoy()).slice(0, 7), hasta: "", por: S.nombre || S.user.email } }).then(() => { pintarEditor(); }) }, "🔁 Sí, marcar como recurrente"),
+    h("button", { type: "button", class: "btn light sm", onclick: () => guardarRecDe(o, { recNo: true }).then(() => pintarEditor()) }, "No, es de una vez")));
+  const chk = h("input", { type: "checkbox", "aria-label": "Gasto mensual recurrente" }); chk.checked = !!r;
+  const tipo = h("select", { "aria-label": "Tipo de gasto mensual" }, h("option", { value: "", text: "— tipo de gasto —" }), ...TIPOS_REC.map(t => h("option", { value: t, text: t }))); tipo.value = (r && r.tipo) || "";
+  const desde = h("input", { type: "month", value: (r && r.desde) || String(o.fecha || hoy()).slice(0, 7), "aria-label": "Desde" });
+  const hasta = h("input", { type: "text", value: (r && r.hasta) || "", placeholder: "∞ mientras dure la obra", "aria-label": "Hasta" });
+  const save = () => guardarRecDe(o, chk.checked ? { recurrente: { tipo: tipo.value, desde: desde.value, hasta: hasta.value.trim(), por: (r && r.por) || S.nombre || S.user.email } } : { recurrente: null }).then(() => pintarRec(S.ed, editable(S.ed))).catch(er => emsg(er.message || String(er), "bad"));
+  [chk, tipo, desde].forEach(x => x.addEventListener("change", save)); hasta.addEventListener("change", save);
+  box.append(h("div", { class: "recbox" }, h("label", { style: "display:flex;gap:8px;align-items:center;font-weight:800" }, chk, "🔁 Gasto mensual recurrente"),
+    h("div", { style: "font-size:12px;color:var(--muted);margin-left:26px" , text: "Márcalo si se paga cada mes (baños, andamios, contenedores, internet…). Solo sirve para saber cuánto cuestan los gastos mensuales; la OC sigue igual." }),
+    r ? h("div", { class: "rr", style: "margin-left:26px" }, h("label", { class: "f" }, "Tipo de gasto", tipo), h("label", { class: "f" }, "¿Desde cuándo?", desde), h("label", { class: "f" }, "¿Hasta cuándo?", hasta),
+      r && !r.tipo ? h("span", { style: "align-self:end;color:var(--bad);font-size:12px;font-weight:700", text: "Elige el tipo de gasto" }) : null) : null));
 }
 async function guardarCorreccion() {
   const o = S.ed, antes = S.ORD.find(x => x.folio === o.folio); if (!antes || S.corr !== o.folio || !S.corrEsp) return;
