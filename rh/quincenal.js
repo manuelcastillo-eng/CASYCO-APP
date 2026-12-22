@@ -47,7 +47,8 @@ window.RHQ_setup = function (A) {
   st.aq = { id: qidOf(iso(new Date())), key: "", weeks: {}, unsubs: [] };
   /* una sola lista con todo el personal quincenal: las marcas viven en la semana de la obra donde cada quien pasa lista */
   /* el residente solo ve al personal quincenal de SUS obras (normalmente solo él; en GP42 hay varios) */
-  const deMisObras = e => st.isAdmin || !Array.isArray(st.misObras) || st.misObras.includes(e.obraId) || (e.obrasAsignadas || []).some(o => st.misObras.includes(o));
+  /* residentes: solo el personal quincenal que pasa lista en SU obra (no el de General CASYCO aunque tenga asignada su obra) */
+  const deMisObras = e => st.isAdmin || (Array.isArray(st.misObras) && !!e.obraId && e.obraId !== GEN && st.misObras.includes(e.obraId));
   const listaQ = r => st.emps.filter(e => esQ(e) && deMisObras(e) && (!e.fechaIngreso || e.fechaIngreso <= r.fin) && (e.estado !== "baja" || (e.fechaBaja && e.fechaBaja >= r.ini)));
   function subAQ(obras, key) {
     st.aq.unsubs.forEach(u => { try { u(); } catch (e) {} }); st.aq.unsubs = []; st.aq.weeks = {}; st.aq.key = key;
