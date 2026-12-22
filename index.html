@@ -269,25 +269,31 @@ async function panelInicio(sb,u,mods){
   const obrasRH=RH.filter(o=>o.personal>0),obrasLista=obrasRH.filter(o=>o.conLista>0);
   const porCob=EST.reduce((a,e)=>a+(Number(e.porCobrar)||0),0),nCob=EST.reduce((a,e)=>a+(Number(e.nPorCobrar)||0),0);
   const contr=EST.reduce((a,e)=>a+(Number(e.contrato)||0),0),estim=EST.reduce((a,e)=>a+(Number(e.estimado)||0),0);
+  /* «Por autorizar» por división, igual que el Filtro: Manuel solo Hotelería, Jesús solo Industrial, Ismael/Aldo las dos por separado */
+  const VIS=O.hot?P.vista:"",DH=O.hot||{},DI=O.ind||{},DV=VIS==="HOT"?DH:VIS==="IND"?DI:null,DVN=VIS==="HOT"?"🏨 Hotelería":"🏭 Industrial";
+  const chipAut=VIS==="AMBAS"?((DH.porAut||DI.porAut)?"🏨 "+(DH.porAut||0)+" · 🏭 "+(DI.porAut||0)+" por autorizar":""):DV?(DV.porAut?DV.porAut+" por autorizar · "+(VIS==="HOT"?"Hotelería":"Industrial"):""):(O.porAut?O.porAut+" por autorizar":"");
   /* pendientes en cada módulo */
-  const chips={compras:dir?[O.porAut?O.porAut+" por autorizar":"",O.porPagar?O.porPagar+" por pagar":""]:[O.porAut?O.porAut+" en autorización":"",REC.length?REC.length+" por recibir":""],
+  const chips={compras:dir?[chipAut,O.porPagar?O.porPagar+" por pagar":""]:[O.porAut?O.porAut+" en autorización":"",REC.length?REC.length+" por recibir":""],
     rh:[obrasRH.length?(dir?obrasLista.length+"/"+obrasRH.length+" obras con lista":con+"/"+per+" con lista hoy"):"",sinC?sinC+" sin cuadrilla":""],
     estimaciones:dir?[nCob?nCob+" por cobrar":""]:[contr?Math.round(estim/contr*100)+" % estimado":"",EST.find(e=>e.ultima)?"Est. "+EST.find(e=>e.ultima).ultima:""]};
   document.querySelectorAll("#mods .tile").forEach(t=>{const bd=t.querySelector(".bd");(chips[t.dataset.m]||[]).filter(Boolean).forEach(c=>bd.append(el2("span",{text:c})));});
   /* cifras del día */
   const K=[];
-  if(dir){if(tiene("compras")){K.push(["🛒 Por autorizar",mx(O.porAutMonto),(O.porAut||0)+" OCs"+(O.masAntigua?" · la más antigua "+diasDesde(O.masAntigua)+" días":"")]);K.push(["💳 Liberado por pagar",mx(O.porPagarMonto),(O.porPagar||0)+" OCs"]);}
+  if(dir){if(tiene("compras")){if(VIS==="AMBAS"){const caja=(n,d,bg,c)=>el2("div",{style:"flex:1;background:"+bg+";color:"+c+";border-radius:10px;padding:6px 9px;font-size:12px"},n,el2("div",{style:"font-size:17px;font-weight:800",text:(d.porAut||0)+" · "+mx(d.porAutMonto)}),d.masAntigua?diasDesde(d.masAntigua)+" días":"al día");
+        K.push(["🛒 Por autorizar","","",null,null,el2("div",{style:"display:flex;gap:8px;margin-top:6px"},caja("🏨 Hotelería",DH,"#E3EEFB","#1E5FA8"),caja("🏭 Industrial",DI,"#F3EAD9","#7A4A00"))]);}
+      else{const d=DV||O;K.push(["🛒 Por autorizar"+(DV?" · "+DVN:""),mx(d.porAutMonto),(d.porAut||0)+" OCs"+(d.masAntigua?" · la más antigua "+diasDesde(d.masAntigua)+" días":"")]);}K.push(["💳 Liberado por pagar",mx(O.porPagarMonto),(O.porPagar||0)+" OCs"]);}
     if(P.nomina)K.push(["💵 Nómina de la semana (100 %)",mx(P.nomina.total),obrasLista.length+" de "+obrasRH.length+" obras con lista"]);
     if(tiene("estimaciones"))K.push(["🧾 Por cobrar",mxC(porCob),nCob+" estimaciones"]);}
   else{if(obrasRH.length){const pc=per?con/per:0;K.push(["📋 Lista de hoy",con+" / "+per,laboral?(per-con?"faltan "+(per-con):"✅ completa"):"hoy no se pasa lista",pc,pc>=1?"#1F8A4C":"#C27C0E"]);
       const cu={};RH.forEach(o=>Object.entries(o.cuadrillas||{}).forEach(([k,v])=>cu[k]=(cu[k]||0)+v));K.push(["👷 Mi personal",String(per),Object.entries(cu).sort((a,b)=>b[1]-a[1]).map(([k,v])=>(k==="Sin cuadrilla"?"⚠️ ":"")+k+" "+v).join(" · ")]);}
     if(tiene("compras")){K.push(["📦 Pedidos por recibir",String(REC.length),REC.length?"pagados, falta registrar llegada":"nada pendiente"]);K.push(["🛒 En autorización",String(O.porAut||0),(O.sinLiberar||0)+" autorizadas · "+(O.porPagar||0)+" por pagar"]);}
     if(tiene("estimaciones")&&EST.length){const pc=contr?estim/contr:null;K.push(["🧾 Avance de estimaciones",pc!=null?Math.round(pc*100)+" %":"—",pc!=null?"estimado vs. contratado":"falta capturar el contrato",pc,"#C2620E"]);}}
-  kp.replaceChildren(...K.slice(0,4).map(([a,b,c,pc,col])=>el2("div",{},el2("span",{text:a}),el2("b",{text:b}),pc!=null?el2("div",{class:"prog"},el2("i",{style:"width:"+Math.min(100,Math.round(pc*100))+"%;background:"+col})):null,c?el2("span",{text:c}):null)));
+  kp.replaceChildren(...K.slice(0,4).map(([a,b,c,pc,col,nodo])=>nodo?el2("div",{},el2("span",{text:a}),nodo):el2("div",{},el2("span",{text:a}),el2("b",{text:b}),pc!=null?el2("div",{class:"prog"},el2("i",{style:"width:"+Math.min(100,Math.round(pc*100))+"%;background:"+col})):null,c?el2("span",{text:c}):null)));
   /* te toca hoy */
   const T=[],it=(ic,t,tg,col,url)=>T.push(el2(url?"a":"div",{class:"ev",href:url||null},ic+" "+t,tg?el2("span",{class:"tg",style:"background:"+col[0]+";color:"+col[1],text:tg}):null));
   const AM=["#FFF3D6","#7A4A00"],RJ=["#FCEDEB","#8B1A12"],AZ=["#E3EEFB","#1E5FA8"],VE=["#E3F3E9","#1F8A4C"],NA=["#FDEEDF","#C2620E"];
-  if(tiene("compras")&&dir){if(O.porAut)it("🛒","Autorizar "+O.porAut+" OCs · "+mx(O.porAutMonto),O.masAntigua?diasDesde(O.masAntigua)+" días":"",diasDesde(O.masAntigua)>=4?RJ:AM,"compras/index.html#filtro");
+  const itAut=(d,pre,suf)=>{if(d.porAut)it("🛒",pre+(d.porAut)+" OCs"+(suf||"")+" · "+mx(d.porAutMonto),d.masAntigua?diasDesde(d.masAntigua)+" días":"",diasDesde(d.masAntigua)>=4?RJ:AM,"compras/index.html#filtro");};
+  if(tiene("compras")&&dir){if(VIS==="AMBAS"){itAut(DH,"Hotelería: autorizar ");itAut(DI,"Industrial: autorizar ");}else if(DV)itAut(DV,"Autorizar ",VIS==="HOT"?" de Hotelería":" de Industrial");else itAut(O,"Autorizar ");
     if(O.sinLiberar)it("✅",O.sinLiberar+" autorizadas sin liberar · "+mx(O.sinLiberarMonto),"liberar",AZ,"compras/index.html#filtro");
     if(O.porPagar)it("💳",O.porPagar+" liberadas por pagar · "+mx(O.porPagarMonto),"pagar",AZ,"compras/index.html#filtro");}
   if(tiene("rh")&&laboral){const sin=obrasRH.filter(o=>!o.conLista);if(dir&&sin.length)it("📋","Sin lista de hoy: "+sin.map(o=>o.nombre).slice(0,4).join(", ")+(sin.length>4?" y "+(sin.length-4)+" más":""),"RH",VE,"rh/#asistencia");
