@@ -40,12 +40,12 @@ button,input,select{font:inherit;color:inherit}
 .oc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:14px;align-items:center}
 .oc .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.oc .t b{font-family:var(--f-mono);font-size:15px}.oc .m{font-family:var(--f-mono);font-weight:700;font-size:16px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);position:relative;padding:4px 0}
-.step{--c:#9a9a94;--cs:#f1f1ef;text-align:center;font-size:12.5px;color:#8a8a86;position:relative;padding-top:50px;line-height:1.25}
+.step{--c:#9a9a94;--cs:#f1f1ef;text-align:center;font-size:12.5px;color:#8a8a86;position:relative;padding-top:40px;line-height:1.25;font-size:12px}
 .step.k0{--c:#2a78d6;--cs:#e3eefb}.step.k1{--c:#d98c00;--cs:#fff1d6}.step.k2{--c:#7c3aed;--cs:#efe7fd}.step.k3{--c:#1F8A4C;--cs:#e0f2e7}.step.k4{--c:#0f8a8a;--cs:#ddf3f3}.step.k5{--c:#1F8A4C;--cs:#e0f2e7}
-.step::before{content:"";position:absolute;top:20px;left:-50%;right:50%;height:6px;border-radius:3px;background:#e7e8ec}
+.step::before{content:"";position:absolute;top:15px;left:-50%;right:50%;height:5px;border-radius:3px;background:#e7e8ec}
 .step:first-child::before{display:none}
 .step.done::before,.step.now::before{background:linear-gradient(90deg,var(--cp,#c9ced8),var(--c))}
-.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid #dcdde2;z-index:1;display:grid;place-items:center;font-style:normal;font-size:19px;filter:grayscale(1);opacity:.55;transition:.2s}
+.step i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #dcdde2;z-index:1;display:grid;place-items:center;font-style:normal;font-size:15px;filter:grayscale(1);opacity:.55;transition:.2s}
 .step.done{color:#151515;font-weight:700}.step.done i{background:var(--cs);border-color:var(--c);filter:none;opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .step.done i::after{content:"✓";position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:var(--c);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
 .step.now{color:var(--c);font-weight:800}.step.now i{border-color:var(--c);background:#fff;filter:none;opacity:1;animation:cyPulse 1.6s ease-out infinite}
@@ -69,7 +69,21 @@ h2.sec{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:10p
 .rq{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}.rq .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}.rq .t b{font-family:var(--f-mono);font-size:15px}
 .chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;background:var(--sunk);border:1px solid var(--line)}.chip.n{background:var(--warn-soft);color:var(--warn);border-color:#E6CFA3}.chip.p{background:var(--ok-soft);color:var(--ok);border-color:#B8D6C2}.chip.x{background:var(--bad-soft);color:var(--bad);border-color:#E9BDB7}
 .steps.s6{grid-template-columns:repeat(6,1fr);margin-top:10px}.rq .ocs{margin-top:8px;font-size:12.5px;color:var(--muted)}.rq .ocs b{font-family:var(--f-mono);color:var(--ink)}
-@media (max-width:760px){.oc{grid-template-columns:1fr}.steps.s6{grid-template-columns:repeat(3,1fr);row-gap:10px}}
+.steps.s5{grid-template-columns:repeat(5,1fr)}.steps.s7{grid-template-columns:repeat(6,1fr);margin-top:10px}
+.step.k6{--c:#5B5F68;--cs:#ECEDEF}.step.k7{--c:#1E5FA8;--cs:#E3EEFB}
+.ocf{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}.ocf>summary{list-style:none;cursor:pointer;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ocf>summary::-webkit-details-marker{display:none}
+.ocf[open]{background:#fff;border-color:#26446E;box-shadow:0 4px 14px rgba(20,40,80,.08)}.ocf .ver{margin-left:auto;font-size:12.5px;font-weight:700;color:#26446E}.ocf .cuerpo{padding:0 12px 10px}
+.est{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:800}.est.pg{background:#E3F3E9;color:#1F8A4C}.est.au{background:#FFF3D6;color:#7A4A00}.est.li{background:#E3EEFB;color:#1E5FA8}.est.fi{background:#EFE7FD;color:#6B3FA0}.est.ob{background:#ECEDEF;color:#33363C}.est.ok{background:#1F8A4C;color:#fff}
+.dots{display:inline-flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:#ccd2db;display:block}.dots i.d{background:#1F8A4C}.dots i.n{background:#D08A0E}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}.seg button{border:0;border-right:1px solid var(--line);background:#fff;padding:6px 9px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.seg button:last-child{border-right:0}
+.seg button.on1{background:#1F8A4C;color:#fff}.seg button.on2{background:#E8A33D;color:#fff}.seg button.on3{background:#B3261E;color:#fff}
+.stp{display:inline-flex;align-items:center;border:1px solid #B5BCC8;border-radius:9px;overflow:hidden;background:#fff}.stp button{border:0;background:#F3F5F8;width:30px;min-height:34px;font-weight:800;cursor:pointer}.stp input{width:72px;border:0;text-align:center;font:700 15px var(--f-mono);min-height:34px;background:#fff!important;color:#15171C!important;-webkit-text-fill-color:#15171C}
+[data-rc] input[type=text],[data-rc] input:not([type]){background:#fff!important;color:#15171C!important;-webkit-text-fill-color:#15171C;border:1px solid #8A8A86!important}[data-rc] input::placeholder{color:#8A8F99!important;-webkit-text-fill-color:#8A8F99}
+.pend-reg{display:inline-block;background:#FFF3D6;color:#7A4A00;border:1px solid #E8A33D;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+details.rq.flash{outline:3px solid #1F8A4C;outline-offset:2px}.rcbar input[type=text]{background:#fff}
+.sello{margin-top:10px;background:#F3F6FB;border:1px dashed #26446E;border-radius:9px;padding:8px 12px;font-size:13px}
+.rcbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.rcbar input[type=text]{min-height:36px;border:1px solid #8A8A86;border-radius:7px;padding:0 10px;min-width:220px}
+@media (max-width:760px){.oc{grid-template-columns:1fr}.steps.s7,.steps.s5{grid-template-columns:repeat(3,1fr);row-gap:10px}.steps.s6{grid-template-columns:repeat(3,1fr);row-gap:10px}}
 @media (max-width:480px){.wrap{padding:0 16px 40px}}
 </style>
 </head>
@@ -92,19 +106,19 @@ h2.sec{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:10p
   <div id="rq-msg"></div>
   <div id="prev"></div>
   <div class="list" id="rq-list"></div>
-  <h2 class="sec"><span class="ico" data-ico="compras" data-px="18"></span>Recepción de material en obra</h2>
-  <p class="lead" style="margin-top:-4px">Marca lo que va llegando de cada orden de compra. Si llega incompleto, pon la cantidad que sí llegó y una nota: Compras ve los faltantes y le da seguimiento con el proveedor.</p>
-  <div id="rc-msg"></div>
-  <div class="list" id="rc-list"><p class="empty">Cargando…</p></div>
-  <h2 class="sec"><span class="ico" data-ico="compras" data-px="18"></span>Órdenes de compra de mi obra</h2>
+  <h2 class="sec" id="ocs"><span class="ico" data-ico="compras" data-px="18"></span>Órdenes de compra de mi obra · seguimiento</h2>
   <div class="filters">
     <label>Obra<select id="f-obra"><option value="">Todas mis obras</option></select></label>
-    <label>Ver<select id="f-ver"><option value="proceso">En proceso (sin pagar)</option><option value="pagadas">Pagadas</option><option value="todas">Todas</option></select></label>
+    <label>Ver<select id="f-ver"><option value="proceso">En proceso (sin pagar)</option><option value="porrecibir">Pagadas · por recibir en obra</option><option value="pagadas">Pagadas</option><option value="todas">Todas</option></select></label>
     <label style="flex:1;min-width:220px">Buscar<input id="f-q" type="search" placeholder="OC, proveedor o nota"></label>
   </div>
   <div class="band" id="band"></div>
   <p class="msg" id="msg" hidden></p>
   <div class="list" id="list"><p class="empty">Cargando…</p></div>
+  <h2 class="sec" id="recepcion"><span class="ico" data-ico="compras" data-px="18"></span>📦 Recepción de material en obra <a class="btn light sm" href="tiempos.html" style="margin-left:auto">📊 Tiempos de entrega de proveedores</a></h2>
+  <p class="lead" style="margin-top:-4px">Marca lo que va llegando de cada orden de compra: ✅ completo, 🟡 parcial (pon la cantidad que sí llegó) o ❌ no llegó. <b>La fecha y la hora las pone el sistema al guardar</b>; con eso se miden los tiempos de entrega de cada proveedor. Compras ve los faltantes y le da seguimiento.</p>
+  <div id="rc-msg"></div>
+  <div class="list" id="rc-list"><p class="empty">Cargando…</p></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -132,9 +146,10 @@ function rqEstado(r) { if (r.estado === "CANCELADA") return ["Cancelada", "x"]; 
   const as = new Set((r.ocs || []).flatMap(o => o.reng || [])), tot = (r.lineas || []).length;
   if (!(r.ocs || []).length) return [r.estado === "EN_COMPRAS" ? "Recibida por Compras" : "Enviada · esperando a Compras", "n"];
   if ((r.ocs || []).every(o => o.fechaPago) && as.size >= tot) return ["Pagada", "p"];
+  { const np = (r.ocs || []).filter(o => o.fechaPago).length; if (np) return ["💰 " + np + " de " + r.ocs.length + " OCs pagadas", "n"]; }
   return [as.size < tot ? "En compras · " + as.size + " de " + tot + " renglones en OC" : "Todo en orden de compra", ""]; }
 /* qué quedó en la orden de compra contra lo que pidió el residente (sin precios) */
-function ocCambios(r, o) {
+function ocCambios(r, o, sinEnc) {
   const N = v => Number(String(v ?? "").replace(/[,\s]/g, "")) || 0, fmt = v => new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(N(v));
   const C = [];
   (o.lineas || []).forEach(l => { const q = l.reqIx != null ? (r.lineas || [])[l.reqIx] : null;
@@ -143,11 +158,37 @@ function ocCambios(r, o) {
     if (N(q.cant) !== N(l.cant) || UU(q.unidad) !== UU(l.unidad)) c.push("cantidad " + fmt(q.cant) + " " + (q.unidad || "") + " → " + fmt(l.cant) + " " + (l.unidad || ""));
     if (c.length) C.push(["mod", "Renglón " + (l.reqIx + 1) + " (" + q.desc + "): " + c.join(", ")]); });
   const est = o.fechaPago ? "pagada" : o.fechaAut ? "autorizada" : o.regresada && !o.regresada.hecha ? "regresada a Compras para corregir" : o.estado === "FILTRO" ? "en filtro de autorización" : "en Compras";
+  if (sinEnc) return C.length ? h("div", { style: "margin-top:8px" }, h("div", { style: "font-weight:700;color:var(--warn)", text: "Cambios respecto a tu requisición:" }), ...C.map(([k, t]) => h("div", { style: "color:" + (k === "add" ? "var(--ink)" : "var(--warn)"), text: (k === "add" ? "+ " : "≠ ") + t })))
+    : h("div", { style: "margin-top:6px;color:var(--ok);font-weight:600", text: "✓ Igual a lo que pediste" });
   return h("div", { style: "margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--sunk)" },
     h("div", {}, h("b", { text: o.folio }), " " + (o.proveedor || "sin proveedor") + " · " + (o.lineas || o.reng || []).length + " renglones · " + est + (o.regresada && o.regresada.hecha ? " · corregida por Compras el " + fmtD(o.regresada.hecha) : "")),
     C.length ? h("div", { style: "margin-top:4px" }, h("div", { style: "font-weight:700;color:var(--warn)", text: "Cambios respecto a tu requisición:" }), ...C.map(([k, t]) => h("div", { style: "color:" + (k === "add" ? "var(--ink)" : "var(--warn)"), text: (k === "add" ? "+ " : "≠ ") + t })))
       : h("div", { style: "margin-top:2px;color:var(--ok);font-weight:600", text: "✓ Igual a lo que pediste" }));
 }
+/* ---------- seguimiento por orden de compra: cada OC con su propia línea de tiempo ---------- */
+const RCMAP = () => Object.fromEntries((RC || []).map(o => [o.folio, o]));
+function llegada(rc) { if (!rc || !rc.recepcion) return null; const ls = Object.values(rc.recepcion.lineas || {}).filter(x => N0(x.recibido) > 0);
+  if (!ls.length) return null; const prim = ls.map(x => x.primera || x.fecha).filter(Boolean).sort()[0]; const e = rcEstado(rc); return { ts: prim, completa: e[2] === 2, txt: e[2] === 2 ? "completa" : e[0] }; }
+function pasosOC(o, rc) { const tf = o.tiemposFiltro || {}, to = o.tiempos || {}, ll = llegada(rc);
+  return [["Orden de compra", to.creada || o.fecha, "🛒", 2], ["En filtro", to.filtro || tf.filtro, "📤", 0], ["Autorizada", tf.validado || o.fechaAut, "✅", 1], ["Liberada", tf.autorizado || o.fechaLib, "💳", 7], ["Pagada", tf.pagada || o.fechaPago, "💰", 5], ["Llegó a obra", ll && ll.completa ? ll.ts : null, "📦", 6, ll && !ll.completa ? ll.txt : ""]]; }
+function lineaOC(P) { const ult = P.reduce((a, p, i) => p[1] ? i : a, -1), CC = { 0: "#2a78d6", 1: "#d98c00", 2: "#7c3aed", 5: "#1F8A4C", 6: "#5B5F68", 7: "#1E5FA8" };
+  return h("div", { class: "steps s7" }, ...P.map((p, i) => h("div", { class: "step k" + p[3] + (p[1] ? (p[3] === 5 ? " done paid" : " done") : i === ult + 1 ? " now" : ""), style: i ? "--cp:" + CC[P[i - 1][3]] : null },
+    h("i", { text: p[2] }), h("div", { text: p[0] }), p[1] ? h("small", { text: fmtTs(p[1]) || fmtD(p[1]) }) : p[4] ? h("small", { text: p[4] }) : i === ult + 1 ? h("small", { text: "en proceso" }) : null))); }
+function estOC(o, rc) { const ll = llegada(rc);
+  if (ll && ll.completa) return ["📦 Llegó completa", "ok"]; if (ll) return ["📦 Llegó parcial", "li"];
+  if (o.fechaPago) return ["💰 Pagada " + fmtD(o.fechaPago) + " · falta registrar llegada", "pg"]; if (o.fechaLib) return ["💳 Liberada · por pagar", "li"];
+  if (o.fechaAut) return ["✅ Autorizada · falta liberar y pagar", "au"]; if (o.regresada && !o.regresada.hecha) return ["↩ Regresada a Compras", "au"];
+  return o.estado === "FILTRO" ? ["📤 En filtro de autorización", "fi"] : ["🛒 En Compras", "ob"]; }
+function irRecepcion(folio) { const d = document.querySelector('[data-rc="' + folio + '"]'); if (!d) { rcMsg("La OC " + folio + " todavía no está en la lista de recepción (debe estar en el filtro de autorización).", "warn-msg"); $("#recepcion").scrollIntoView({ behavior: "smooth" }); return; }
+  d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1600); }
+function ocFila(r, o) { const rc = RCMAP()[o.folio], P = pasosOC(o, rc), e = estOC(o, rc), hechos = P.filter(p => p[1]).length;
+  const d = h("details", { class: "ocf" }, h("summary", {}, h("b", { style: "font-family:var(--f-mono)", text: o.folio }), h("span", { text: (o.proveedor || "sin proveedor") + " · " + (o.lineas || o.reng || []).length + " renglones" }),
+      h("span", { class: "est " + e[1], text: e[0] }), h("span", { class: "dots", title: hechos + " de 6 pasos" }, ...P.map((p, i) => h("i", { class: p[1] ? "d" : i === hechos ? "n" : "" }))), h("span", { class: "ver", text: "▸ ver seguimiento" })),
+    h("div", { class: "cuerpo" }, lineaOC(P), ocCambios(r, o, true),
+      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" }, h("button", { type: "button", class: "btn light sm", onclick: () => pdfOC(r, o) }, "👁 Ver orden de compra"),
+        (o.fechaPago || o.fechaLib || o.fechaAut) && !(llegada(rc) || {}).completa ? h("button", { type: "button", class: "btn sm", style: "background:#1F8A4C;border-color:#1F8A4C", onclick: () => irRecepcion(o.folio) }, "📦 Registrar llegada a obra") : null)));
+  d.addEventListener("toggle", () => { d.querySelector(".ver").textContent = d.open ? "▾ ocultar seguimiento" : "▸ ver seguimiento"; });
+  return d; }
 /* ---------- PDFs para el residente: orden de compra y comparativo (formato DIC, se imprimen o guardan en PDF) ---------- */
 const MXN2 = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }), NN = v => Number(String(v ?? "").replace(/[$,\s]/g, "")) || 0;
 const escH = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -226,17 +267,18 @@ function renderReq() {
     const prim = ocs.map(o => (o.tiempos || {}).creada).filter(Boolean).sort()[0], fil = ocs.map(o => (o.tiempos || {}).filtro || (o.tiemposFiltro || {}).filtro).filter(Boolean).sort()[0];
     const aut = ocs.length && ocs.every(o => o.fechaAut || (o.tiemposFiltro || {}).validado) ? ocs.map(o => (o.tiemposFiltro || {}).validado).filter(Boolean).sort().pop() || "x" : null;
     const pag = ocs.length && ocs.every(o => o.fechaPago) ? ocs.map(o => (o.tiemposFiltro || {}).pagada).filter(Boolean).sort().pop() || "x" : null;
-    const pasos = [["Subida", t.subida], ["Recibida por Compras", t.en_compras || prim], ["Orden de compra", prim], ["En filtro", fil], ["Autorizada", aut], ["Pagada", pag]];
+    const npag = ocs.filter(o => o.fechaPago).length;
+    const pasos = [["Subida", t.subida], ["Recibida por Compras", t.en_compras || prim], ["Orden de compra", prim], ["En filtro", fil], ["Autorizada", aut], ["Pagada", pag, !pag && npag ? npag + " de " + ocs.length + " OCs" : ""]];
     const ult = pasos.reduce((a, p, i) => p[1] ? i : a, -1);
     const ICR = ["📝", "📥", "🛒", "📤", "✅", "💰"], KR = [0, 4, 2, 0, 1, 5], CR = ["#2a78d6", "#0f8a8a", "#7c3aed", "#2a78d6", "#d98c00", "#1F8A4C"];
-    const st = (p, i) => h("div", { class: "step k" + KR[i] + (p[1] ? (i === 5 ? " done paid" : " done") : i === ult + 1 && !["x"].includes(e[1]) ? " now" : ""), style: i ? "--cp:" + CR[i - 1] : null }, h("i", { text: ICR[i] }), h("div", { text: p[0] }), p[1] && p[1] !== "x" ? h("small", { text: fmtTs(p[1]) }) : null);
+    const st = (p, i) => h("div", { class: "step k" + KR[i] + (p[1] ? (i === 5 ? " done paid" : " done") : i === ult + 1 && !["x"].includes(e[1]) ? " now" : ""), style: i ? "--cp:" + CR[i - 1] : null }, h("i", { text: ICR[i] }), h("div", { text: p[0] }), p[1] && p[1] !== "x" ? h("small", { text: fmtTs(p[1]) }) : p[2] ? h("small", { text: p[2] }) : null);
     return h("div", { class: "rq" },
       h("div", { class: "t" }, h("div", {}, h("b", { text: r.id }), " ", h("span", { text: r.obra + " · " + (r.lineas || []).length + " renglones" + (r.version > 1 ? " · versión " + r.version : "") })), h("span", { class: "chip " + e[1], text: e[0] })),
       h("div", { class: "sub", text: "Subida " + fmtTs(t.subida) + " por " + (r.subio || "") + (r.subidaPor === "COMPRAS" ? " (la subió Compras)" : "") + (prim ? " · Compras armó la OC en " + dur(t.subida, prim) : t.subida && !["CANCELADA", "DEVUELTA"].includes(r.estado) ? " · esperando " + dur(t.subida, new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19)) : "") }),
       r.estado === "DEVUELTA" && r.motivo ? h("p", { class: "warn-msg", style: "margin:8px 0 0", text: "Compras la devolvió (" + fmtTs(r.motivo.ts) + "): «" + r.motivo.texto + "». Corrige el Excel y súbelo otra vez con el mismo número." }) : null,
       r.estado !== "CANCELADA" && r.estado !== "DEVUELTA" ? h("div", { class: "steps s6" }, ...pasos.map(st)) : null,
       ...ocs.filter(o => o.regresada && !o.regresada.hecha).map(o => h("p", { class: "warn-msg", style: "margin:8px 0 0", text: "⚠ Dirección regresó la orden " + o.folio + " a Compras para corregir (" + fmtD(o.regresada.fecha) + "). Compras la está ajustando; aquí verás qué cambió." })),
-      ocs.length ? h("div", { class: "ocs" }, ...ocs.map(o => ocCambios(r, o))) : null,
+      ocs.length ? h("div", { class: "ocs" }, ...ocs.map(o => ocFila(r, o))) : null,
       ocs.length && noComprados(r).length ? h("div", { style: "margin-top:8px;padding:6px 10px;border:1px solid #F1C5BF;border-radius:7px;background:#FCEDEB;color:#8A1F14;font-weight:700", text: "✖ " + noComprados(r).length + " de " + (r.lineas || []).length + " renglones no entraron en ninguna orden de compra" }) : null,
       ocs.length ? tablaCant(r) : null,
       h("div", { style: "margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" }, h("button", { type: "button", class: "btn light sm", onclick: () => CyReqForm.imprimir([CyReqForm.docReq(r)]) }, "📄 PDF de requisición"),
@@ -252,30 +294,65 @@ const N0 = v => Number(String(v ?? "").replace(/[,\s]/g, "")) || 0, F2 = v => ne
 function rcEstado(o) { const r = o.recepcion || {}, ls = r.lineas || {}, tot = (o.lineas || []).length, comp = (o.lineas || []).filter(l => N0(l.cant) > 0 && N0((ls[l.ix] || {}).recibido) >= N0(l.cant)).length, algo = Object.values(ls).some(x => N0(x.recibido) > 0);
   return comp >= tot && tot ? ["✓ Llegó completo", "p", 2] : algo ? ["Parcial · " + comp + " de " + tot + " completos", "n", 1] : ["Pendiente de llegar", "x", 0]; }
 function renderRc() {
-  const ob = $("#f-obra").value, L = RC.filter(o => !ob || o.obra === ob).sort((a, b) => rcEstado(a)[2] - rcEstado(b)[2] || b.folio.localeCompare(a.folio));
+  const ob = $("#f-obra").value, L = RC.filter(o => !ob || o.obra === ob).sort((a, b) => (rcEstado(a)[2] === 2) - (rcEstado(b)[2] === 2) || String(a.fechaPago || a.fechaAut || a.fecha || "9").localeCompare(String(b.fechaPago || b.fechaAut || b.fecha || "9")) || a.folio.localeCompare(b.folio));
   if (!L.length) { $("#rc-list").replaceChildren(h("p", { class: "empty", text: "Sin órdenes de compra por recibir." })); return; }
-  $("#rc-list").replaceChildren(...L.map(o => { const e = rcEstado(o), ls = (o.recepcion || {}).lineas || {}, rows = [];
-    const filas = (o.lineas || []).map(l => { const x = ls[l.ix] || {}, cant = h("input", { inputmode: "decimal", value: x.recibido != null ? String(x.recibido) : "", placeholder: "0", style: "width:90px;min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:0 6px;text-align:right", "aria-label": "Recibido de " + l.desc });
-      const chk = h("input", { type: "checkbox", "aria-label": "Llegó completo " + l.desc, style: "width:20px;height:20px" }); chk.checked = N0(x.recibido) >= N0(l.cant) && N0(l.cant) > 0;
-      chk.addEventListener("change", () => { cant.value = chk.checked ? String(l.cant) : ""; }); cant.addEventListener("input", () => { chk.checked = N0(cant.value) >= N0(l.cant) && N0(l.cant) > 0; });
-      const nota = h("input", { value: x.nota || "", placeholder: "Ej. faltaron 2 bultos, llegaron rotos…", style: "width:100%;min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:0 8px", "aria-label": "Nota de " + l.desc });
+  $("#rc-list").replaceChildren(...L.map(o => { const e = rcEstado(o), rcp = o.recepcion || {}, ls = rcp.lineas || {}, rows = [];
+    const filas = (o.lineas || []).map(l => { const x = ls[l.ix] || {}, ped = N0(l.cant);
+      const cant = h("input", { inputmode: "decimal", value: x.recibido != null ? String(x.recibido) : "", placeholder: "0", "aria-label": "Cantidad que llegó de " + l.desc });
+      const segB = [h("button", { type: "button", text: "✅ Completo" }), h("button", { type: "button", text: "🟡 Parcial" }), h("button", { type: "button", text: "❌ No llegó" })];
+      let modo = x.recibido == null ? 0 : N0(x.recibido) >= ped && ped > 0 ? 1 : N0(x.recibido) > 0 ? 2 : x.fecha ? 3 : 0;
+      const pinta = () => segB.forEach((b, k) => b.className = modo === k + 1 ? "on" + (k + 1) : "");
+      segB[0].onclick = () => { modo = 1; cant.value = String(l.cant); pinta(); };
+      segB[1].onclick = () => { modo = 2; if (N0(cant.value) >= ped) cant.value = ""; pinta(); cant.focus(); };
+      segB[2].onclick = () => { modo = 3; cant.value = "0"; pinta(); };
+      cant.addEventListener("input", () => { const v = N0(cant.value); modo = cant.value === "" ? 0 : v >= ped && ped > 0 ? 1 : v > 0 ? 2 : 3; pinta(); });
+      const paso = d => { cant.value = String(Math.max(0, Math.round((N0(cant.value) + d) * 100) / 100)); cant.dispatchEvent(new Event("input")); };
+      pinta();
+      const nota = h("input", { value: x.nota || "", placeholder: "Ej. faltaron 2 bultos, mañana traen el resto…", style: "width:100%;min-height:34px;border:1px solid #8A8A86;border-radius:6px;padding:0 8px", "aria-label": "Nota de " + l.desc });
       rows.push({ ix: l.ix, cant, nota });
-      const falta = N0(l.cant) - N0(x.recibido);
-      return h("tr", {}, h("td", { style: "text-align:center" }, chk), h("td", {}, h("div", { style: "font-weight:600", text: l.desc }), l.obs ? h("div", { class: "sub", text: l.obs }) : null),
-        h("td", { style: "text-align:right;font-family:var(--f-mono);white-space:nowrap", text: F2(l.cant) + " " + (l.unidad || "") }), h("td", {}, cant),
-        h("td", { style: "white-space:nowrap;font-size:12px;color:" + (falta > 0 && x.fecha ? "var(--bad)" : "var(--muted)"), text: x.fecha ? (falta > 0 ? "faltan " + F2(falta) : "completo") + " · " + fmtTs(x.fecha) + " · " + (x.por || "") : "" }), h("td", { style: "min-width:200px" }, nota)); });
-    const det = h("details", { class: "rq" }, h("summary", { style: "cursor:pointer;list-style:none" }, h("div", { class: "t" }, h("div", {}, h("b", { text: o.folio }), " ", h("span", { text: o.obra + " · " + (o.proveedor || "") + " · " + (o.lineas || []).length + " renglones" + (o.reqId ? " · req. " + o.reqId : "") })), h("span", { class: "chip " + e[1], text: e[0] })),
-        h("div", { class: "sub", text: (o.fechaPago ? "Pagada " + fmtD(o.fechaPago) : o.fechaAut ? "Autorizada " + fmtD(o.fechaAut) : "Por autorizar") + (o.recepcion && o.recepcion.ultima ? " · última recepción " + fmtTs(o.recepcion.ultima) + " por " + (o.recepcion.ultimoPor || "") : "") + " · toca para marcar lo que llegó" })),
-      h("div", { style: "overflow-x:auto;margin-top:10px" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:13px" }, h("thead", {}, h("tr", {}, ...["Llegó", "Material", "Pedido", "Recibido", "Estado", "Nota"].map(x => h("th", { style: "text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:6px;border-bottom:1px solid var(--line)", text: x })))),
-        h("tbody", {}, ...filas))),
-      h("div", { style: "display:flex;justify-content:flex-end;margin-top:10px" }, h("button", { type: "button", class: "btn sm", onclick: async () => {
-        const x = await sb.rpc("oc_recepcion", { p_folio: o.folio, p_lineas: rows.map(r => ({ ix: r.ix, recibido: r.cant.value === "" ? 0 : N0(r.cant.value), nota: r.nota.value.trim() })) });
-        if (x.error) return rcMsg(x.error.message, "warn-msg"); rcMsg("Recepción de " + o.folio + " guardada: " + x.data.resumen + "."); await cargarRc(); } }, "Guardar recepción")));
+      const falta = ped - N0(x.recibido);
+      const reg = x.fecha ? h("div", { style: "font-size:12px;line-height:1.35;color:" + (falta > 0 && N0(x.recibido) > 0 ? "var(--warn)" : "var(--muted)") },
+          x.primera ? h("div", { text: "✔ llegó " + fmtTs(x.primera) }) : null, h("div", { text: (falta > 0 ? (N0(x.recibido) > 0 ? "faltan " + F2(falta) : "no ha llegado") : "completo") + " · " + fmtTs(x.fecha) }), h("div", { text: x.por || "" }))
+        : h("span", { class: "pend-reg", text: "⏳ se registra al guardar" });
+      return h("tr", { style: modo === 2 ? "background:#FFF6E0" : null }, h("td", {}, h("div", { style: "font-weight:700", text: l.desc }), l.obs ? h("div", { class: "sub", text: l.obs }) : null),
+        h("td", { style: "text-align:right;font-family:var(--f-mono);white-space:nowrap", text: F2(l.cant) + " " + (l.unidad || "") }),
+        h("td", {}, h("div", { class: "seg" }, ...segB)), h("td", {}, h("div", { class: "stp" }, h("button", { type: "button", text: "−", "aria-label": "menos", onclick: () => paso(-1) }), cant, h("button", { type: "button", text: "+", "aria-label": "más", onclick: () => paso(1) }))),
+        h("td", { style: "min-width:190px" }, nota), h("td", { style: "min-width:140px" }, reg)); });
+    const recibio = h("input", { type: "text", value: rcp.recibio || "", placeholder: "✍️ Quién recibió (ej. Cabo Juan Pérez)", "aria-label": "Quién recibió" });
+    const foto = h("input", { type: "file", accept: "image/*,application/pdf", capture: "environment", hidden: true }), fotoTxt = h("span", { class: "sub", text: "" });
+    foto.addEventListener("change", () => { fotoTxt.textContent = foto.files[0] ? "📎 " + foto.files[0].name : ""; });
+    const pagada = o.fechaPago ? (o.fechaPago.length > 10 ? o.fechaPago : o.fechaPago + "T12:00:00") : null;
+    const sello = h("div", { class: "sello" });
+    const pintaSello = () => { const ahora = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+      sello.replaceChildren(h("div", {}, "🕒 Al guardar se registra: ", h("b", { text: fmtTs(ahora) }), " · " + (ME || "") + " · " + o.obra),
+        h("div", {}, "⏱️ Tiempos de esta OC: ", ...[pagada ? [h("b", { text: dur(pagada) }), " desde el pago"] : null, o.fecha ? [" · ", h("b", { text: dur(o.fecha.length > 10 ? o.fecha : o.fecha + "T12:00:00") }), " desde que se hizo la OC"] : null, o.fechaReq ? [" · ", h("b", { text: dur(o.fechaReq.length > 10 ? o.fechaReq : o.fechaReq + "T12:00:00") }), " desde la requisición"] : null].filter(Boolean).flat())); };
+    pintaSello();
+    const llegadas = (rcp.llegadas || []).slice().reverse();
+    const hist = llegadas.length ? h("details", { style: "margin-top:8px" }, h("summary", { style: "cursor:pointer;font-weight:700;font-size:13px", text: "🗂 Llegadas registradas (" + llegadas.length + ")" }),
+      ...llegadas.map(g => h("div", { class: "sub", style: "padding:3px 0" }, fmtTs(g.ts) + " · " + (g.por || "") + (g.recibio ? " · recibió " + g.recibio : "") + " · " + Object.entries(g.cantidades || {}).map(([k, v]) => { const l = (o.lineas || []).find(z => String(z.ix) === String(k)); return (v > 0 ? "+" : "") + F2(v) + " " + (l ? l.desc : "renglón " + (Number(k) + 1)); }).join(", "),
+        g.remision ? h("button", { type: "button", class: "btn light sm", style: "margin-left:8px;min-height:26px", onclick: async () => { const u = await sb.storage.from("remisiones").createSignedUrl(g.remision, 300); if (u.error) return rcMsg("No se pudo abrir la remisión: " + u.error.message, "warn-msg"); window.open(u.data.signedUrl, "_blank"); } }, "📎 remisión") : null))) : null;
+    const det = h("details", { class: "rq", "data-rc": o.folio }, h("summary", { style: "cursor:pointer;list-style:none" }, h("div", { class: "t" }, h("div", {}, h("b", { text: "📦 " + o.folio }), " ", h("span", { text: o.obra + " · " + (o.proveedor || "") + " · " + (o.lineas || []).length + " renglones" + (o.reqId ? " · req. " + o.reqId : "") })), h("span", { class: "chip " + e[1], text: e[0] })),
+        h("div", { class: "sub", text: (o.fechaPago ? "💰 Pagada " + fmtD(o.fechaPago) : o.fechaAut ? "Autorizada " + fmtD(o.fechaAut) : "Por autorizar") + (rcp.ultima ? " · última recepción " + fmtTs(rcp.ultima) + " por " + (rcp.ultimoPor || "") : "") + " · toca para registrar lo que llegó" })),
+      h("div", { style: "overflow-x:auto;margin-top:10px" }, h("table", { style: "width:100%;border-collapse:collapse;font-size:13px" }, h("thead", {}, h("tr", {}, ...["Material", "Pedido", "¿Cómo llegó?", "Cantidad que llegó", "Nota", "Registro"].map(x => h("th", { style: "text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:6px;border-bottom:1px solid var(--line)", text: x })))),
+        h("tbody", {}, ...filas.map(tr => { [...tr.children].forEach(td => td.style.cssText += ";padding:6px;border-bottom:1px solid var(--line);vertical-align:middle"); return tr; })))),
+      h("div", { class: "rcbar" }, h("button", { type: "button", class: "btn light sm", onclick: () => foto.click() }, "📸 Foto de la remisión (opcional)"), foto, fotoTxt, recibio, h("span", { style: "flex:1" }),
+        h("button", { type: "button", class: "btn sm", style: "background:#1F8A4C;border-color:#1F8A4C", onclick: async ev => { const b = ev.currentTarget; b.disabled = true;
+          try { let remision = null;
+            if (foto.files[0]) { const f = foto.files[0], ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, ""), path = o.obra + "/" + o.folio + "/" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "." + ext;
+              const up = await sb.storage.from("remisiones").upload(path, f, { upsert: false, contentType: f.type || undefined }); if (up.error) { rcMsg("No se pudo subir la foto de la remisión: " + up.error.message + ". Se guarda la llegada sin foto.", "warn-msg"); } else remision = path; }
+            const lin = rows.map(r => ({ ix: r.ix, recibido: r.cant.value === "" ? 0 : N0(r.cant.value), nota: r.nota.value.trim() }));
+            let x = await sb.rpc("oc_recepcion", { p_folio: o.folio, p_lineas: lin, p_extra: { recibio: recibio.value.trim(), remision } });
+            if (x.error && /p_extra|function|does not exist|schema cache/i.test(x.error.message || "")) x = await sb.rpc("oc_recepcion", { p_folio: o.folio, p_lineas: lin });
+            if (x.error) return rcMsg(x.error.message, "warn-msg");
+            rcMsg("📦 Llegada de " + o.folio + " guardada el " + fmtTs(x.data.ultima) + ": " + x.data.resumen + (pagada ? " · " + dur(pagada, x.data.ultima) + " desde el pago" : "") + ".");
+            await cargarRc(); } finally { b.disabled = false; } } }, "Guardar llegada")),
+      sello, hist);
+    det.addEventListener("toggle", () => { if (det.open) pintaSello(); });
     if (e[2] < 2 && (o.recepcion || o.fechaAut)) det.open = false;
     return det; }));
 }
 function rcMsg(t, cls) { $("#rc-msg").replaceChildren(...(t ? [h("p", { class: cls || "ok-msg", text: t })] : [])); }
-async function cargarRc() { const r = await sb.rpc("res_recepcion"); if (r.error) { $("#rc-list").replaceChildren(h("p", { class: "empty", text: /res_recepcion/.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase." : "No se pudo leer la recepción." })); return; } RC = r.data || []; renderRc(); }
+async function cargarRc() { const r = await sb.rpc("res_recepcion"); if (r.error) { $("#rc-list").replaceChildren(h("p", { class: "empty", text: /res_recepcion/.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase." : "No se pudo leer la recepción." })); return; } RC = r.data || []; renderRc(); renderReq(); render(); }
 async function cargarReq() { const r = await sb.rpc("req_lista"); if (r.error) { $("#drop").hidden = true; rqMsg(/req_lista/.test(r.error.message || "") ? "Falta correr el SQL 16 en Supabase para subir requisiciones." : "No se pudieron leer tus requisiciones.", "warn-msg"); return; }
   RQ = (r.data && r.data.requisiciones) || []; MIS = (r.data && r.data.obras) || []; $("#drop").hidden = !MIS.length;
   const sel = $("#f-obra"); [...new Set(MIS.concat(RQ.map(x => x.obra)))].filter(o => ![...sel.options].some(x => x.value === o)).sort().forEach(o => sel.append(h("option", { value: o, text: o }))); renderReq(); }
@@ -305,10 +382,12 @@ function render() {
   const mes = new Date().toISOString().slice(0, 7);
   $("#band").replaceChildren(...[["Por autorizar", x => paso(x) === 0], ["Autorizadas · sin liberar", x => paso(x) === 1], ["Liberadas · por pagar", x => paso(x) === 2], ["Pagadas este mes", x => paso(x) === 3 && String(x.fecha_pago).slice(0, 7) === mes]]
     .map(([t, f]) => h("div", {}, h("span", { text: t }), h("b", { text: MXN.format(sum(f)) }), h("i", { text: n(f) + " OC" }))));
-  const vis = base.filter(x => (ver === "todas" || (ver === "pagadas" ? paso(x) === 3 : paso(x) < 3)) && (!q || [x.oc, x.proveedor, x.notas, x.solicita].join(" ").toUpperCase().includes(q)))
-    .sort((a, b) => paso(a) - paso(b) || String(b.fecha_captura || "").localeCompare(String(a.fecha_captura || "")));
+  const RM = RCMAP(), folioDe = x => String(x.oc || "").split(" · ")[0].trim(), llDe = x => llegada(RM[folioDe(x)]);
+  const vis = base.filter(x => (ver === "todas" || (ver === "pagadas" ? paso(x) === 3 : ver === "porrecibir" ? paso(x) === 3 && RM[folioDe(x)] && !(llDe(x) || {}).completa : paso(x) < 3)) && (!q || [x.oc, x.proveedor, x.notas, x.solicita].join(" ").toUpperCase().includes(q)))
+    .sort((a, b) => String(b.fecha_captura || "").localeCompare(String(a.fecha_captura || "")) || String(b.oc || "").localeCompare(String(a.oc || "")));
   if (!vis.length) { $("#list").replaceChildren(h("p", { class: "empty", text: "Sin órdenes de compra con estos filtros." })); return; }
-  $("#list").replaceChildren(...vis.map(x => { const p = paso(x), et = etiqueta(x);
+  const verN = window.__ocVer || 3, resto = vis.length - verN;
+  $("#list").replaceChildren(...vis.slice(0, verN).map(x => { const p = paso(x), et = etiqueta(x);
     const IC = ["📤", "✅", "🔓", "💰"];
     const st = (i, t, f) => h("div", { class: "step k" + i + (i <= p ? (i === 3 ? " done paid" : " done") : i === p + 1 ? " now" : ""), style: i ? "--cp:" + ["#2a78d6", "#d98c00", "#7c3aed", "#1F8A4C"][i - 1] : null }, h("i", { text: IC[i] }), h("div", { text: t }), (f || i === p + 1) ? h("small", { text: f || "en proceso" }) : null);
     return h("div", { class: "oc e" + Math.min(3, Math.max(0, p)) },
@@ -323,7 +402,13 @@ function render() {
             ev.target.disabled = true; const r = await sb.rpc("oc_vobo", { p_folio: String(x.oc).split(" · ")[0], p_pago: x.parc_idx, p_nota: nota });
             if (r.error) { ev.target.disabled = false; alert(/oc_vobo/.test(r.error.message || "") ? "Falta correr el SQL 29 en Supabase." : r.error.message); return; }
             const q = await sb.rpc("res_compras"); if (!q.error) L = q.data || []; render(); } }, "👍 Dar visto bueno (trabajo entregado)")) : null),
-      h("div", { class: "steps" }, st(0, "Subida por Compras", fmtD(x.fecha_captura)), st(1, "Autorizada", fmtD(x.fecha_aut)), st(2, "Liberada para pago", fmtD(x.fecha_lib)), st(3, "Pagada", fmtD(x.fecha_pago)))); }));
+      h("div", {}, h("div", { class: "steps s5" }, st(0, "Subida por Compras", fmtD(x.fecha_captura)), st(1, "Autorizada", fmtD(x.fecha_aut)), st(2, "Liberada para pago", fmtD(x.fecha_lib)), st(3, "Pagada", fmtD(x.fecha_pago)),
+          (() => { const ll = llDe(x), rc = RM[folioDe(x)]; return h("div", { class: "step k6" + (ll && ll.completa ? " done" : p === 3 && rc ? " now" : ""), style: "--cp:#1F8A4C" }, h("i", { text: "📦" }), h("div", { text: "Llegó a obra" }),
+            ll ? h("small", { text: ll.completa ? fmtTs(ll.ts) : ll.txt }) : p === 3 && rc ? h("small", { text: "por registrar" }) : null); })()),
+        p === 3 && RM[folioDe(x)] && !(llDe(x) || {}).completa ? h("div", { style: "text-align:right;margin-top:6px" }, h("button", { type: "button", class: "btn sm", style: "background:#1F8A4C;border-color:#1F8A4C", onclick: () => irRecepcion(folioDe(x)) }, "📦 Registrar llegada a obra")) : null)); }));
+  if (resto > 0 || verN > 3) $("#list").append(h("div", { style: "display:flex;gap:8px;justify-content:center;margin-top:4px" },
+    resto > 0 ? h("button", { type: "button", class: "btn light sm", onclick: () => { window.__ocVer = verN + 10; render(); } }, "▾ Ver " + Math.min(10, resto) + " más (quedan " + resto + ")") : null,
+    verN > 3 ? h("button", { type: "button", class: "btn light sm", onclick: () => { window.__ocVer = 3; render(); $("#ocs").scrollIntoView({ behavior: "smooth" }); } }, "▴ Ver solo las 3 más recientes") : null));
 }
 (async () => {
   const { data } = await sb.auth.getSession(); const ses = data.session;
@@ -336,6 +421,7 @@ function render() {
   L = r.data || [];
   const sel = $("#f-obra"); [...new Set(L.map(x => x.obra))].sort().forEach(o => sel.append(h("option", { value: o, text: o })));
   render(); await cargarReq(); await cargarRc();
+  const hs = location.hash.replace("#", ""); if (hs === "nueva") abrirForm({}, "Nueva requisición"); else if (["ocs", "recepcion"].includes(hs)) { if (hs === "ocs") { $("#f-ver").value = "todas"; render(); } document.getElementById(hs).scrollIntoView({ behavior: "smooth" }); }
 })();
 ["#f-obra", "#f-ver"].forEach(s => $(s).addEventListener("change", () => { render(); renderReq(); renderRc(); }));
 $("#b-subir").addEventListener("click", () => $("#file").click());

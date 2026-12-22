@@ -12,7 +12,8 @@ const GRUPOS = rol => [
     ["lista", "ordenes", "🧾", "Órdenes de compra", "P · SE · OC-obra · VEH"],
     ["mat", "ordenes", "📦", "Materialización", "Expediente completo: cotización, OC, pago y factura"],
     ["rep", "ordenes", "📊", "Reportes por proveedor y producto", "Compras del periodo"],
-    ["cal", "ordenes", "📅", "Calendario de compras", "Entregas y lo que se está rezagando", "cal"]].concat((window.CASYCO_CFG || {}).capturaManual ? [["captura", "index", "✍️", "Captura manual (Odoo)", "Solo mientras se usa Odoo"]] : []) },
+    ["cal", "ordenes", "📅", "Calendario de compras", "Entregas y lo que se está rezagando", "cal"],
+    ["tiempos", "tiempos", "⏱️", "Tiempos de entrega", "Cuánto tarda cada proveedor y material en llegar a obra"]].concat((window.CASYCO_CFG || {}).capturaManual ? [["captura", "index", "✍️", "Captura manual (Odoo)", "Solo mientras se usa Odoo"]] : []) },
   { id: "filtro", t: "Filtro de autorización", go: ["filtro", "index"], badge: "filtro" },
   rol === "compras" ? null : { id: "fin", t: "Finanzas", items: [
     ["finanzas", "index", "📈", "Estado financiero", "Por obra y división"],

@@ -46,7 +46,7 @@ a{color:#1E3A8A}a:hover{color:#15171C}
 .in{font:inherit;font-size:15px;padding:10px 12px;border:1px solid #B9B7AF;border-radius:6px;background:#fff;color:#15171C;min-height:44px;width:100%}
 .in:focus{outline:2px solid #1E3A8A;outline-offset:1px;border-color:#1E3A8A}
 @media (max-width:640px){.wrap{padding:16px !important}.rep{padding:20px !important}}
-@media print{.noprint{display:none !important}.bgpage{height:auto !important;overflow:visible !important}div{max-height:none !important;overflow:visible !important}body,.bgpage{background:#FFFFFF !important}.wrap{padding:0 !important;max-width:none !important}.rep{border:none !important;padding:0 !important;max-width:none !important;box-shadow:none !important}.rep section,.rep tr{break-inside:avoid}@page{size:letter landscape;margin:12mm}}
+@media print{.noprint{display:none !important}.bgpage{height:auto !important;overflow:visible !important}div{max-height:none !important;overflow:visible !important}body,.bgpage{background:#FFFFFF !important}.wrap{padding:0 !important;max-width:none !important}.rep{border:none !important;padding:0 !important;max-width:none !important;box-shadow:none !important}.rep tr,.rep h2,.rep .kp{break-inside:avoid}.rep h2{break-after:avoid}.rep thead{display:table-header-group}.rep tfoot{display:table-row-group}@page{size:letter landscape;margin:12mm}}
 
 </style>
 </head>
@@ -603,8 +603,8 @@ class Component extends DCLogic {
       const cod = o => String(o || 'SIN OBRA').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'OBRA';
       const loteDe = {}; obrasL.forEach(o => { loteDe[o] = base + '-' + cod(o); });
       selList.forEach(r => this.upd(r.id, { estatus: 'AUTORIZADO', fechaLib: hoy, lote: loteDe[r.obra], libero: st.userEmail || '' }));
-      this.setState({ selLib: {}, ordenLote: obrasL.length === 1 ? loteDe[obrasL[0]] : '', ordenObras: obrasL.length === 1 ? [] : obrasL, filtroVista: 'pagar', report: 'orden', copiado: '', undo: null,
-        flash: selList.length + ' OCs liberadas para pago · ' + (obrasL.length === 1 ? 'lote ' + loteDe[obrasL[0]] : obrasL.length + ' lotes, uno por obra: ' + obrasL.map(o => loteDe[o]).join(', ')) + '. Contabilidad ya las ve en «Liberado · por pagar».', flashPagar: false });
+      this.setState({ selLib: {}, ordenLote: obrasL.length === 1 ? loteDe[obrasL[0]] : '', ordenObras: obrasL.length === 1 ? [] : obrasL, copiado: '', undo: null,
+        flash: selList.length + (selList.length === 1 ? ' OC liberada para pago · ' : ' OCs liberadas para pago · ') + (obrasL.length === 1 ? 'lote ' + loteDe[obrasL[0]] : obrasL.length + ' lotes, uno por obra: ' + obrasL.map(o => loteDe[o]).join(', ')) + '. Contabilidad ya las ve en «Liberado · por pagar». La orden de pago quedó lista: ábrela o descárgala cuando quieras con el botón 📄.', flashOrden: selList.length + (selList.length === 1 ? ' OC liberada para pago · ' : ' OCs liberadas para pago · ') + (obrasL.length === 1 ? 'lote ' + loteDe[obrasL[0]] : obrasL.length + ' lotes, uno por obra: ' + obrasL.map(o => loteDe[o]).join(', ')) + '. Contabilidad ya las ve en «Liberado · por pagar». La orden de pago quedó lista: ábrela o descárgala cuando quieras con el botón 📄.', flashPagar: false });
     };
     // liberado por pagar: filtro por obras y lote para la orden de pago
     const ppObrasAll = Array.from(new Set(porPagar.map(r => r.obra))).sort();
@@ -1103,7 +1103,7 @@ class Component extends DCLogic {
       irLib: () => this.setState({ tab: 'filtro', filtroVista: 'liberar', flash: '', report: null }), hoyIso: hoy,
       vAutStyle: 'min-height:40px;padding:0 14px;border:none;border-radius:6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;' + (vista === 'autorizar' ? 'background:#15171C;color:#FFFFFF' : 'background:transparent;color:#15171C'),
       vPagStyle: 'min-height:40px;padding:0 14px;border:none;border-radius:6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;' + (vista === 'pagar' ? 'background:#15171C;color:#FFFFFF' : 'background:transparent;color:#15171C'),
-      hasFlash: !!st.flash, flash: st.flash, flashVerPagar: !!st.flashPagar, cerrarFlash: () => this.setState({ flash: '', undo: null, flashLote: null }),
+      hasFlash: !!st.flash, flash: st.flash, flashVerPagar: !!st.flashPagar, cerrarFlash: () => this.setState({ flash: '', undo: null, flashLote: null, flashOrden: false }), flashOrden: !!st.flashOrden && st.flashOrden === st.flash, verOrdenFlash: () => this.setState({ report: 'orden', copiado: '', flashOrden: false }),
       hasFlashLote: !!(st.flashLote && st.esDueno && window.CyBancos && window.CyBancos.generarLote), flashLoteTxt: st.flashLote ? '✅ Lote ' + st.flashLote.lote + ' pagado completo (' + st.flashLote.n + ' de ' + st.flashLote.n + ')' : '',
       genFlashLote: async (ev) => { const fl0 = st.flashLote; if (!fl0) return; const btn = ev && ev.currentTarget; if (btn) { btn.disabled = true; btn.textContent = 'Generando…'; }
         const L = (this.state.rows || []).filter(x => x.lote === fl0.lote && x.fechaPago);
@@ -1264,7 +1264,7 @@ ${(v.reviewers || []).map((rv) => html`
 ${v.hasFlash ? html`
 <div role="status" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #DCEFE4; color: #14532D; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600">
 <span>${v.flash}</span>
-<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
+<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.flashOrden ? html`<button type="button" onClick="${v.verOrdenFlash}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">📄 Orden de pago (ver / descargar PDF)</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
 </div>
 ` : null}
 ${v.isVistaAut ? html`
@@ -1338,7 +1338,7 @@ ${v.canLiberar && !v.libVacia ? html`
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button type="button" onClick="${v.selTodoLib}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8A8D94; border-radius: 6px; background: transparent; color: #F3F2EE; font: inherit; font-size: 14px; cursor: pointer">Seleccionar todo</button>
 <button type="button" onClick="${v.limpiarSel}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8A8D94; border-radius: 6px; background: transparent; color: #F3F2EE; font: inherit; font-size: 14px; cursor: pointer">Limpiar</button>
-<button type="button" onClick="${v.liberar}" disabled="${!v.haySel}" style="${'min-height: 44px; padding: 0 18px; border: none; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 700; ' + (v.haySel ? 'background: #F59E0B; color: #15171C; cursor: pointer' : 'background: #5B5F68; color: #E6E4DC; cursor: not-allowed')}">Liberar para pago y generar orden</button>
+<button type="button" onClick="${v.liberar}" disabled="${!v.haySel}" style="${'min-height: 44px; padding: 0 18px; border: none; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 700; ' + (v.haySel ? 'background: #F59E0B; color: #15171C; cursor: pointer' : 'background: #5B5F68; color: #E6E4DC; cursor: not-allowed')}">Liberar para pago</button>
 </div>
 </div>
 ` : null}
@@ -1452,7 +1452,7 @@ ${(v.byObra || []).map((d) => html`
 ${v.hasFlash ? html`
 <div role="status" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #DCEFE4; color: #14532D; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600">
 <span>${v.flash}</span>
-<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
+<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">${v.hasFlashLote ? html`<span style="font-weight: 700; color: #14532D">${v.flashLoteTxt}</span><button type="button" onClick="${v.genFlashLote}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1F6B3F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">🧾 Generar comprobación</button>` : null}${v.flashOrden ? html`<button type="button" onClick="${v.verOrdenFlash}" style="min-height: 34px; padding: 0 12px; border: none; border-radius: 5px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">📄 Orden de pago (ver / descargar PDF)</button>` : null}${v.hasUndo ? html`<button type="button" onClick="${v.deshacer}" style="min-height: 34px; padding: 0 12px; border: 1px solid #9F1D12; border-radius: 5px; background: #FFFFFF; color: #9F1D12; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Deshacer</button>` : null}${v.flashVerPagar ? html`<button type="button" onClick="${v.irLib}" style="min-height: 34px; padding: 0 12px; border: 1px solid #14532D; border-radius: 5px; background: #FFFFFF; color: #14532D; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Ir a liberar</button>` : null}<button type="button" onClick="${v.cerrarFlash}" aria-label="Cerrar aviso" style="min-height: 34px; padding: 0 10px; border: none; background: transparent; color: #14532D; font: inherit; font-size: 13px; cursor: pointer">Cerrar</button></span>
 </div>
 ` : null}
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
@@ -1570,7 +1570,8 @@ ${v.inReport ? html`
 <button type="button" onClick="${v.cerrarRep}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B9B7AF; border-radius: 6px; background: #FFFFFF; color: #15171C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">← Volver a la app</button>
 <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">${v.isRepOrden ? html`${v.hasCopiado ? html`<span role="status" style="font-size: 13px; color: #14532D; font-weight: 600">${v.copiado}</span>` : null}<button type="button" onClick="${v.copiarOrden}" style="min-height: 44px; padding: 0 14px; border: 1px solid #B9B7AF; border-radius: 6px; background: #FFFFFF; color: #15171C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copiar texto para Dulce</button><button type="button" onClick="${v.correoOrden}" style="min-height: 44px; padding: 0 14px; border: 1px solid #B9B7AF; border-radius: 6px; background: #FFFFFF; color: #15171C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir en el correo</button>` : null}<button type="button" onClick="${v.imprimir}" style="min-height: 44px; padding: 0 18px; border: none; border-radius: 6px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Imprimir / guardar PDF</button></span>
 </div>
-<article class="rep" style="background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px; padding: 40px 44px; max-width: 1100px; margin: 0 auto">
+${v.isRepOrden ? html`<style>@media print{@page{size:letter portrait;margin:10mm}.rep.orden{font-size:12px}.rep.orden h1{font-size:22px !important}.rep.orden .kps{margin:12px 0 !important;gap:8px !important}.rep.orden .kps>div{padding:8px 10px !important}.rep.orden .kps>div>div:nth-child(2){font-size:17px !important}.rep.orden ul{font-size:12px !important;line-height:1.45 !important}.rep.orden section{margin-bottom:14px !important}.rep.orden table{font-size:10px !important;width:100% !important}.rep.orden th,.rep.orden td{padding:4px 5px !important;font-size:10px !important}.rep.orden th{letter-spacing:0 !important}.rep.orden td:nth-child(5),.rep.orden td:nth-child(6){font-size:9px !important;white-space:normal !important;word-break:break-all}.rep.orden h2{font-size:14px !important}.rep.orden .firmas{margin-top:28px !important}.rep.orden .pie{margin-top:8px !important;padding-top:6px !important}}</style>` : null}
+<article class="${v.isRepOrden ? 'rep orden' : 'rep'}" style="background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px; padding: 40px 44px; max-width: 1100px; margin: 0 auto">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 18px; border-bottom: 3px solid #15171C">
 <div>
 <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; color: #B45309">CASYCO · DESARROLLO E INGENIERÍA</div>
@@ -1580,7 +1581,7 @@ ${v.inReport ? html`
 <div style="text-align: right; font-size: 12px; color: #5B5F68; line-height: 1.6">${v.repTag}<br />Generado ${v.repGenerado}</div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 24px 0">
+<div class="kps" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 24px 0">
 ${(v.repKpis || []).map((k) => html`
 <div style="${k.style}">
 <div style="font-size: 12px; font-weight: 600; opacity: 0.85">${k.label}</div>
@@ -1614,7 +1615,7 @@ ${(g.items || []).map((r) => html`
 </section>
 `)}
 <div style="display: flex; justify-content: flex-end; gap: 12px; font-size: 18px; font-weight: 700; padding: 10px 0; border-top: 3px solid #15171C"><span>TOTAL A PAGAR (${v.ordenN} OCs)</span><span style="font-family: 'IBM Plex Mono', monospace">${v.ordenTotTxt}</span></div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; font-size: 13px; text-align: center">
+<div class="firmas" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; font-size: 13px; text-align: center; break-inside: avoid">
 <div style="border-top: 1px solid #15171C; padding-top: 6px">Autorizó<br /><b>Dirección</b></div>
 <div style="border-top: 1px solid #15171C; padding-top: 6px">Recibió<br /><b>Contabilidad</b></div>
 <div style="border-top: 1px solid #15171C; padding-top: 6px">Pagó<br /><b>Nombre y fecha</b></div>
@@ -1705,7 +1706,7 @@ ${v.isRepBanco ? html`
 </section>
 ` : null}
 
-<div style="margin-top: 28px; padding-top: 12px; border-top: 1px solid #DDDBD4; font-size: 11px; color: #5B5F68; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px">
+<div class="pie" style="margin-top: 28px; padding-top: 12px; border-top: 1px solid #DDDBD4; font-size: 11px; color: #5B5F68; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px">
 <span>Fuente: filtro de compras CASYCO · órdenes de compra de Odoo</span>
 <span>Montos con IVA · MXN</span>
 </div>

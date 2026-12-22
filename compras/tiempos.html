@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<title>Tiempos de entrega de proveedores · CASYCO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#EEF1F5;--ink:#15171C;--muted:#5B5F68;--line:#DDE3EC;--ok:#1F8A4C;--warn:#C27C0E;--bad:#B3261E;--navy:#26446E;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 48px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:14px 0 12px}
+.pills button,.pills select{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 13px;font:700 13px inherit;cursor:pointer;color:inherit}
+.pills button.on{background:#1f2e5c;color:#fff;border-color:#1f2e5c}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.k>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.k span{font-size:12px;color:var(--muted);display:block}.k b{font:800 22px Archivo,sans-serif}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}.card h3{margin:0 0 8px;font:700 17px Archivo,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{font:600 11px var(--f-mono);color:var(--muted);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:8px;border-bottom:1px solid #F0F2F5;vertical-align:middle}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sub{font-size:12px;color:var(--muted)}
+.bar{height:9px;border-radius:5px;background:#EEF0F3;overflow:hidden;width:130px;display:inline-block;vertical-align:middle;margin-right:6px}.bar i{display:block;height:100%}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:10px;padding:2px 9px}
+.note{background:#F3F6FB;border-left:4px solid var(--navy);padding:9px 13px;border-radius:4px;font-size:13px}
+.btn{min-height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.print-h{display:none}
+@media print{@page{size:letter portrait;margin:10mm}body{background:#fff}.noprint,.cy-top{display:none!important}.print-h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}.print-h img{height:38px}
+  .card,.k>div{border:1px solid #bbb;box-shadow:none;break-inside:avoid}.wrap{padding:0}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cy-top">
+    <div class="cy-brand"><a class="cy-logo" href="../" title="Inicio"><img src="../logo-dic.png" alt="DIC"></a><span class="cy-ico" data-ico="compras" data-px="24"></span>
+      <div><h1>📊 Tiempos de entrega de proveedores</h1><div class="cy-sub">Cuánto tarda cada proveedor y cada material en llegar a obra</div></div></div>
+    <div class="cy-who"><span id="who"></span><a href="residente.html" id="volver">Compras de mi obra</a><a href="../">Inicio</a></div>
+  </header>
+  <div class="print-h"><img src="../logo-dic.png" alt="DIC"><div style="text-align:right;font-size:11px"><b>DESARROLLO E INGENIERÍA CASYCO S. de R.L. de C.V.</b><br>Tiempos de entrega de proveedores<br><span id="p-sub"></span></div></div>
+  <div class="pills noprint" id="pills">
+    <button type="button" data-p="90" class="on">Últimos 3 meses</button><button type="button" data-p="mes">Este mes</button><button type="button" data-p="todo">Todo</button>
+    <select id="f-obra" aria-label="Obra"><option value="">🏗️ Todas mis obras</option></select>
+    <span style="flex:1"></span><button type="button" class="btn" id="imp">🖨️ Imprimir / PDF</button>
+  </div>
+  <div class="k" id="kpis"></div>
+  <div class="card"><h3>🚚 Tiempo de entrega por proveedor</h3><div id="t-prov"><p class="empty">Cargando…</p></div></div>
+  <div class="card"><h3>🧱 Por material</h3><div id="t-mat"></div></div>
+  <div class="card"><h3>📦 Últimas entregas</h3><div id="t-ult"></div></div>
+  <p class="note">Sale solo de las fechas y horas que registra el sistema: cuándo se hizo la orden de compra, cuándo se pagó y cuándo el residente registró que llegó a obra (la primera llegada de cada material). «Completa a la primera» = todo llegó en la primera entrega. Rápido ≤ 1.5 días · Regular ≤ 3.5 días · Lento más de 3.5 días (de la OC a la obra).</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+function h(t, a, ...k) { const e = document.createElement(t); for (const [x, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (x === "class") e.className = v; else if (x === "text") e.textContent = v; else if (x.startsWith("on")) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v === true ? "" : v); } k.flat().forEach(c => c != null && e.append(c)); return e; }
+const C = window.CASYCO_CFG || {}, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+const ms = t => { if (!t) return NaN; const s = String(t); return new Date(s.length <= 10 ? s + "T12:00:00" : s.slice(0, 19)).getTime(); };
+const dias = (a, b) => { const x = (ms(b) - ms(a)) / 864e5; return isFinite(x) ? Math.max(0, x) : null; };
+const fd = v => v == null ? "—" : (v < 1 ? Math.round(v * 24) + " h" : (Math.round(v * 10) / 10).toLocaleString("es-MX") + (v >= 1 && v < 1.05 ? " día" : " días"));
+const fmtD = s => s ? String(s).slice(8, 10) + "/" + String(s).slice(5, 7) + "/" + String(s).slice(0, 4) : "";
+const prom = L => { const v = L.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const nivel = d => d == null ? ["—", "#ECEDEF", "#5B5F68"] : d <= 1.5 ? ["Rápido", "#E3F3E9", "#1F8A4C"] : d <= 3.5 ? ["Regular", "#FFF3D6", "#7A4A00"] : ["Lento", "#FCEDEB", "#B3261E"];
+const matKey = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !/^\d/.test(w)).slice(0, 2).join(" ") || "OTROS";
+let D = [], per = "90";
+function filtrar() { const ob = $("#f-obra").value, hoy = new Date(), desde = per === "90" ? new Date(hoy - 90 * 864e5).toISOString().slice(0, 10) : per === "mes" ? hoy.toISOString().slice(0, 8) + "01" : "";
+  return D.filter(x => (!ob || x.obra === ob) && (!desde || String(x.llego) >= desde)); }
+function pinta() {
+  const L = filtrar().map(x => { const lls = (x.materiales || []).filter(m => Number(m.recibido) > 0 && m.llego).map(m => m.llego).sort();
+    return Object.assign({}, x, { dOC: dias(x.creada, x.llego), dPago: x.pagada ? dias(x.pagada, x.llego) : null, primera: x.completa && lls.length && lls[0].slice(0, 10) === lls[lls.length - 1].slice(0, 10) }); });
+  $("#p-sub").textContent = ($("#f-obra").value || "Todas las obras") + " · " + { "90": "últimos 3 meses", mes: "este mes", todo: "todo el historial" }[per] + " · " + new Date().toLocaleDateString("es-MX");
+  const inc = L.filter(x => !x.completa || x.noLlegaron).length;
+  $("#kpis").replaceChildren(...[["📦 OCs recibidas", String(L.length), "con fecha de llegada registrada"], ["⏱️ Promedio OC → obra", fd(prom(L.map(x => x.dOC))), ""], ["💰 Promedio pago → obra", fd(prom(L.map(x => x.dPago))), ""],
+    ["⚠️ Llegaron incompletas", String(inc), L.length ? Math.round(inc / L.length * 100) + " % de las entregas" : ""]].map(([a, b, c]) => h("div", {}, h("span", { text: a }), h("b", { text: b }), c ? h("span", { text: c }) : null)));
+  if (!L.length) { $("#t-prov").replaceChildren(h("p", { class: "empty", text: "Todavía no hay entregas registradas en este periodo. Se llenan solas cuando el residente registra la llegada a obra." })); $("#t-mat").replaceChildren(); $("#t-ult").replaceChildren(); return; }
+  const P = {}; L.forEach(x => { const k = x.proveedor || "SIN PROVEEDOR"; const p = P[k] = P[k] || { n: 0, oc: [], pago: [], prim: 0, mats: {} }; p.n++; p.oc.push(x.dOC); p.pago.push(x.dPago); if (x.primera) p.prim++;
+    (x.materiales || []).forEach(m => { const mk = matKey(m.desc); p.mats[mk] = (p.mats[mk] || 0) + 1; }); });
+  const PR = Object.entries(P).map(([k, p]) => ({ k, n: p.n, oc: prom(p.oc), pago: prom(p.pago), pct: Math.round(p.prim / p.n * 100), mats: Object.entries(p.mats).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0].toLowerCase()).join(", ") })).sort((a, b) => b.n - a.n);
+  const tabla = (H, R) => h("div", { style: "overflow-x:auto" }, h("table", {}, h("thead", {}, h("tr", {}, ...H.map(([t, c]) => h("th", { class: c || null, text: t })))), h("tbody", {}, ...R)));
+  $("#t-prov").replaceChildren(tabla([["Proveedor"], ["OCs", "n"], ["OC → llega a obra", "n"], ["Pago → llega a obra", "n"], ["Completas a la primera"], [""]],
+    PR.map(p => { const nv = nivel(p.oc), col = p.pct >= 85 ? "#1F8A4C" : p.pct >= 70 ? "#D08A0E" : "#B3261E";
+      return h("tr", {}, h("td", {}, h("b", { text: p.k }), h("div", { class: "sub", text: p.mats })), h("td", { class: "n", text: String(p.n) }), h("td", { class: "n" }, h("b", { text: fd(p.oc) })), h("td", { class: "n", text: fd(p.pago) }),
+        h("td", {}, h("span", { class: "bar" }, h("i", { style: "width:" + p.pct + "%;background:" + col })), p.pct + " %"), h("td", {}, h("span", { class: "chip", style: "background:" + nv[1] + ";color:" + nv[2], text: nv[0] }))); })));
+  const M = {}; L.forEach(x => (x.materiales || []).filter(m => Number(m.recibido) > 0 && m.llego).forEach(m => { const k = matKey(m.desc), o = M[k] = M[k] || { d: [], prov: {}, ej: m.desc }; o.d.push(dias(x.creada, m.llego)); o.prov[x.proveedor || "—"] = (o.prov[x.proveedor || "—"] || 0) + 1; }));
+  const MR = Object.entries(M).map(([k, o]) => ({ k, ej: o.ej, n: o.d.length, d: prom(o.d), prov: Object.entries(o.prov).sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.n - a.n).slice(0, 20);
+  $("#t-mat").replaceChildren(tabla([["Material"], ["Entregas", "n"], ["OC → llega a obra", "n"], ["Proveedor más frecuente"]],
+    MR.map(m => h("tr", {}, h("td", {}, h("b", { text: m.k.charAt(0) + m.k.slice(1).toLowerCase() }), h("div", { class: "sub", text: "ej. " + m.ej })), h("td", { class: "n", text: String(m.n) }), h("td", { class: "n" }, h("b", { text: fd(m.d) })), h("td", { text: m.prov })))));
+  $("#t-ult").replaceChildren(tabla([["OC"], ["Obra"], ["Proveedor"], ["Se hizo"], ["Pagada"], ["Llegó"], ["OC → obra", "n"], ["Estado"]],
+    L.slice().sort((a, b) => String(b.llego).localeCompare(String(a.llego))).slice(0, 25).map(x => h("tr", {}, h("td", { style: "font-family:var(--f-mono);font-weight:700", text: x.folio }), h("td", { text: x.obra }), h("td", { text: x.proveedor || "" }),
+      h("td", { class: "sub", text: fmtD(x.creada) }), h("td", { class: "sub", text: fmtD(x.pagada) }), h("td", { class: "sub", text: fmtD(x.llego) + " " + String(x.llego || "").slice(11, 16) }), h("td", { class: "n" }, h("b", { text: fd(x.dOC) })),
+      h("td", {}, h("span", { class: "chip", style: x.completa ? "background:#E3F3E9;color:#1F8A4C" : "background:#FFF3D6;color:#7A4A00", text: x.completa ? "Completa" : "Parcial" }))))));
+}
+(async () => {
+  const { data } = await sb.auth.getSession(); const ses = data.session;
+  if (!ses) { location.replace("../?m=compras"); return; }
+  const { data: u } = await sb.from("app_usuarios").select("nombre,email,modulos").eq("user_id", ses.user.id).maybeSingle();
+  if (!u || !(u.modulos || []).includes("compras")) { location.replace("../?sin=compras"); return; }
+  $("#who").textContent = u.nombre || u.email || "";
+  try { const r = await sb.rpc("mi_rol"); if (["direccion", "compras", "contabilidad"].includes(r && r.data)) { $("#volver").href = "index.html"; $("#volver").textContent = "Compras"; } } catch (e) {}
+  const r = await sb.rpc("tiempos_entrega", {});
+  if (r.error) { $("#t-prov").replaceChildren(h("p", { class: "empty", text: /tiempos_entrega/.test(r.error.message || "") ? "Falta correr el SQL 45 en Supabase." : "No se pudieron leer los tiempos de entrega." })); return; }
+  D = r.data || [];
+  [...new Set(D.map(x => x.obra))].sort().forEach(o => $("#f-obra").append(h("option", { value: o, text: o })));
+  pinta();
+})();
+$("#pills").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b) return; per = b.dataset.p; document.querySelectorAll("#pills button[data-p]").forEach(x => x.classList.toggle("on", x === b)); pinta(); });
+$("#f-obra").addEventListener("change", pinta); $("#imp").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
