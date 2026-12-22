@@ -82,6 +82,39 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px;border-t
 .cal-dlg::backdrop{background:rgba(0,0,0,.4)}.cal-dlg h3{font:700 18px Archivo,sans-serif;margin:0 0 10px;text-transform:capitalize}
 .cal-dlg .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.cal-dlg .acc button.l{background:#fff;color:#111;border:1px solid #111}
 @media (max-width:820px){.cal-b{grid-template-columns:1fr}.agenda{max-height:none}.cal{padding:14px}.cal-nav b{min-width:110px}.cg>div{min-height:44px}}
+/* ===== Inicio por puesto (mosaico de color + panel «Hoy») ===== */
+body.v2 .hero{display:none}
+body.v2 .wrap{max-width:1320px}
+.hd2{display:flex;align-items:center;gap:18px;padding:22px 0 6px;flex-wrap:wrap}.hd2 img{height:50px}.hd2 .emp{font:700 11.5px Archivo,sans-serif;letter-spacing:.16em;color:#5B5F68;text-transform:uppercase}
+.hd2 h1{margin:2px 0 0;font:800 28px "Plus Jakarta Sans",Archivo,sans-serif}.hd2 h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;color:#26446E;font-size:1.08em}
+.hd2 .r{margin-left:auto;text-align:right;color:#5B5F68;font-size:14px}.hd2 .r b{display:block;color:#15171C}.hd2 .r i{font-family:Georgia,serif;color:#2B4A7E}
+.mods2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:12px 0 14px}
+.tile{border-radius:20px;color:#fff;padding:16px 18px;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:178px;text-decoration:none;transition:transform .15s,box-shadow .15s;box-shadow:0 6px 18px rgba(20,40,80,.12)}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,40,80,.22);outline:none}
+.tile .n{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;opacity:.85}.tile .big{position:absolute;right:-18px;top:-14px;opacity:.28;pointer-events:none}
+#mods .tile .ic{width:58px;height:58px;background:#fff!important;color:var(--c)!important;border-radius:14px;display:grid;place-items:center;margin-top:8px;box-shadow:0 3px 10px rgba(0,0,0,.18)}#mods .tile .ic svg{stroke-width:2.1;color:var(--c)}
+.tile b{margin:10px 0 3px;font:800 19px "Plus Jakarta Sans",Archivo,sans-serif;line-height:1.15}.tile .d{opacity:.92;font-size:12.5px;line-height:1.35}
+.tile .bd{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:9px}.tile .bd span{background:rgba(255,255,255,.22);border-radius:10px;padding:3px 9px;font-weight:700;font-size:12px}
+.kp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.kp2>div{background:#fff;border-radius:16px;padding:13px 16px;box-shadow:0 2px 10px rgba(20,40,80,.06)}.kp2 span{font-size:12.5px;color:#5B5F68;display:block}.kp2 b{font:800 23px "Plus Jakarta Sans",Archivo,sans-serif;display:block;margin:2px 0}
+.kp2 .prog{height:9px;border-radius:5px;background:#EEF0F3;overflow:hidden;margin:5px 0 4px}.kp2 .prog i{display:block;height:100%}
+.row3{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.box2{background:#fff;border-radius:16px;padding:15px 18px;box-shadow:0 2px 10px rgba(20,40,80,.06)}.box2 h4{margin:0 0 8px;font:800 16px "Plus Jakarta Sans",Archivo,sans-serif}.box2+.box2{margin-top:14px}
+.ev{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F0F2F5;font-size:14px;color:inherit;text-decoration:none}.ev:hover{background:#F8FAFC}.ev .tg{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:9px}.qa a{border:1px solid #DDE3EC;border-radius:12px;padding:10px 11px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none;background:#fff}.qa a:hover{border-color:#26446E;background:#F3F6FB}
+.mini{display:flex;gap:6px;align-items:flex-end;height:64px;margin-top:6px}.mini div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10.5px;color:#5B5F68}.mini span{width:100%;display:block}
+.clima{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.clima div{background:#F3F6FB;border-radius:12px;padding:8px 4px;font-size:12.5px}.clima div b{display:block;font-size:22px}
+.warn2{background:#FFF3D6;color:#7A4A00;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin-top:8px}
+/* calendario compacto dentro del panel (sigue siendo el mismo calendario) */
+#col-cal .cal{margin:0;padding:14px 16px;border:0;box-shadow:0 2px 10px rgba(20,40,80,.06)}
+#col-cal .cal.compacto .ley,#col-cal .cal.compacto #cal-nota,#col-cal .cal.compacto #cal-oper,#col-cal .cal.compacto .cal-h small{display:none!important}
+#col-cal .cal.compacto .cal-b,#col-cal .cal.compacto .cal-b.con-oper{grid-template-columns:1fr;gap:10px}
+#col-cal .cal.compacto .cg>div{min-height:36px;padding:3px 2px}#col-cal .cal.compacto .cg .num{width:22px;height:22px;font-size:12px;margin-bottom:2px}#col-cal .cal.compacto .cg .it{width:5px;height:5px}
+#col-cal .cal.compacto .agenda{max-height:150px}#col-cal .cal.compacto .cal-nav b{min-width:0;font-size:14px}#col-cal .cal.compacto .cal-h h2{font-size:15px}
+.cal-mas{margin-top:8px;font-size:12.5px;font-weight:700;color:#26446E;background:none;border:0;padding:0;cursor:pointer}
+body.v2 .cal-full #col-cal{grid-column:1/-1}
+@media (max-width:1100px){.row3{grid-template-columns:1fr 1fr}#col-cal{grid-column:1/-1}}
+@media (max-width:700px){.row3{grid-template-columns:1fr}.hd2 .r{margin-left:0;text-align:left}.tile{min-height:150px}}
 </style>
 </head>
 <body>
@@ -104,7 +137,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px;border-t
   </form>
   <div class="hero"><img class="logo" src="logo-dic.png" alt="DIC"><div class="emp">Desarrollo e Ingeniería Casyco</div><h1 id="hola">App CASYCO</h1><p id="sub">Aplicaciones internas</p><div class="rule"></div><p id="frase" hidden style="max-width:620px;margin:14px auto 0;font:italic 500 16px/1.45 Georgia,'Times New Roman',serif;color:#2B4A7E">💡 <span></span></p></div>
   <section id="menu" hidden>
-    <div class="mods" id="mods"></div>
+    <div class="hd2" id="hd2" hidden><img src="logo-dic.png" alt="DIC"><div><div class="emp">Desarrollo e Ingeniería Casyco</div><h1 id="hola2"></h1></div><div class="r"><b id="hoy2"></b><i id="frase2"></i></div></div>
+    <div class="mods2" id="mods"></div>
+    <div class="kp2" id="kp2"></div>
+    <div class="row3" id="row3"><div id="col-cal"></div><div><div class="box2" id="toca"><h4>🔔 Te toca hoy</h4><div class="vacio" style="color:#5B5F68;font-size:13px">Cargando…</div></div></div><div><div class="box2" id="clima" hidden></div><div class="box2" id="acc"></div></div></div>
     <section class="cal" id="cal">
       <div class="cal-h"><div class="t"><i data-ico="calendario" data-px="26"></i><div><h2>Calendario CASYCO</h2><small>Días de descanso, avisos y cumpleaños del mes · lo ve todo el equipo</small></div></div>
         <div class="cal-nav"><button type="button" id="cal-ant" aria-label="Mes anterior">‹</button><b id="cal-mes"></b><button type="button" id="cal-sig" aria-label="Mes siguiente">›</button><button type="button" id="cal-hoy">Hoy</button></div></div>
@@ -211,6 +247,80 @@ document.getElementById("cal-sig").onclick=()=>{CAL.m++;if(CAL.m>11){CAL.m=0;CAL
 document.getElementById("cal-hoy").onclick=()=>{const h=new Date();CAL.y=h.getFullYear();CAL.m=h.getMonth();pintaCal();};
 </script>
 <script>
+/* ===== Pantalla de inicio por puesto: pendientes de cada módulo, «Te toca hoy», accesos rápidos y clima ===== */
+const COLMOD={compras:"#1E5FA8",rh:"#1F8A4C",estimaciones:"#C2620E",vehiculos:"#5B5F68",centro:"#6B3FA0"};const colMod=m=>COLMOD[m]||"#26446E";
+const $$=s=>document.querySelector(s);const mx=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(n)||0);
+const mxC=n=>{n=Number(n)||0;return n>=1e6?"$"+(Math.round(n/1e4)/100).toLocaleString("es-MX")+" M":mx(n);};
+const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim();
+function el2(t,a,...k){const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x==="text")e.textContent=v;else if(x==="html")e.innerHTML=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v);}k.flat().forEach(c=>c!=null&&e.append(c));return e;}
+const diasDesde=f=>{if(!f)return null;const d=Math.floor((Date.now()-new Date(String(f).slice(0,10)+"T12:00:00"))/864e5);return d<0?0:d;};
+const WMO=c=>c===0?["☀️","Despejado"]:c<=2?["🌤️","Poco nublado"]:c===3?["☁️","Nublado"]:c<=48?["🌫️","Niebla"]:c<=57?["🌦️","Llovizna"]:c<=67?["🌧️","Lluvia"]:c<=77?["🌨️","Nieve"]:c<=82?["🌧️","Chubascos"]:["⛈️","Tormenta"];
+function coordsDe(t){const m=String(t||"").match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);return m?[+m[1],+m[2]]:null;}
+async function climaDe(lat,lon){if(window.__DEMO_CLIMA)return window.__DEMO_CLIMA;const k="cy-clima-"+lat.toFixed(2)+","+lon.toFixed(2);try{const c=JSON.parse(sessionStorage.getItem(k)||"null");if(c&&Date.now()-c.t<36e5)return c.d;}catch(e){}
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FMexico_City&forecast_days=3");
+  if(!r.ok)throw new Error("clima");const d=await r.json();try{sessionStorage.setItem(k,JSON.stringify({t:Date.now(),d}));}catch(e){}return d;}
+async function panelInicio(sb,u,mods){
+  const tiene=m=>mods.includes(m);let P=null;
+  try{const r=await sb.rpc("inicio_panel");if(!r.error)P=r.data;}catch(e){}
+  const toca=$$("#toca"),acc=$$("#acc"),kp=$$("#kp2");
+  if(!P){toca.replaceChildren(el2("h4",{text:"🔔 Te toca hoy"}),el2("div",{style:"color:#5B5F68;font-size:13px",text:"Falta correr el SQL 45 en Supabase para ver los pendientes aquí."}));accesos(null);return;}
+  const dir=P.dir||P.todas,O=P.ocs||{},RH=P.rh||[],EST=P.estimaciones||[],REC=P.porRecibir||[],hoyD=new Date().getDay(),laboral=hoyD>=1&&hoyD<=6;
+  const per=RH.reduce((a,o)=>a+(o.personal||0),0),con=RH.reduce((a,o)=>a+(o.conLista||0),0),sinC=RH.reduce((a,o)=>a+(o.sinCuadrilla||0),0);
+  const obrasRH=RH.filter(o=>o.personal>0),obrasLista=obrasRH.filter(o=>o.conLista>0);
+  const porCob=EST.reduce((a,e)=>a+(Number(e.porCobrar)||0),0),nCob=EST.reduce((a,e)=>a+(Number(e.nPorCobrar)||0),0);
+  const contr=EST.reduce((a,e)=>a+(Number(e.contrato)||0),0),estim=EST.reduce((a,e)=>a+(Number(e.estimado)||0),0);
+  /* pendientes en cada módulo */
+  const chips={compras:dir?[O.porAut?O.porAut+" por autorizar":"",O.porPagar?O.porPagar+" por pagar":""]:[O.porAut?O.porAut+" en autorización":"",REC.length?REC.length+" por recibir":""],
+    rh:[obrasRH.length?(dir?obrasLista.length+"/"+obrasRH.length+" obras con lista":con+"/"+per+" con lista hoy"):"",sinC?sinC+" sin cuadrilla":""],
+    estimaciones:dir?[nCob?nCob+" por cobrar":""]:[contr?Math.round(estim/contr*100)+" % estimado":"",EST.find(e=>e.ultima)?"Est. "+EST.find(e=>e.ultima).ultima:""]};
+  document.querySelectorAll("#mods .tile").forEach(t=>{const bd=t.querySelector(".bd");(chips[t.dataset.m]||[]).filter(Boolean).forEach(c=>bd.append(el2("span",{text:c})));});
+  /* cifras del día */
+  const K=[];
+  if(dir){if(tiene("compras")){K.push(["🛒 Por autorizar",mx(O.porAutMonto),(O.porAut||0)+" OCs"+(O.masAntigua?" · la más antigua "+diasDesde(O.masAntigua)+" días":"")]);K.push(["💳 Liberado por pagar",mx(O.porPagarMonto),(O.porPagar||0)+" OCs"]);}
+    if(P.nomina)K.push(["💵 Nómina de la semana (100 %)",mx(P.nomina.total),obrasLista.length+" de "+obrasRH.length+" obras con lista"]);
+    if(tiene("estimaciones"))K.push(["🧾 Por cobrar",mxC(porCob),nCob+" estimaciones"]);}
+  else{if(obrasRH.length){const pc=per?con/per:0;K.push(["📋 Lista de hoy",con+" / "+per,laboral?(per-con?"faltan "+(per-con):"✅ completa"):"hoy no se pasa lista",pc,pc>=1?"#1F8A4C":"#C27C0E"]);
+      const cu={};RH.forEach(o=>Object.entries(o.cuadrillas||{}).forEach(([k,v])=>cu[k]=(cu[k]||0)+v));K.push(["👷 Mi personal",String(per),Object.entries(cu).sort((a,b)=>b[1]-a[1]).map(([k,v])=>(k==="Sin cuadrilla"?"⚠️ ":"")+k+" "+v).join(" · ")]);}
+    if(tiene("compras")){K.push(["📦 Pedidos por recibir",String(REC.length),REC.length?"pagados, falta registrar llegada":"nada pendiente"]);K.push(["🛒 En autorización",String(O.porAut||0),(O.sinLiberar||0)+" autorizadas · "+(O.porPagar||0)+" por pagar"]);}
+    if(tiene("estimaciones")&&EST.length){const pc=contr?estim/contr:null;K.push(["🧾 Avance de estimaciones",pc!=null?Math.round(pc*100)+" %":"—",pc!=null?"estimado vs. contratado":"falta capturar el contrato",pc,"#C2620E"]);}}
+  kp.replaceChildren(...K.slice(0,4).map(([a,b,c,pc,col])=>el2("div",{},el2("span",{text:a}),el2("b",{text:b}),pc!=null?el2("div",{class:"prog"},el2("i",{style:"width:"+Math.min(100,Math.round(pc*100))+"%;background:"+col})):null,c?el2("span",{text:c}):null)));
+  /* te toca hoy */
+  const T=[],it=(ic,t,tg,col,url)=>T.push(el2(url?"a":"div",{class:"ev",href:url||null},ic+" "+t,tg?el2("span",{class:"tg",style:"background:"+col[0]+";color:"+col[1],text:tg}):null));
+  const AM=["#FFF3D6","#7A4A00"],RJ=["#FCEDEB","#8B1A12"],AZ=["#E3EEFB","#1E5FA8"],VE=["#E3F3E9","#1F8A4C"],NA=["#FDEEDF","#C2620E"];
+  if(tiene("compras")&&dir){if(O.porAut)it("🛒","Autorizar "+O.porAut+" OCs · "+mx(O.porAutMonto),O.masAntigua?diasDesde(O.masAntigua)+" días":"",diasDesde(O.masAntigua)>=4?RJ:AM,"compras/index.html#filtro");
+    if(O.sinLiberar)it("✅",O.sinLiberar+" autorizadas sin liberar · "+mx(O.sinLiberarMonto),"liberar",AZ,"compras/index.html#filtro");
+    if(O.porPagar)it("💳",O.porPagar+" liberadas por pagar · "+mx(O.porPagarMonto),"pagar",AZ,"compras/index.html#filtro");}
+  if(tiene("rh")&&laboral){const sin=obrasRH.filter(o=>!o.conLista);if(dir&&sin.length)it("📋","Sin lista de hoy: "+sin.map(o=>o.nombre).slice(0,4).join(", ")+(sin.length>4?" y "+(sin.length-4)+" más":""),"RH",VE,"rh/#asistencia");
+    if(!dir)obrasRH.filter(o=>o.conLista<o.personal).forEach(o=>it("📋","Terminar la lista de hoy"+(obrasRH.length>1?" · "+o.nombre:"")+" · faltan "+(o.personal-o.conLista),hoyD===1?"antes de 10:00":"RH",hoyD===1?RJ:AM,"rh/#asistencia"));}
+  if(tiene("rh")&&sinC)it("⚠️","Asignar cuadrilla a "+sinC+" persona"+(sinC===1?"":"s"),"RH",AM,"rh/#asistencia");
+  if(tiene("compras")&&REC.length)it("📦","Registrar llegada de "+REC.length+" pedido"+(REC.length===1?"":"s")+" pagado"+(REC.length===1?"":"s"),"obra",VE,"compras/residente.html#recepcion");
+  if(tiene("estimaciones")&&dir&&nCob)it("🧾",nCob+" estimaciones por cobrar · "+mxC(porCob),"cobranza",NA,"estimaciones/");
+  {const d=new Date().getDate();if(tiene("estimaciones")&&!dir&&((d>=10&&d<=15)||d>=25))it("🧾","Subir la estimación de la quincena · límite "+(d<=15?"15":"fin de mes"),"obra",NA,"estimaciones/");}
+  const climaBox=[];
+  toca.replaceChildren(el2("h4",{text:"🔔 Te toca hoy"}),...(T.length?T:[el2("div",{class:"ev",text:"✅ Todo al día"})]));
+  /* pedidos por llegar (residentes) */
+  if(!dir&&REC.length)toca.append(el2("h4",{style:"margin:12px 0 4px",text:"📦 Pedidos pagados por llegar"}),...REC.slice(0,4).map(x=>el2("a",{class:"ev",href:"compras/residente.html#recepcion"},el2("div",{},el2("b",{style:"font-family:'IBM Plex Mono',monospace",text:x.folio})," "+(x.proveedor||""),el2("div",{style:"font-size:12px;color:#5B5F68",text:String(x.materiales||"").slice(0,70)})),el2("span",{class:"tg",style:"background:#E3F3E9;color:#1F8A4C",text:"pagada "+String(x.pagada||"").slice(8,10)+"/"+String(x.pagada||"").slice(5,7)}))));
+  /* asistencia de la semana (residentes) */
+  if(!dir&&obrasRH.length){const S=[0,1,2,3,4,5].map(i=>RH.reduce((a,o)=>{const x=(o.semana||[])[i]||{};a.a+=x.a||0;a.f+=x.f||0;return a;},{a:0,f:0}));const mxv=Math.max(1,...S.map(x=>x.a+x.f));
+    toca.append(el2("h4",{style:"margin:12px 0 0",text:"📊 Asistencia de la semana"}),el2("div",{class:"mini"},...S.map((x,i)=>el2("div",{},el2("span",{style:"height:"+Math.round(x.f/mxv*52)+"px;background:#B3261E;border-radius:3px 3px 0 0"}),el2("span",{style:"height:"+Math.round(x.a/mxv*52)+"px;background:#1F8A4C"}),["L","M","M","J","V","S"][i]))),
+      el2("div",{style:"font-size:11px;color:#5B5F68"},"■ asistencias ",el2("span",{style:"color:#B3261E",text:"■ faltas"})));}
+  accesos(P);
+  /* clima: obra del residente; y avisos de lluvia para pedidos de concreto o bomba */
+  try{const ob=!dir?RH.find(o=>o.personal>0)||RH[0]:null,co=(ob&&coordsDe(ob.coords))||[19.4326,-99.1332],lugar=ob?(ob.nombre+(coordsDe(ob.coords)?"":" (ubicación aprox.: CDMX)")):"CDMX";
+    const CONC=P.concreto||[];if(dir&&!CONC.length)return;
+    const d=await climaDe(co[0],co[1]),D=d.daily||{},box=$$("#clima");box.hidden=false;
+    const lluvia=(D.precipitation_probability_max||[]).slice(0,2).map(Number);const mxl=Math.max(0,...lluvia);
+    box.replaceChildren(el2("h4",{text:"🌤️ Clima · "+lugar}),el2("div",{class:"clima"},...(D.time||[]).map((t,i)=>{const w=WMO(Number((D.weathercode||[])[i]));return el2("div",{},["Hoy","Mañana","Pasado"][i]||t,el2("b",{text:w[0]}),Math.round(D.temperature_2m_max[i])+"° / "+Math.round(D.temperature_2m_min[i])+"°",el2("div",{text:"💧 "+(D.precipitation_probability_max[i]??"–")+" %"}));})),
+      CONC.length&&mxl>=50?el2("div",{class:"warn2",text:"🌧️ "+mxl+" % de lluvia en las próximas 48 h: revisa el colado / bomba de "+CONC.map(x=>x.folio).slice(0,3).join(", ")+"."}):CONC.length?el2("div",{style:"font-size:12.5px;color:#1F8A4C;margin-top:8px;font-weight:700",text:"✅ Sin lluvia fuerte para el concreto/bomba pedido ("+CONC.map(x=>x.folio).slice(0,3).join(", ")+")."}):null);
+    if(CONC.length&&mxl>=50){const e=el2("a",{class:"ev",href:"compras/residente.html#ocs"},"🌧️ Lluvia "+mxl+" %: revisa el concreto/bomba de "+CONC.map(x=>x.folio).slice(0,2).join(", "),el2("span",{class:"tg",style:"background:#FCEDEB;color:#8B1A12",text:"clima"}));toca.insertBefore(e,toca.children[1]||null);}}
+  catch(e){}
+  function accesos(P){const R=[];const add=(m,ic,t,url)=>{if(tiene(m))R.push(el2("a",{href:url},ic+" "+t));};
+    if(P&&P.dir){add("compras","✅","Filtro de autorización","compras/index.html#filtro");add("compras","💳","Liberar y pagar","compras/index.html#filtro");add("rh","📈","Proyección de nómina","rh/#proy");add("rh","💵","Nómina semanal","rh/#nomina");
+      add("estimaciones","🧾","Estado de cuenta de obras","estimaciones/");add("centro","📊","Centro de costos","centro/");add("compras","⏱️","Tiempos de entrega","compras/tiempos.html");add("vehiculos","🚚","Vehículos","vehiculos/");}
+    else{add("rh","📋","Pasar lista de hoy","rh/#asistencia");add("compras","➕","Nueva requisición","compras/residente.html#nueva");add("compras","📦","Mis OCs (seguimiento)","compras/residente.html#ocs");add("compras","📥","Registrar llegada","compras/residente.html#recepcion");
+      add("rh","💵","Caja chica","rh/#caja");add("rh","👷","Alta de nuevo ingreso","rh/#ingreso");add("estimaciones","🧾","Estimaciones","estimaciones/");add("compras","⏱️","Tiempos de entrega","compras/tiempos.html");}
+    acc.replaceChildren(el2("h4",{text:"⚡ Accesos rápidos"}),el2("div",{class:"qa"},...R.slice(0,8)));acc.hidden=!R.length;}
+}
 (async function(){
 const esRec=/type=(recovery|invite|signup)/.test(location.hash);
 const C=window.CASYCO_CFG;const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -225,7 +335,11 @@ async function menu(sess){
   else if(pide&&mods.includes(pide)){location.replace(C.modulos[pide].url);return;}
   $("#menu").hidden=false;{const h=$("#hola"),em=document.createElement("em");em.textContent=(u&&u.saludo&&String(u.saludo).trim())||((u&&u.nombre)||"").split(/\s+/).filter(w=>w&&!/^(arq|ing|lic|sra?|srta|dr|dra|mtro|mtra|c\.?p)\.?$/i.test(w))[0]||"bienvenido";h.textContent="Hola, ";h.append(em);}
   const ORDEN=["compras","rh","estimaciones","vehiculos","centro"];const hoyTxt=new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});$("#sub").textContent="Elige a qué quieres entrar · "+hoyTxt;if(window.CASYCO_FRASE_HOY){$("#frase span").textContent=window.CASYCO_FRASE_HOY;$("#frase").hidden=false;}
-  const box=$("#mods");box.innerHTML="";mods.slice().sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)).forEach(m=>{const a=document.createElement("a");a.className="mod";a.dataset.m=m;a.href=C.modulos[m].url;a.innerHTML="<span class=n></span><i class=ico></i><b></b><span class=d></span>";a.querySelector(".n").textContent="MÓDULO "+(ORDEN.indexOf(m)+1);a.querySelector(".ico").innerHTML=(window.casycoIcono?casycoIcono(m,46):"");a.querySelector("b").textContent=C.modulos[m].nombre;a.querySelector("span.d").textContent=C.modulos[m].desc;box.appendChild(a);});
+  document.body.classList.add("v2");$("#hd2").hidden=false;$("#hola2").replaceChildren(...$("#hola").childNodes.length?[...$("#hola").cloneNode(true).childNodes]:["Hola"]);$("#hoy2").textContent=hoyTxt.charAt(0).toUpperCase()+hoyTxt.slice(1);if(window.CASYCO_FRASE_HOY)$("#frase2").textContent="💡 "+window.CASYCO_FRASE_HOY;
+  {const cal=$("#cal");cal.classList.add("compacto");$("#col-cal").appendChild(cal);const mas=document.createElement("button");mas.type="button";mas.className="cal-mas";mas.textContent="Ver calendario completo ›";mas.onclick=()=>{const c=cal.classList.toggle("compacto");$("#row3").classList.toggle("cal-full",!c);mas.textContent=c?"Ver calendario completo ›":"‹ Ver calendario compacto";};cal.appendChild(mas);}
+  const box=$("#mods");box.innerHTML="";mods.slice().sort((a,b)=>ORDEN.indexOf(a)-ORDEN.indexOf(b)).forEach(m=>{const a=document.createElement("a");a.className="tile";a.dataset.m=m;a.href=C.modulos[m].url;a.style.background="linear-gradient(140deg,"+colMod(m)+","+colMod(m)+"cc)";a.style.setProperty("--c",colMod(m));
+    a.innerHTML="<span class=big></span><span class=n></span><span class=ic></span><b></b><span class=d></span><span class=bd></span>";a.querySelector(".n").textContent="MÓDULO "+(ORDEN.indexOf(m)+1);a.querySelector(".big").innerHTML=(window.casycoIcono?casycoIcono(m,140):"");a.querySelector(".ic").innerHTML=(window.casycoIcono?casycoIcono(m,36):"");a.querySelector("b").textContent=C.modulos[m].nombre;a.querySelector(".d").textContent=C.modulos[m].desc;box.appendChild(a);});
+  panelInicio(sb,u,mods);
   calendario(sb,u);}
 $("#login").addEventListener("submit",async e=>{e.preventDefault();$("#lerr").textContent="";$("#lbtn").disabled=true;
   const {data,error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});$("#lbtn").disabled=false;
