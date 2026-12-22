@@ -64,6 +64,7 @@ const user={
   id:async()=>{await ready;return session.user.id;},
   canEdit:async()=>{await ready;return ["dueno","rh","consulta"].includes(me.rol_rh);},
   isOwner:async()=>{await ready;return me.rol_rh==="dueno";},
+  rol:async()=>{await ready;return me.rol_rh||"";},
   obras:async()=>{await ready;return Array.isArray(me.obras)?me.obras:[];},
   can:async()=>{await ready;return me.rol_rh!=="consulta";},
   profiles:async ids=>{await ready;const out={};if(!ids||!ids.length)return out;

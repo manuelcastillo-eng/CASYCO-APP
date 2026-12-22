@@ -16,7 +16,7 @@
 (function () {
 "use strict";
 window.RHQ_setup = function (A) {
-  const { st, el, $, money, num, iso, parse, addDays, mondayOf, pad, fmtD, fullName, sortName, norm, esc, obraName, obraOf, obraDiv, divLbl, DIVS,
+  const { cuadGroups, openCuad, cuadOf, QGRP_SUG, st, el, $, money, num, iso, parse, addDays, mondayOf, pad, fmtD, fullName, sortName, norm, esc, obraName, obraOf, obraDiv, divLbl, DIVS,
     retardo, salidaAnt, toast, writeErr, pctCom, r2, GEN, SAT, NDIAS, MESES, esQ, repShell, tblHTML, secHTML, openReport, fechaHora, secc } = A;
   const MESL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   st.nq = st.nq || {}; st.qAut = {}; st.qDocs = {}; st.q = { id: qidOf(iso(new Date())), weeks: {}, unsubs: [] };
@@ -91,16 +91,32 @@ window.RHQ_setup = function (A) {
       if (A.canWrite() && d.getDay() !== 0) th.append(el("button", { class: "allA", type: "button", title: "Marcar asistencia a todos los que no tienen registro este día", text: "todos A", onclick: () => todosA(L, d) }));
       head.append(th); });
     head.append(el("th", { class: "num", text: "F" }), el("th", { class: "num", text: "R" }), el("th", { class: "num", text: "H. extra" }), el("th", { class: "num", text: "Sin registro" }));
-    const tb = el("tbody");
+    const tb = el("tbody"), COLSQ = dias.length + 8;
+    /* agrupado (Dirección, Administración, Residentes…) → antigüedad */
+    const G = cuadGroups(L, QGRP_SUG), ck = k => "Q|" + k, soloOk = st.cqSolo && G.some(g => ck(g.k) === st.cqSolo) ? st.cqSolo : "";
+    if (L.length > 1) { const bar = el("div", { class: "cq-bar", style: "margin:4px 0 8px" }); const pill = (t, on, cls, fn) => bar.append(el("button", { type: "button", class: (on ? "on " : "") + (cls || ""), text: t, onclick: fn }));
+      pill("Todos (" + L.length + ")", !soloOk, "", () => { st.cqSolo = ""; renderAsisQ(); });
+      G.forEach(g => pill(g.ico + " " + (g.falta ? "Sin grupo" : g.nom) + " (" + g.L.length + ")", soloOk === ck(g.k), g.falta ? "w" : "", () => { st.cqSolo = ck(g.k); st.cqCerr.delete(ck(g.k)); renderAsisQ(); }));
+      bar.append(el("span", { style: "flex:1" }));
+      pill("▾ Abrir todos", false, "", () => { G.forEach(g => st.cqCerr.delete(ck(g.k))); renderAsisQ(); }); pill("▸ Cerrar todos", false, "", () => { G.forEach(g => st.cqCerr.add(ck(g.k))); renderAsisQ(); });
+      root.append(bar);
+      const fa = G.find(g => g.falta); if (fa && st.isAdmin) root.append(el("div", { class: "notice warn", style: "margin-bottom:8px" }, el("b", { text: "⚠️ " + fa.L.length + " sin grupo. " }), "Toca «⚠️ Asignar» junto al nombre y elige el grupo (Dirección, Administración, Compras, Contabilidad, Residentes, Supervisión, Gabinete) o escribe uno nuevo. Se hace una sola vez.")); }
+    const ocultos = new Set(), orden = []; G.forEach(g => { const hide = !!soloOk && soloOk !== ck(g.k), cerr = hide || st.cqCerr.has(ck(g.k)); orden.push({ g, hide, cerr }); });
     if (!L.length) tb.append(el("tr", null, el("td", { colspan: dias.length + 8, class: "empty", text: todos.length ? "Nadie coincide con la búsqueda." : st.isAdmin ? "Todavía no hay personal en nómina quincenal. Cárgalo en la pestaña «Nómina quincenal» con «Importar desde Excel» (o da de alta a cada persona con «Tipo de nómina: Quincenal»)." : "Todavía no hay personal de nómina quincenal en tus obras. RH lo da de alta." })));
     const hoyS = iso(new Date());
-    L.forEach((e, n) => { let F = 0, R = 0, HE = 0, SR = 0; const P = st.nq[e.id], RS = st.isAdmin ? resumenReparto(P) : null;
+    let nQ = 0;
+    orden.forEach(({ g, hide, cerr }) => {
+      if (!hide && L.length > 1) { const tr = el("tr", { class: "cq-g" + (g.falta ? " warn" : ""), title: "Abrir / cerrar" }, el("td", { colspan: COLSQ }, (cerr ? "▸ " : "▾ ") + g.ico + " " + (g.falta ? "Sin grupo asignado" : g.nom) + "  ·  " + g.L.length + " persona" + (g.L.length === 1 ? "" : "s")));
+        tr.onclick = () => { const k = ck(g.k); if (st.cqCerr.has(k)) st.cqCerr.delete(k); else st.cqCerr.add(k); renderAsisQ(); }; tb.append(tr); }
+      g.L.forEach(e => { const n = nQ++; if (cerr) { ocultos.add(e.id); } filaQ(e, n); }); });
+    function filaQ(e, n) { let F = 0, R = 0, HE = 0, SR = 0; const P = st.nq[e.id], RS = st.isAdmin ? resumenReparto(P) : null;
       const cDiv = el("td", { style: "min-width:120px" }), cOb = el("td", { style: "min-width:170px" });
       if (st.isAdmin) { if (RS) { RS.div.forEach(t => cDiv.append(el("div", { class: "sub", text: t }))); RS.obras.forEach(t => cOb.append(el("div", { class: "sub", text: t }))); }
         else cOb.append(el("span", { class: "pill warn", text: "Sin reparto" }));
         cOb.append(el("button", { class: "btn ghost small", type: "button", text: "Editar reparto", style: "margin-top:4px", onclick: () => A.openExp(e) })); }
       else { cDiv.append(el("div", { class: "sub", text: DIVS[obraDiv(e.obraId)] || "—" })); cOb.append(el("div", { class: "sub", text: "Pasa lista en " + obraName(e.obraId) })); }
-      const tr = el("tr", null, el("td", { class: "mono", text: String(n + 1) }), el("td", { style: "min-width:170px" }, el("div", { class: "nm", text: fullName(e) }), el("div", { class: "sub", text: (e.categoria || "") + " · lista de " + obraName(e.obraId) })), cDiv, cOb);
+      const gb = st.isAdmin && A.canWrite() ? el("button", { type: "button", class: "cq-rk " + (cuadOf(e) ? "a" : "x"), title: "Grupo de " + fullName(e), text: cuadOf(e) ? "✏️ grupo" : "⚠️ Asignar", onclick: () => openCuad(e, true) }) : null;
+      const tr = el("tr", null, el("td", { class: "mono", text: String(n + 1) }), el("td", { style: "min-width:250px" }, el("div", { class: "nm", style: "white-space:nowrap" }, fullName(e)), el("div", { class: "sub" }, gb, (e.categoria || "") + " · lista de " + obraName(e.obraId) + (e.fechaIngreso ? " · ingreso " + fmtD(e.fechaIngreso) : ""))), cDiv, cOb);
       dias.forEach(d => { const fd = iso(d), x = marca(e, d), fuera = (e.fechaIngreso && fd < e.fechaIngreso) || (e.estado === "baja" && e.fechaBaja && fd > e.fechaBaja);
         let b;
         if (fuera) b = el("button", { class: "cell off", type: "button", disabled: true, title: e.estado === "baja" && e.fechaBaja && fd > e.fechaBaja ? "Dado de baja" : "Aún no ingresaba", text: "·" });
@@ -113,7 +129,7 @@ window.RHQ_setup = function (A) {
           b.onclick = () => A.openDayQ(e, e.obraId, fd); }
         tr.append(el("td", null, b)); });
       tr.append(el("td", { class: "num", text: String(F) }), el("td", { class: "num", text: String(R) }), el("td", { class: "num", text: HE ? num(HE, 1) : "—" }), el("td", { class: "num" }, SR ? el("span", { class: "pill warn", text: String(SR) }) : "—"));
-      tb.append(tr); });
+      if (!ocultos.has(e.id)) tb.append(tr); }
     root.append(el("div", { class: "tscroll" }, el("table", { class: "t asis" }, el("thead", null, head), tb)),
       el("p", { class: "hint", text: "Domingos (y sábados si la obra no los labora) no se marcan: se pagan. Los días laborables sin registro se pagan, pero salen como pendientes para RH. «ₛ» = salió antes. El horario, la tolerancia y la regla del «San Lunes» son los de la obra donde cada quien pasa lista." }));
   }
@@ -285,10 +301,26 @@ window.RHQ_setup = function (A) {
   function filasNomina(tb, Q, lock, soloObra) {
     tb.innerHTML = "";
     const L = Q.rows.filter(x => !soloObra || fracObra(x.P, soloObra) > 0).sort((a, b) => (a.grupo === "admon" ? 0 : 1) - (b.grupo === "admon" ? 0 : 1) || (a.grupo === "admon" ? "" : obraName(a.grupo)).localeCompare(b.grupo === "admon" ? "" : obraName(b.grupo), "es") || sortName(a.e).localeCompare(sortName(b.e), "es"));
+    /* agrupado igual que la lista quincenal (Dirección, Administración, Residentes…) */
+    st.qnCerr = st.qnCerr || new Set();
+    const G = cuadGroups(L.map(x => x.e), QGRP_SUG), byE = new Map(L.map(x => [x.e.id, x])), sol = !soloObra && st.qnSol && G.some(g => g.k === st.qnSol) ? st.qnSol : "";
+    const bx = soloObra ? null : $("#q-cq");
+    if (bx) { bx.innerHTML = ""; if (L.length > 1) { const pl = (t, on, cls, fn) => bx.append(el("button", { type: "button", class: (on ? "on " : "") + (cls || ""), text: t, onclick: fn }));
+      pl("Todos (" + L.length + ")", !sol, "", () => { st.qnSol = ""; render(); }); G.forEach(g => pl(g.ico + " " + (g.falta ? "Sin grupo" : g.nom) + " (" + g.L.length + ")", sol === g.k, g.falta ? "w" : "", () => { st.qnSol = g.k; st.qnCerr.delete(g.k); render(); }));
+      bx.append(el("span", { style: "flex:1" })); pl("▾ Abrir todos", false, "", () => { st.qnCerr = new Set(); render(); }); pl("▸ Cerrar todos", false, "", () => { st.qnCerr = new Set(G.map(g => g.k)); render(); }); } }
+    const orden = []; G.forEach(g => { if (sol && g.k !== sol) return; orden.push({ g, cerr: !soloObra && st.qnCerr.has(g.k) }); });
+    const Lv = orden.flatMap(o => o.g.L.map(e => byE.get(e.id)));
     if (!L.length) tb.append(el("tr", null, el("td", { colspan: 13, class: "empty", text: "No hay personal en nómina quincenal. Usa «Importar desde Excel» o da de alta a la persona con «Tipo de nómina: Quincenal»." })));
-    L.forEach((x, n) => {
+    let nQ = 0;
+    orden.forEach(({ g, cerr }) => {
+      if (L.length > 1) { const tt = g.L.reduce((t, e) => t + ((byE.get(e.id) || {}).total || 0), 0);
+        const tr = el("tr", { class: "cq-g" + (g.falta ? " warn" : cerr ? " cl" : ""), title: "Abrir / cerrar" }, el("td", { colspan: 13 }, (cerr ? "▸ " : "▾ ") + g.ico + " " + (g.falta ? "Sin grupo asignado" : g.nom) + "  ·  " + g.L.length + " persona" + (g.L.length === 1 ? "" : "s") + "  ·  " + money(tt)));
+        tr.onclick = () => { if (st.qnCerr.has(g.k)) st.qnCerr.delete(g.k); else st.qnCerr.add(g.k); render(); }; tb.append(tr); }
+      g.L.forEach(e => { const n = nQ++; if (!cerr) filaQN(byE.get(e.id), n); }); });
+    function filaQN(x, n) {
       const nm = el("td", { style: "min-width:190px" }, el("div", { class: "nm", text: fullName(x.e) }), el("div", { class: "sub", text: x.e.categoria || "" }));
       if (x.sinConfig) nm.append(el("div", { class: "sub" }, el("span", { class: "pill warn", text: "Falta sueldo o reparto" })));
+      nm.querySelector(".sub").prepend(el("button", { type: "button", class: "cq-rk " + (cuadOf(x.e) ? "a" : "x"), title: "Grupo de " + fullName(x.e), text: cuadOf(x.e) ? "✏️ grupo" : "⚠️ Asignar", onclick: () => openCuad(x.e, true) }));
       if (x.nota) nm.append(el("div", { class: "sub", text: "Nota: " + x.nota }));
       const inc = [x.f ? x.f + " F" + (x.fj ? " (" + x.fj + " just.)" : "") : "", x.nl ? x.nl + " NL" : "", x.vac ? x.vac + " V" : "", x.ret ? x.ret + " R" : "", x.sal ? x.sal + " salida" + (x.sal > 1 ? "s" : "") : "", x.sinReg ? "⚠ " + x.sinReg + " sin registro (no se pagan)" : ""].filter(Boolean);
       const aj = [x.he ? "+" + money(x.heImp) + " H.E. (" + num(x.he, 1) + " h)" : "", x.descMin ? "−" + money(x.descMin) + " retardos/salidas" : "", x.bono ? "+" + money(x.bono) + " bono" : "", x.prest ? "+" + money(x.prest) + " préstamo" : "", x.desc ? "−" + money(x.desc) + " descuento" : ""].filter(Boolean);
@@ -298,9 +330,9 @@ window.RHQ_setup = function (A) {
         el("td", { class: "num", text: money(x.sq) }), el("td", { class: "num" }, el("b", { text: String(x.dias) }), el("div", { class: "sub", title: x.lab + " días laborados de 15", text: "/15 · " + x.lab + " lab." })), el("td", null, tiraEl(x), ...inc.map(t => el("div", { class: "sub", text: t }))),
         el("td", { class: "num" }, ...(aj.length ? aj.map(t => el("div", { class: "sub", text: t })) : ["—"])), viaTd(x, lock),
         el("td", { class: "num" }, el("b", { text: money(x.total) })), el("td", { class: "num" }, el("div", { text: x.fiscal ? money(x.fiscal) : "—" }), x.fiscalAjustado ? el("div", { class: "sub", style: "color:#A12A1F", title: "Santander normal: " + money(x.fiscalQ) + ". No alcanzó lo trabajado.", text: "ajustado" }) : null), el("td", { class: "num", text: money(x.est) }), acts));
-    });
-    if (L.length) { const S = k => L.reduce((t, x) => t + x[k], 0);
-      tb.append(el("tr", { class: "sumrow" }, el("td"), el("td", { text: "Total · " + L.length + " persona(s)" }), el("td"), el("td"), el("td", { class: "num", text: money(S("sq")) }), el("td"), el("td"),
+    }
+    if (L.length) { const S = k => Lv.reduce((t, x) => t + x[k], 0);
+      tb.append(el("tr", { class: "sumrow" }, el("td"), el("td", { text: "Total · " + Lv.length + " persona(s)" + (sol ? " (filtro)" : "") }), el("td"), el("td"), el("td", { class: "num", text: money(S("sq")) }), el("td"), el("td"),
         el("td", { class: "num", text: money(S("heImp") - S("descMin") + S("bono") + S("prest") - S("desc")) }), el("td", { class: "num", text: S("via") ? money(S("via")) : "—" }), el("td", { class: "num", text: money(S("total")) }), el("td", { class: "num", text: money(S("fiscal")) }), el("td", { class: "num", text: money(S("est")) }), el("td"))); }
   }
   /* ---------- pantalla: Nómina quincenal ---------- */
@@ -341,7 +373,7 @@ window.RHQ_setup = function (A) {
           el("button", { class: "btn", type: "button", id: "q-rep-b", text: "Reporte (PDF)" }), el("button", { class: "btn ghost", type: "button", id: "q-imp-b", text: "Importar desde Excel" }), el("input", { type: "file", id: "q-file", accept: ".xlsx,.xls", hidden: true }))),
       el("div", { class: "bar" }, el("div", { class: "f" }, el("label", { text: "Quincena" }), el("div", { class: "week-nav" }, el("button", { class: "btn ghost small", type: "button", id: "q-prev", "aria-label": "Quincena anterior", text: "◀" }), el("span", { class: "week-lbl", id: "q-lbl" }), el("button", { class: "btn ghost small", type: "button", id: "q-next", "aria-label": "Quincena siguiente", text: "▶" }), el("button", { class: "btn ghost small", type: "button", id: "q-hoy", text: "Actual" }))),
         el("div", { class: "f" }, el("span", { class: "hint", id: "q-pago" }))),
-      el("div", { id: "q-status" }), el("div", { class: "qg", id: "q-kpis" }),
+      el("div", { id: "q-status" }), el("div", { class: "qg", id: "q-kpis" }), el("div", { class: "cq-bar", id: "q-cq", style: "margin-top:10px" }),
       el("div", { class: "tscroll" }, el("table", { class: "t" }, el("thead", null, el("tr", null, ...["#", "Colaborador", "División", "Obras (% del sueldo)", "Sueldo quincenal", "Días pagados", "Asistencia de la quincena (lista)", "Ajustes", "🧳 Viáticos", "Total", "Santander", "Estrategia", ""].map((t, i) => el("th", { class: [4, 5, 7, 8, 9, 10, 11].includes(i) ? "num" : null, text: t })))), el("tbody", { id: "q-body" }))),
       el("div", { class: "k-sec" }, el("div", { class: "k-sec-head" }, el("div", null, el("h3", { text: "Reparto del costo · Centro de costos" }), el("p", { class: "hint", text: "Residentes y supervisión: a costos indirectos de su obra (oficina de campo). Gabinete: oficina central, repartido por división y obra como lo capture Sanay en cada expediente. Incluye la comisión de lo pagado por estrategia." }))),
         el("div", { class: "tscroll" }, el("table", { class: "t" }, el("thead", null, el("tr", null, el("th", { text: "Obra" }), el("th", { text: "División" }), el("th", { class: "num", text: "Residentes / supervisión" }), el("th", { class: "num", text: "Administración" }), el("th", { class: "num", text: "Total" }))), el("tbody", { id: "q-rep" })))),
@@ -694,11 +726,14 @@ window.RHQ_setup = function (A) {
     if (root.dataset.armado !== "1") { root.dataset.armado = "1";
       root.append(el("div", { class: "sheet-head" }, el("div", null, el("h2", { text: "Proyección de nómina" }), el("p", { text: "Cuánto dinero hay que asegurar cada mes para la nómina semanal (obra), la quincenal (administración), la comisión de estrategia, la caja chica y los gastos fijos. La semanal sale de lo que realmente se ha autorizado; la quincenal, de los sueldos vigentes (altas, bajas y cambios de sueldo de hoy)." })),
         el("div", { class: "dlg-actions" }, el("button", { class: "btn", type: "button", id: "pr-rep", text: "Reporte (PDF)" }))),
+        el("div", { id: "pr-sem" }),
+        el("h3", { style: "margin:18px 0 8px", text: "📅 Proyección por mes" }),
         el("div", { class: "qg", id: "pr-kpis" }), el("div", { id: "pr-chart", style: "background:#fff;border:1px solid var(--line);padding:14px;margin-bottom:12px" }),
         el("div", { class: "tscroll" }, el("table", { class: "t" }, el("thead", null, el("tr", null, ...["Mes", "", "Nómina semanal · obra", "Nómina quincenal · administración", "de eso Santander", "Comisión", "Caja chica", "Gastos fijos", "Total a asegurar"].map((t, i) => el("th", { class: i > 1 ? "num" : null, text: t })))), el("tbody", { id: "pr-body" }))),
         el("p", { class: "hint", id: "pr-nota" }));
       $("#pr-rep").onclick = () => openReport(repProy()); }
     const X = proyeccion(), V = X.V;
+    renderProySem(X);
     if (st.isOwner) guardarCalendario(X);
     const sig = X.out[1] || X.out[0];
     gl($("#pr-kpis"), [["👷", "Personal semanal", String(V.nS), "activos (obra)"], ["🧮", "Semanal vigente", money(V.S), "por semana, todos los activos"], ["📋", "Semanal real", X.usaHist ? money(X.semW) : "Sin historia", X.usaHist ? "promedio por semana autorizada" : "se arma al autorizar"],
@@ -719,6 +754,66 @@ window.RHQ_setup = function (A) {
     ch.append(bars, el("div", { style: "display:flex;gap:12px;padding:4px 4px 0" }, ...G.map(g => el("div", { style: "flex:1;min-width:40px;text-align:center;font-size:12px", text: g.l }))),
       el("div", { class: "hint", style: "margin-top:6px", text: "■ Real (pagado y autorizado)   ▨ Proyección" }));
     $("#pr-nota").textContent = "Cómo se calcula: nómina semanal, caja chica y gastos fijos = promedio de lo realmente autorizado en las últimas " + (X.nHist || 8) + " semanas × semanas (sábados) del mes" + (X.usaHist ? "" : " (todavía no hay 2 semanas autorizadas: se usa la nómina vigente de todo el personal activo, " + money(V.S) + " por semana)") + "; nómina quincenal = sueldos quincenales vigentes con bono fijo × 2 (se actualiza sola con altas, bajas y cambios de sueldo); comisión " + num(V.pct * 100, 1) + "% sobre lo que se paga por estrategia (sin Santander). La historia mensual se arma con lo que se vaya autorizando.";
+  }
+
+  /* ---------- nómina semanal al 100 % (solo Dirección y RH) ----------
+     Escenario ideal: todo el personal semanal activo de cada obra con la semana completa (sin faltas, retardos ni horas extra).
+     Santander = parte fiscal de cada quien (máximo su sueldo); el resto va por estrategia + comisión. */
+  st.prS = st.prS || { mon: null, marks: {}, carg: {}, div: "", ob: "" };
+  function cargaLista(wk, obras) {
+    const k = wk + "|" + obras.join(","); if (st.prS.carg[k]) return; st.prS.carg[k] = 1;
+    Promise.all(obras.map(o => st.db.collection("semanas").doc(o + "__" + wk).get().then(d => [o, d.exists ? ((d.data() || {}).marcas || {}) : {}]).catch(() => [o, {}])))
+      .then(L => { st.prS.marks[wk] = Object.fromEntries(L); renderProySem(); });
+  }
+  function proySem(mon) {
+    const pct = pctCom(), R = {}, emps = st.emps.filter(e => !esQ(e) && e.estado !== "baja" && A.activeIn(e, mon));
+    emps.forEach(e => { const ob = e.obraId || "sin"; const r = R[ob] = R[ob] || { ob, n: 0, S: 0, F: 0, cuad: {}, emps: [] };
+      const sw = Number(e.sueldoSemanal) || 0, fis = Math.min(Number(e.sueldoFiscal) || 0, sw); r.n++; r.S += sw; r.F += fis; r.emps.push(e);
+      const c = cuadOf(e) || "⚠️ Sin cuadrilla"; const q = r.cuad[c] = r.cuad[c] || { n: 0, S: 0 }; q.n++; q.S += sw; });
+    Object.values(R).forEach(r => { r.E = r2(r.S - r.F); r.C = r2(r.E * pct); r.T = r2(r.S + r.C); r.div = r.ob === GEN ? "" : obraDiv(r.ob); });
+    return { pct, rows: Object.values(R).sort((a, b) => b.T - a.T) };
+  }
+  function renderProySem(X) {
+    const box = $("#pr-sem"); if (!box) return;
+    if (!["dueno", "rh"].includes(st.rolRh)) { box.innerHTML = ""; return; }
+    if (!st.prS.mon) st.prS.mon = mondayOf(new Date());
+    const mon = st.prS.mon, wk = iso(mon), P = proySem(mon), M = st.prS.marks[wk];
+    cargaLista(wk, P.rows.map(r => r.ob).filter(o => o !== "sin"));
+    const futura = wk > iso(mondayOf(new Date())), lunes0 = iso(new Date()) >= wk;
+    const lista = r => { if (!M || futura || !lunes0) return null; const mk = M[r.ob] || {}; return r.emps.filter(e => Object.keys(mk[e.id] || {}).some(k => (mk[e.id][k] || {}).c)).length; };
+    const filas = P.rows.filter(r => !st.prS.div || r.div === st.prS.div);
+    const T = filas.reduce((t, r) => { t.n += r.n; t.S += r.S; t.F += r.F; t.E += r.E; t.C += r.C; t.T += r.T; const l = lista(r); if (l != null) { t.l += l; t.lh = true; } return t; }, { n: 0, S: 0, F: 0, E: 0, C: 0, T: 0, l: 0, lh: false });
+    const H = historia(), SEM = (H.__sem || []), prev = SEM.find(x => x.wk === iso(addDays(mon, -7)));
+    box.innerHTML = "";
+    const nav = el("div", { class: "week-nav" }, el("button", { class: "btn ghost small", type: "button", text: "◀", "aria-label": "Semana anterior", onclick: () => { st.prS.mon = addDays(mon, -7); renderProySem(); } }),
+      el("span", { class: "week-lbl", text: "Semana " + A.isoWeek(mon) + " · " + fmtD(wk) + " al " + fmtD(iso(addDays(mon, 5))) }),
+      el("button", { class: "btn ghost small", type: "button", text: "▶", "aria-label": "Semana siguiente", onclick: () => { st.prS.mon = addDays(mon, 7); renderProySem(); } }),
+      el("button", { class: "btn ghost small", type: "button", text: "Actual", onclick: () => { st.prS.mon = mondayOf(new Date()); renderProySem(); } }));
+    const pill = (t, v) => el("button", { type: "button", class: st.prS.div === v ? "on" : "", text: t, onclick: () => { st.prS.div = v; renderProySem(); } });
+    box.append(el("div", { class: "sheet-head", style: "margin-bottom:8px" }, el("div", null, el("h3", { style: "margin:0", text: "💵 Nómina semanal proyectada · escenario 100 %" }),
+      el("p", { class: "hint", style: "margin:4px 0 0", text: "Solo Dirección y RH. Cuenta a todo el personal semanal activo de cada obra con la semana completa (sin faltas, retardos ni horas extra) para ver el máximo que saldría. Desde el lunes, conforme los residentes cargan su lista, ves qué obras ya la tienen. El viernes, con las faltas reales, la nómina baja a lo que de verdad se paga." })), nav));
+    const kp = el("div"); box.append(kp);
+    gl(kp, [["💵", "Nómina al 100 %", money(T.T), "todos con asistencia completa", "fuerte"], ["🏦", "Santander (fiscal)", money(T.F), ""], ["🔀", "Estrategia + comisión " + num(P.pct * 100, 1) + " %", money(T.E + T.C), "estrategia " + money(T.E)],
+      ["👷", "Personal en lista", T.lh ? T.l + " / " + T.n : String(T.n), T.lh ? (T.n - T.l) + " sin marcar" : futura ? "semana próxima" : "aún sin lista"],
+      ["📊", "Semana anterior (real)", prev ? money(prev.nom) : "—", prev ? (T.T && prev.nom ? (T.T >= prev.nom ? "+" : "") + num((T.T / prev.nom - 1) * 100, 1) + " % vs. 100 %" : "") : "sin semana autorizada"]]);
+    box.append(el("div", { class: "cq-bar", style: "margin:10px 0 8px" }, el("b", { style: "margin-right:4px", text: "Por obra" }), pill("Todas", ""), pill("🏨 Hotelería", "hotel"), pill("🏭 Industrial", "industrial")));
+    const tb = el("tbody");
+    if (!filas.length) tb.append(el("tr", null, el("td", { colspan: 8, class: "empty", text: "Sin personal semanal activo." })));
+    if (!filas.some(r => r.ob === st.prS.ob)) st.prS.ob = (filas[0] || {}).ob || "";
+    filas.forEach(r => { const l = lista(r), ok = l != null && l >= r.n, sel = r.ob === st.prS.ob;
+      const est = l == null ? el("span", { class: "pill idle", text: futura ? "Semana próxima" : "Sin lista aún" }) : el("span", { class: "pill " + (ok ? "ok" : l ? "warn" : "bad"), text: ok ? "✅ Completa" : "⚠️ Faltan " + (r.n - l) });
+      const bar = l == null ? null : el("div", { style: "height:7px;border-radius:4px;background:#eee;overflow:hidden;width:120px;margin-top:4px" }, el("div", { style: "height:100%;width:" + Math.round(l / r.n * 100) + "%;background:" + (ok ? "#1F8A4C" : l ? "#C27C0E" : "#B3261E") }));
+      const tr = el("tr", { style: "cursor:pointer" + (sel ? ";background:#eef4fc" : ""), title: "Ver por cuadrilla", onclick: () => { st.prS.ob = r.ob; renderProySem(); } },
+        el("td", null, el("div", { class: "nm", text: r.ob === "sin" ? "Sin obra" : obraName(r.ob) }), el("div", { class: "sub", text: r.ob === GEN ? "Varias obras" : (DIVS[r.div] || "Sin división") })),
+        el("td", { class: "num", text: String(r.n) }), el("td", null, est, bar), el("td", { class: "num", text: money(r.F) }), el("td", { class: "num", text: money(r.E) }), el("td", { class: "num", text: money(r.C) }), el("td", { class: "num" }, el("b", { text: money(r.T) })));
+      tb.append(tr); });
+    tb.append(el("tr", { class: "sumrow" }, el("td", { text: "Total de la semana" }), el("td", { class: "num", text: String(T.n) }), el("td", { text: T.lh ? T.l + " de " + T.n + " con lista" : "" }), el("td", { class: "num", text: money(T.F) }), el("td", { class: "num", text: money(T.E) }), el("td", { class: "num", text: money(T.C) }), el("td", { class: "num", text: money(T.T) })));
+    box.append(el("div", { class: "tscroll" }, el("table", { class: "t" }, el("thead", null, el("tr", null, ...["Obra", "Personal", "Lista de la semana", "Santander (fiscal)", "Estrategia", "Comisión", "Total al 100 %"].map((t, i) => el("th", { class: i === 1 || i > 2 ? "num" : null, text: t })))), tb)));
+    const R = filas.find(r => r.ob === st.prS.ob);
+    if (R) { const cb = el("tbody"); Object.entries(R.cuad).sort((a, b) => (a[0].startsWith("⚠️") ? 1 : 0) - (b[0].startsWith("⚠️") ? 1 : 0) || b[1].S - a[1].S).forEach(([c, q]) => cb.append(el("tr", null, el("td", { text: c }), el("td", { class: "num", text: String(q.n) }), el("td", { class: "num", text: money(q.S) }), el("td", { class: "num", text: money(r2(q.S * (R.S ? R.T / R.S : 1))) }))));
+      box.append(el("h4", { style: "margin:14px 0 6px", text: "👥 " + (R.ob === "sin" ? "Sin obra" : obraName(R.ob)) + " por cuadrilla (al 100 %)" }),
+        el("div", { class: "tscroll" }, el("table", { class: "t" }, el("thead", null, el("tr", null, el("th", { text: "Cuadrilla" }), el("th", { class: "num", text: "Personas" }), el("th", { class: "num", text: "Sueldo semanal" }), el("th", { class: "num", text: "Con comisión" }))), cb)),
+        el("p", { class: "hint", text: "Toca otra obra de la tabla para ver sus cuadrillas." })); }
   }
   /* calendario general del portal (solo Manuel): pagos de nómina estimados de los próximos 3 meses */
   let ultCal = "";
