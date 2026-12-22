@@ -3539,6 +3539,8 @@ async function init(){const c=window.CASYCO_API;if(!c||!c.use){$("#offline").hid
   let w=null;try{w=user?await user.can("data.write"):null;}catch(_){}st.canWrite=w!==false;
   try{st.uid=user?await user.id():null;}catch(_){st.uid=null;}st.user=user;
   try{st.isAdmin=user?!!(await user.canEdit()):false;}catch(_){st.isAdmin=false;}
+  /* residentes: sus obras (la lista quincenal solo muestra al personal de esas obras) */
+  try{st.misObras=!st.isAdmin&&user&&user.obras?(await user.obras()):null;}catch(_){st.misObras=null;}
   $("#who").textContent=st.isAdmin?"RH / Dirección":(st.canWrite?"Residente de obra":"Solo lectura");
   showSheet(tab);
   try{const saved=localStorage.getItem("rh-obra");if(saved)st.sel.obra=saved;}catch(_){}

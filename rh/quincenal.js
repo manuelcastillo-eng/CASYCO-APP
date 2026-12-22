@@ -46,7 +46,9 @@ window.RHQ_setup = function (A) {
   /* ---------- lista de asistencia quincenal (la llena el residente o encargado; de aquí sale la nómina) ---------- */
   st.aq = { id: qidOf(iso(new Date())), key: "", weeks: {}, unsubs: [] };
   /* una sola lista con todo el personal quincenal: las marcas viven en la semana de la obra donde cada quien pasa lista */
-  const listaQ = r => st.emps.filter(e => esQ(e) && (!e.fechaIngreso || e.fechaIngreso <= r.fin) && (e.estado !== "baja" || (e.fechaBaja && e.fechaBaja >= r.ini)));
+  /* el residente solo ve al personal quincenal de SUS obras (normalmente solo él; en GP42 hay varios) */
+  const deMisObras = e => st.isAdmin || !Array.isArray(st.misObras) || st.misObras.includes(e.obraId) || (e.obrasAsignadas || []).some(o => st.misObras.includes(o));
+  const listaQ = r => st.emps.filter(e => esQ(e) && deMisObras(e) && (!e.fechaIngreso || e.fechaIngreso <= r.fin) && (e.estado !== "baja" || (e.fechaBaja && e.fechaBaja >= r.ini)));
   function subAQ(obras, key) {
     st.aq.unsubs.forEach(u => { try { u(); } catch (e) {} }); st.aq.unsubs = []; st.aq.weeks = {}; st.aq.key = key;
     if (!st.db) return;
@@ -77,7 +79,7 @@ window.RHQ_setup = function (A) {
       el("span", { class: "week-lbl", text: qLbl(st.aq.id) }),
       el("button", { class: "btn ghost small", type: "button", "aria-label": "Quincena siguiente", text: "▶", onclick: () => { st.aq.id = qMove(st.aq.id, 1); renderAsisQ(); } }),
       el("button", { class: "btn ghost small", type: "button", text: "Actual", onclick: () => { st.aq.id = qidOf(iso(new Date())); renderAsisQ(); } }))),
-      el("p", { class: "hint", style: "margin:0;align-self:center;max-width:560px", text: "Todo el personal de nómina quincenal en una sola lista (gabinete, residentes y supervisión). Toca un día para marcar A, F, R, salida anticipada u horas extra; las faltas, bajas automáticas y vacaciones aplican igual. Las columnas División y Obras dicen a dónde se carga el sueldo; RH lo cambia con «Editar reparto». De esta lista sale la nómina quincenal." })));
+      el("p", { class: "hint", style: "margin:0;align-self:center;max-width:560px", text: (st.isAdmin ? "Todo el personal de nómina quincenal en una sola lista (gabinete, residentes y supervisión)." : "Tu lista quincenal: solo el personal quincenal de tu obra.") + " Toca un día para marcar A, F, R, salida anticipada u horas extra; las faltas, bajas automáticas y vacaciones aplican igual. Las columnas División y Obras dicen a dónde se carga el sueldo; RH lo cambia con «Editar reparto». De esta lista sale la nómina quincenal." })));
     const q = norm(($("#a-q") || {}).value || "");
     const L = todos.filter(e => !q || norm(fullName(e) + " " + (e.categoria || "") + " " + obraName(e.obraId)).includes(q))
       .sort((a, b) => (gr(a) - gr(b)) || sortName(a).localeCompare(sortName(b), "es"));
