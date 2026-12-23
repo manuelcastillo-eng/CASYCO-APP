@@ -226,7 +226,7 @@ const user = {
   esConsulta: async () => { await ready; return me.rol_est === "consulta"; },
   isOwner: async () => { await ready; return true; },
   can: async () => { await ready; return true; },
-  me: async () => { await ready; return { id: session.user.id, name: me.nombre || "", email: me.email || session.user.email, isOwner: me.rol_est !== "residente" && me.rol_est !== "consulta", canEdit: me.rol_est !== "residente" && me.rol_est !== "consulta" }; },
+  me: async () => { await ready; return { id: session.user.id, name: me.nombre || "", email: me.email || session.user.email, obras: me.obras || [], rh: me.rol_rh || "", isOwner: me.rol_est !== "residente" && me.rol_est !== "consulta", canEdit: me.rol_est !== "residente" && me.rol_est !== "consulta" }; },
   profiles: async ids => { const o = {}; [].concat(ids || []).forEach(i => o[i] = { id: i, name: "" }); return o; }
 };
 

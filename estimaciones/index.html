@@ -505,10 +505,12 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
       <button class="tab" role="tab" id="tab-registro" aria-selected="false" aria-controls="view-registro">Registro <span class="count" id="reg-count"></span></button>
       <button class="tab" role="tab" id="tab-edo" aria-selected="false" aria-controls="view-edo">Estado de cuenta</button>
       <button class="tab" role="tab" id="tab-cat" aria-selected="false" aria-controls="view-cat">Obras</button>
+      <button class="tab" role="tab" id="tab-rep" aria-selected="false" aria-controls="view-rep">Reportes por obra</button>
     </nav>
   </header>
 
   <main>
+    <section id="view-rep" role="tabpanel" aria-labelledby="tab-rep" hidden></section>
     <!-- FIRMAR -->
     <section id="view-firmar" role="tabpanel" aria-labelledby="tab-firmar">
       <div class="layout">
@@ -879,13 +881,14 @@ body.consulta .w,body.consulta .admin-only,body.consulta #btn-new-concept,body.c
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.0/dist/umd/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="../alpha/alpha.js" charset="utf-8" defer></script>
-<script src="../globos.js" charset="utf-8" defer></script>
+<script src="../globos.js?v=52" charset="utf-8" defer></script>
 <script src="../compras/avisos.js" charset="utf-8" defer></script>
-<script src="supabase-shim.js"></script>
+<script src="supabase-shim.js?v=52"></script>
 <script src="../compras/pagos.js" charset="utf-8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="reportes.js?v=52" charset="utf-8" defer></script>
 <script>
 "use strict";
 /* La firma NO va en el código (el repositorio es público): se lee de Storage › estimaciones › config/firma.png */
@@ -1988,13 +1991,14 @@ document.addEventListener("dragover", e => e.preventDefault());
 document.addEventListener("drop", e => { e.preventDefault(); if (document.body.classList.contains("residente")) return; if (e.dataTransfer?.files?.length && !drop.contains(e.target) && !$("#view-firmar").hidden) addFiles(e.dataTransfer.files); });
 
 /* ---------- pestañas ---------- */
-const TABS = ["firmar", "registro", "edo", "cat"];
+const TABS = ["firmar", "registro", "edo", "cat", "rep"];
 function showTab(name) {
   if (ES_RES) name = "firmar";
   const ve = document.getElementById("view-exp"); if (ve) ve.hidden = true;
   for (const t of TABS) { $("#tab-" + t).setAttribute("aria-selected", String(t === name)); $("#view-" + t).hidden = t !== name; }
   try { localStorage.setItem("fe-tab", name); } catch (e) {}
   if (name === "edo") renderEdo();
+  if (name === "rep" && window.CasycoReportes) window.CasycoReportes.pintar();
 }
 TABS.forEach(t => $("#tab-" + t).addEventListener("click", () => showTab(t)));
 try { const t = localStorage.getItem("fe-tab"); if (TABS.includes(t)) showTab(t); } catch (e) {}
