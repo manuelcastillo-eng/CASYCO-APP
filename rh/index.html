@@ -187,6 +187,18 @@ table.asis th.day .dd{display:block;font-size:.66rem;color:var(--muted);letter-s
 .cat-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:.82rem}.cat-sug button{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:34px;cursor:pointer}.cat-sug button:hover{border-color:var(--ink)}.cat-sug .nota{width:100%;color:var(--muted)}
 tr.av-hl td{background:#FFF1C2!important;transition:background .4s}
 .cell .io{position:absolute;top:0;left:3px;font-size:.7rem;font-weight:800;color:var(--bad)}
+.cell .jb{position:absolute;top:-8px;right:-10px;font:800 9.5px/1.3 Arial,sans-serif;border-radius:8px;padding:1px 4px;border:1.5px solid #fff;color:#fff;background:#D9480F;white-space:nowrap;z-index:1}.cell .jb.ok{background:#1F8A4C}.cell .jb.lk{background:#6B6B6B}
+.cell .md{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#7B3FB8;border:2px solid #fff;z-index:2}
+#fmod-pop{position:absolute;z-index:3000;width:340px;background:#fff;border:1px solid #DDDBD4;border-radius:12px;box-shadow:0 12px 30px rgba(20,30,60,.22);padding:12px 14px;font-size:13.5px;color:#15171C;pointer-events:none}
+#fmod-pop table{border-collapse:collapse;font-size:13px}#fmod-pop td{padding:2px 10px 2px 0;vertical-align:top}#fmod-pop td:first-child{color:#5B5F68}
+.jfotos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.jfoto{width:92px;height:92px;border-radius:10px;border:1px solid var(--line);background:#F4F3EF center/cover no-repeat;position:relative;display:grid;place-items:center;font-size:12px;color:#5B5F68;cursor:pointer;overflow:hidden;text-align:center;padding:4px}
+.jfoto .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#B3261E;color:#fff;border:0;font:700 12px Arial;cursor:pointer;display:grid;place-items:center}
+.jadd{width:92px;height:92px;border-radius:10px;border:2px dashed #26446E;color:#26446E;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:12px;gap:2px;cursor:pointer}.jadd b{font-size:24px;line-height:1}
+.jplazo{display:block;background:#FFF1EC;border:1px solid #F2B8A2;border-radius:10px;padding:8px 10px;color:#15171C;margin-top:6px}.jplazo.ok{background:#E9F6EE;border-color:#B6E0C4}
+.jban{background:#FFF1EC;border:1px solid #F2B8A2;border-left:5px solid #D9480F;border-radius:14px;padding:12px 16px;margin:0 0 10px;font-size:14px}
+.jban .it{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #F2D3C6;border-radius:10px;padding:7px 10px;margin-top:6px}
+.jban .rt{background:#FCEDEB;color:#8B1A12;font-weight:800;font-size:12px;border-radius:10px;padding:2px 9px}
+.jmod{background:#F5EEFB;border:1px solid #D9C4EE;color:#4A2380;font-weight:700;font-size:13px;border-radius:16px;padding:5px 12px;display:inline-flex;align-items:center;gap:6px;margin:0 0 10px}
 .cell .qf{position:absolute;bottom:0;left:3px;font-size:.6rem;font-weight:800;color:var(--warn)}
 .rh-bell{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:999px;width:38px;height:38px;cursor:pointer;font-size:1.1rem;margin-right:8px;vertical-align:middle}
 .rh-bell b{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font-size:.7rem;min-width:20px;height:20px;line-height:20px;padding:0 5px;font-family:var(--f-mono)}
@@ -700,7 +712,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <div class="f"><label for="d-motivo">Motivo</label><select id="d-motivo"></select></div>
       <div id="d-jst" hidden class="dlg" style="padding:0">
         <label class="chk-line"><input type="checkbox" id="d-jchk"> ¿Presentó justificante? (receta, incapacidad del IMSS, constancia o comprobante del permiso)</label>
-        <div class="f" id="d-jfile-wrap" hidden><label for="d-jfile">📎 Foto o PDF del justificante</label><input id="d-jfile" type="file" accept="image/*,application/pdf"></div>
+        <div class="f" id="d-jfile-wrap" hidden><label for="d-jfile" style="display:flex;justify-content:space-between"><span>📎 Fotos del justificante</span><span id="d-jcnt" style="font-weight:400;color:#5B5F68"></span></label><div class="jfotos" id="d-jfotos"></div><input id="d-jfile" type="file" accept="image/*,application/pdf" multiple hidden><p class="hint" style="margin:6px 0 0">Cámara o galería · hasta 3 fotos (receta, incapacidad, constancia).</p></div>
         <p class="hint" id="d-jinfo"></p>
       </div>
       <div class="f"><label for="d-nota">Nota (opcional)</label><textarea id="d-nota" maxlength="300" placeholder="Ej. avisó por teléfono, presentó incapacidad…"></textarea></div>
@@ -945,9 +957,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script src="../config.js"></script>
 <script src="../alpha/alpha.js" charset="utf-8" defer></script>
 <script src="../globos.js" charset="utf-8" defer></script>
-<script src="supabase-shim.js?v=57"></script>
+<script src="supabase-shim.js?v=60"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="quincenal.js?v=57" charset="utf-8"></script>
+<script src="quincenal.js?v=60" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -1439,6 +1451,11 @@ function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(
   const b=el("button",{class:"cell "+cls,type:"button",title:tip,"aria-label":fullName(e)+", "+DIAS[i]+": "+tip,disabled:!(editable&&st.canWrite)},txt||"–",
     (x.c==="A"||x.c==="R")&&hx?el("sup",{text:"+"+hx+(x.heB?"⏱":"")}):null,(x.rB||x.sB)&&(x.c==="A"||x.c==="R")?el("sub",{text:"⏱"}):null,(x.c==="A"||x.c==="R")&&x.sal?el("sub",{text:"S"}):null,(x.c==="A"||x.c==="R")&&x.io?el("span",{class:"io",text:"!"}):null,x.c==="F"&&x.j&&x.pag?el("sup",{text:"$"}):null,qf?el("span",{class:"qf",text:"?"}):null,ob&&!viewOb&&(x.c==="A"||x.c==="R")?el("span",{class:"ob",text:clave(ob)}):null);
   {const lb=libDe(e,iso(addDays(st.sel.monday,i)));if(lb){b.classList.add("lib");b.title="🔓 Liberado por "+(lb.porNombre||"RH")+" el "+fmtD(String(lb.en||"").slice(0,10))+(lb.motivo?": "+lb.motivo:"")+" · "+b.title;b.append(el("span",{class:"libk",text:"🔓"}));}}
+  if(x.c==="F"&&x.j){const nf=fotosDe(x).length,fecha=iso(addDays(st.sel.monday,i)),cer=fCerrada(fecha);
+    if(nf)b.append(el("span",{class:"jb ok",title:nf+" foto"+(nf>1?"s":"")+" del justificante",text:"📎"+nf}));
+    else if(!cer&&!st.isAdmin){const r=diasRetraso(fecha);b.append(el("span",{class:"jb",title:"Falta el justificante · plazo "+plazoTxt(fecha),text:"⏰"+(r?r+"d":"")}));}
+    if(!nf)b.title+=cer?" · plazo cerrado":" · plazo para el justificante: "+plazoTxt(fecha);}
+  if(ES_MANUEL()&&x.hist&&x.hist.length){b.append(el("span",{class:"md"}));modPop(b,e,i,x);}
   if(editable)b.addEventListener("click",()=>openDay(e,i));return b;}
 /* RH o Manuel liberan un día anterior al alta (queda quién lo autorizó y por qué) */
 async function liberarDia(e,i){if(!(st.isAdmin&&st.canWrite))return;const date=iso(addDays(st.sel.monday,i));
@@ -1487,6 +1504,15 @@ async function avisoLunes(){if(!esLunesHoy()||st.isAdmin||!st.canWrite||!st.db)r
     el("p",{class:"hint",style:"margin:10px 0 0",text:"Si se te pasó dar de alta a alguien, los días antes de su alta quedan bloqueados: llama a RH (Sanay o Camila) o a Manuel para explicar y que los liberen."}));
   const acc=el("div",{class:"dlg-actions",style:"padding:0 20px 16px"},el("button",{class:"btn",type:"button",text:"Ir a la lista",onclick:()=>{dlg.close();const f=filas.find(x=>x.F.L.length)||filas[0];st.sel.obra=f.o.id;try{localStorage.setItem("rh-obra",f.o.id);}catch(_){}st.sel.monday=mondayOf(new Date());showSheet("asistencia");subWeek();renderAll();}}));
   dlg.append(t,acc);document.body.append(dlg);dlg.addEventListener("close",()=>{try{localStorage.setItem(k,"1");}catch(_){}dlg.remove();});dlg.showModal();}
+/* justificantes pendientes de la obra (esta semana y la anterior), dentro del plazo */
+function jPend(){if(!st.sel.obra||st.sel.obra===GEN||!st.db||!st.loaded.emps)return null;const mon=mondayOf(new Date()),key=st.sel.obra+"|"+iso(mon);
+  if(st.jCache&&st.jCache.key===key&&Date.now()-st.jCache.t<60000)return st.jCache.L;
+  if(!st.jLoading){st.jLoading=true;const ob=st.sel.obra;
+    Promise.all([iso(addDays(mon,-7)),iso(mon)].map(w=>st.db.collection("semanas").doc(ob+"__"+w).get().then(d=>({w,mk:d.exists?((d.data()||{}).marcas||{}):{}})).catch(()=>({w,mk:{}}))))
+    .then(R=>{const L=[];R.forEach(({w,mk})=>Object.entries(mk).forEach(([id,m])=>{for(let i=0;i<NDIAS;i++){const x=(m||{})["d"+i];if(!x||x.c!=="F"||!x.j||fotosDe(x).length)continue;
+        const fecha=iso(addDays(parse(w),i));if(fCerrada(fecha))continue;const emp=st.emps.find(e=>e.id===id);if(emp)L.push({emp,fecha,i,x});}}));
+      L.sort((a,b)=>a.fecha<b.fecha?-1:1);st.jCache={key,t:Date.now(),L};st.jLoading=false;if(st.sel.obra===ob)renderAsis();}).catch(()=>{st.jLoading=false;});}
+  return st.jCache&&st.jCache.key===key?st.jCache.L:null;}
 function renderAsis(){
   const modoQ=$("#a-modo").value==="quincenal";$("#a-obra").closest(".f").hidden=modoQ;$("#a-tabla").hidden=modoQ;$("#aq-root").hidden=!modoQ;$("#a-semana-f").hidden=modoQ;$("#a-disp").hidden=modoQ;$("#a-h2").textContent=modoQ?"Lista de asistencia quincenal":"Lista de asistencia semanal";if(!$("#a-p").dataset.sem)$("#a-p").dataset.sem=$("#a-p").textContent;$("#a-p").textContent=modoQ?"Personal de nómina quincenal (residentes, supervisión y gabinete). La llena el residente o encargado de cada obra; de aquí salen las faltas, asistencias y el pago de la quincena.":$("#a-p").dataset.sem;$("#a-rep").hidden=!st.isAdmin||modoQ;
   pintaLunes(modoQ);
@@ -1511,6 +1537,11 @@ function renderAsis(){
   if(bajasPrev.length)nt.append(el("div",{class:"notice bad"},el("b",{text:"Bajas de la semana anterior (ya no aparecen en esta lista): "}),bajasPrev.map(e=>fullName(e)+" ("+(e.motivoBaja||"sin motivo")+")").join(" · ")));
   const nuevos=st.emps.filter(e=>e.obraId===st.sel.obra&&e.fechaIngreso>=iso(mon)&&e.fechaIngreso<=iso(sun));
   if(nuevos.length)nt.append(el("div",{class:"notice"},el("b",{text:"Nuevos ingresos esta semana: "}),nuevos.map(fullName).join(" · ")));
+  /* residente: justificantes pendientes (solo él lo ve) · Manuel: faltas modificadas (solo él lo ve) */
+  if(!st.isAdmin&&st.canWrite&&!isG){const L=jPend();if(L&&L.length){const n=L.length;const box=el("div",{class:"jban"},el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"},el("b",{style:"color:#B3261E",text:"⏰ Tienes "+n+" justificante"+(n>1?"s":"")+" pendiente"+(n>1?"s":"")}),el("span",{text:"· cada falta justificada se completa a más tardar el jueves siguiente a las 12:59 p.m. Después queda como falta sin pago."}),el("span",{style:"margin-left:auto;font-size:12px;color:#5B5F68",text:"🔒 Solo tú ves este aviso"})));
+    L.forEach(p=>{const r=diasRetraso(p.fecha);box.append(el("div",{class:"it"},el("b",{text:fullName(p.emp)}),el("span",{class:"sub",text:"falta del "+DIAS_L[p.i]+" "+parse(p.fecha).getDate()+" · plazo "+plazoTxt(p.fecha)}),el("span",{class:"rt",text:r?r+" día"+(r>1?"s":"")+" de retraso":"es de hoy"}),el("button",{class:"btn small",type:"button",style:"margin-left:auto",text:"📷 Subir fotos",onclick:async()=>{await openDayQ(p.emp,st.sel.obra,p.fecha);if($("#dlg-day").open&&st.day&&!st.day.cerr){$("#d-jchk").checked=true;updDayCalc();}}})));});nt.prepend(box);}}
+  if(ES_MANUEL()&&st.week&&st.week.marcas){let n=0;Object.values(st.week.marcas).forEach(m=>{for(let i=0;i<NDIAS;i++){const x=(m||{})["d"+i];if(x&&x.hist&&x.hist.length)n++;}});
+    if(n)nt.prepend(el("div",{class:"jmod"},el("span",{style:"display:inline-block;width:10px;height:10px;border-radius:50%;background:#7B3FB8"}),n+" falta"+(n>1?"s":"")+" modificada"+(n>1?"s":"")+" esta semana",el("span",{style:"font-weight:400;color:#5B5F68",text:"· pasa el cursor sobre el punto morado · solo tú lo ves"})));}
   const q=norm($("#a-q").value);const match=e=>!q||norm(fullName(e)+" "+e.categoria).includes(q);
   const roster=rosterFor(st.sel.obra,mon).filter(match);
   const genR=isG?[]:genRosterFor(st.sel.obra,mon).filter(match);
@@ -1615,16 +1646,50 @@ const JUST_MOT=["Enfermedad","Incapacidad IMSS"];
 const TIPOS_IO=["Accidente","Caída","Fractura / lesión","Seguridad e higiene","Otro"];
 $("#d-iotipo").append(...TIPOS_IO.map(m=>el("option",{value:m,text:m})));
 $("#d-iochk").addEventListener("change",()=>{$("#d-iobox").hidden=!$("#d-iochk").checked;if($("#d-iochk").checked)$("#d-iotxt").focus();});
-$("#d-jchk").addEventListener("change",updDayCalc);$("#d-motivo").addEventListener("change",updDayCalc);$("#d-jfile").addEventListener("change",updDayCalc);
+$("#d-jchk").addEventListener("change",updDayCalc);$("#d-motivo").addEventListener("change",updDayCalc);
 /* quitar una falta ya guardada: solo RH (Sanay, Camila) y Manuel */
 const puedeQuitar=()=>!!(st.isAdmin&&st.canWrite);
 const SB=()=>window.casycoSB||null;
 async function urlJust(j){const sb=SB();if(!sb||!j||!j.path)throw new Error("No se pudo abrir el justificante.");const r=await sb.storage.from("rh-justificantes").createSignedUrl(j.path,600);if(r.error||!r.data)throw new Error((r.error&&r.error.message)||"No se pudo abrir el justificante.");return r.data.signedUrl;}
 async function verJust(j){try{const a=el("a",{href:await urlJust(j),target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();}catch(x){toast(x.message||String(x));}}
+/* justificante: hasta 3 fotos · plazo para cambiar la falta: el jueves siguiente a las 12:59 p.m. */
+const MAX_FOTOS=3;
+const ES_MANUEL=()=>String(st.email||"").toLowerCase()==="manuel.castillo@casyco.com";
+const fotosDe=x=>x&&Array.isArray(x.jusF)&&x.jusF.length?x.jusF:(x&&x.jus&&x.jus.path?[x.jus]:[]);
+function plazoF(fecha){const d=parse(fecha),dow=(d.getDay()+6)%7;const p=addDays(d,dow<=2?3-dow:10-dow);p.setHours(12,59,59,0);return p;}
+function diasRetraso(fecha,ahora){const h=new Date(ahora||Date.now());h.setHours(12,0,0,0);let n=0;for(let x=addDays(parse(fecha),1);x<=h;x=addDays(x,1))if(x.getDay()!==0)n++;return n;}
+const plazoTxt=fecha=>{const p=plazoF(fecha);return DIAS_L[(p.getDay()+6)%7]+" "+p.getDate()+" a las 12:59 p.m.";};
+const DIAS_L=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+const fCerrada=fecha=>Date.now()>plazoF(fecha).getTime();
+function pintaFotos(){const d=st.day;if(!d)return;const box=$("#d-jfotos");box.innerHTML="";d.fotos=d.fotos||[];d.nuevas=d.nuevas||[];
+  const tot=d.fotos.length+d.nuevas.length;$("#d-jcnt").textContent=tot+" de "+MAX_FOTOS;const ro=!!d.cerr;
+  d.fotos.forEach((j,k)=>{const t=el("div",{class:"jfoto",title:"Ver "+(j.nombre||"justificante"),onclick:()=>verJust(j)},/\.pdf$/i.test(j.nombre||j.path||"")?"📄 PDF":"🖼️ Foto "+(k+1));
+    if(!ro)t.append(el("button",{class:"x",type:"button",title:"Quitar esta foto",text:"✕",onclick:ev=>{ev.stopPropagation();d.fotos.splice(k,1);pintaFotos();updDayCalc();}}));box.append(t);
+    if(!/\.pdf$/i.test(j.nombre||j.path||""))urlJust(j).then(u=>{t.style.backgroundImage="url('"+u+"')";t.firstChild&&t.firstChild.nodeType===3&&(t.firstChild.textContent="");}).catch(()=>{});});
+  d.nuevas.forEach((f,k)=>{const t=el("div",{class:"jfoto"},/pdf/i.test(f.type)?"📄 "+f.name.slice(0,14):"");if(!/pdf/i.test(f.type))t.style.backgroundImage="url('"+URL.createObjectURL(f)+"')";
+    t.append(el("button",{class:"x",type:"button",title:"Quitar esta foto",text:"✕",onclick:ev=>{ev.stopPropagation();d.nuevas.splice(k,1);pintaFotos();updDayCalc();}}));box.append(t);});
+  if(!ro&&tot<MAX_FOTOS)box.append(el("button",{class:"jadd",type:"button",onclick:()=>$("#d-jfile").click()},el("b",{text:"＋"}),"Agregar foto"));}
+$("#d-jfile").addEventListener("change",()=>{const d=st.day;if(!d)return;const fs=[...($("#d-jfile").files||[])];d.nuevas=d.nuevas||[];
+  for(const f of fs){if(d.fotos.length+d.nuevas.length>=MAX_FOTOS){toast("Máximo "+MAX_FOTOS+" fotos por justificante.");break;}if(f.size>10*1048576){toast(f.name+" pesa más de 10 MB.");continue;}d.nuevas.push(f);}
+  $("#d-jfile").value="";pintaFotos();updDayCalc();});
+/* Manuel: recuadro con los cambios de una falta al pasar el cursor */
+function histTxt(h){const t=a=>!a||!a.c?"sin registro":a.c!=="F"?(a.c==="A"?"Asistencia":a.c==="R"?"Retardo":a.c):(a.j?"Justificada":"Injustificada")+(a.motivo?" · "+a.motivo.toLowerCase():"")+" · "+(a.nf?a.nf+" foto"+(a.nf>1?"s":""):"sin fotos");return{antes:t(h.antes),ahora:t(h.despues)};}
+const clsDe=a=>!a||!a.c?"":a.c==="F"?(a.j?"FJ":"F"):a.c;
+function modPop(btn,e,i,x){let pop=null;const show=()=>{const L=x.hist||[];if(!L.length)return;pop=el("div",{id:"fmod-pop"});
+    pop.append(el("div",{style:"font-weight:800;margin-bottom:6px"},el("span",{style:"display:inline-block;width:10px;height:10px;border-radius:50%;background:#7B3FB8;margin-right:6px"}),"Falta modificada · "+fullName(e)+" · "+DIAS[i]+" "+fmtD(iso(addDays(st.sel.monday,i)))));
+    L.slice(-3).reverse().forEach((h,k)=>{const tx=histTxt(h);const tb=el("table",{style:k?"margin-top:8px;border-top:1px solid #EEE;padding-top:6px":""},
+      el("tr",null,el("td",{text:"Antes"}),el("td",null,el("span",{class:"cell "+clsDe(h.antes),style:"display:inline-grid;width:auto;height:auto;padding:0 6px;font-size:11px;margin-right:4px",text:clsDe(h.antes)||"–"}),tx.antes)),
+      el("tr",null,el("td",{text:"Ahora"}),el("td",null,el("span",{class:"cell "+clsDe(h.despues),style:"display:inline-grid;width:auto;height:auto;padding:0 6px;font-size:11px;margin-right:4px",text:clsDe(h.despues)||"–"}),tx.ahora)),
+      el("tr",null,el("td",{text:"Cambió"}),el("td",{text:(h.porNombre||"—")+" · "+fechaHora(h.en)})),
+      h.efecto?el("tr",null,el("td",{text:"Efecto"}),el("td",{text:h.efecto})):null);pop.append(tb);});
+    if(L.length>3)pop.append(el("div",{class:"sub",style:"margin-top:6px",text:"y "+(L.length-3)+" cambio(s) más antes"}));
+    document.body.append(pop);const r=btn.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left+scrollX-150,scrollX+innerWidth-360))+"px";pop.style.top=(r.bottom+scrollY+8)+"px";};
+  btn.addEventListener("mouseenter",show);btn.addEventListener("mouseleave",()=>{if(pop){pop.remove();pop=null;}});btn.addEventListener("focus",show);btn.addEventListener("blur",()=>{if(pop){pop.remove();pop=null;}});}
 function updJust(){const d=st.day;const show=dc==="F"&&$("#d-j").checked;$("#d-jst").hidden=!show;$("#d-jfile-wrap").hidden=!(show&&$("#d-jchk").checked);
-  const x=d?(d.m["d"+d.i]||{}):{};const inf=$("#d-jinfo");inf.innerHTML="";
-  if(show&&$("#d-jchk").checked&&x.jus&&x.jus.path)inf.append("📎 Ya tiene justificante: "+(x.jus.nombre||"archivo")+" ",el("button",{class:"btn ghost small",type:"button",text:"Ver",onclick:()=>verJust(x.jus)})," (si subes otro, se reemplaza)");}
-const tieneJust=()=>{const d=st.day;const x=d?(d.m["d"+d.i]||{}):{};return $("#d-jchk").checked&&(!!($("#d-jfile").files||[])[0]||!!(x.jus&&x.jus.path));};
+  const inf=$("#d-jinfo");inf.innerHTML="";if(!d)return;pintaFotos();
+  if(dc==="F"&&!d.cerr){const tot=(d.fotos||[]).length+(d.nuevas||[]).length,r=diasRetraso(d.fecha),ok=show&&$("#d-jchk").checked&&tot>0;
+    inf.append(el("span",{class:"jplazo"+(ok||!show?" ok":"")},r&&show&&!ok?el("b",{text:"⏰ "+r+" día"+(r>1?"s":"")+" de retraso. "}):"","Puedes cambiar esta falta"+(show?" o subir las fotos":"")+" hasta el ",el("b",{text:plazoTxt(d.fecha)}),show&&!ok?" Después queda como falta sin pago.":""));}}
+const tieneJust=()=>{const d=st.day;return !!d&&$("#d-jchk").checked&&((d.fotos||[]).length+(d.nuevas||[]).length)>0;};
 const dayOb=()=>{const d=st.day;if(!d)return"";return isGen(d.emp)?$("#d-ob").value:d.emp.obraId;};
 function setDC(c){dc=c;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===c)));const work=c==="A"||c==="R";
   $("#d-f").hidden=c!=="F";$("#d-r").hidden=c!=="R";$("#d-he").hidden=!work;$("#d-ob-wrap").hidden=!(work&&st.day&&isGen(st.day.emp));$("#d-s").hidden=!work;$("#d-sbox").hidden=!(work&&$("#d-sal").checked);$("#d-io").hidden=!work;$("#d-iobox").hidden=!(work&&$("#d-iochk").checked);$("#d-err").hidden=true;updJust();updDayCalc();}
@@ -1665,11 +1730,15 @@ function openDay(e,i){const fecha=iso(addDays(st.sel.monday,i));const m=marksOf(
   if(isGen(e)){fillSel($("#d-ob"),[["","Elige obra…"],...asignadas(e).map(id=>[id,obraName(id)])],false);$("#d-ob").value=x.ob||defaultOb(e,m,i);}
   $("#d-nj").checked=!x.j;$("#d-j").checked=!!x.j;$("#d-motivo").value=x.motivo||MOTIVOS_F[0];$("#d-nota").value=x.nota||"";$("#d-hora").value=x.hora||"";$("#d-hex").value=x.he||"";
   $("#d-sal").checked=!!x.sal;$("#d-shora").value=x.sal||"";$("#d-smot").value=x.sMot||MOTIVOS_S[0];$("#d-sj").checked=!!x.sJ;$("#d-snj").checked=!x.sJ;$("#d-snota").value=x.sNota||"";
-  $("#d-jchk").checked=!!(x.jus&&x.jus.path);$("#d-jfile").value="";$("#d-iochk").checked=!!x.io;$("#d-iotipo").value=(x.io&&x.io.tipo)||TIPOS_IO[0];$("#d-iotxt").value=(x.io&&x.io.texto)||"";
+  st.day.fotos=fotosDe(x).slice();st.day.nuevas=[];$("#d-jchk").checked=st.day.fotos.length>0;$("#d-jfile").value="";$("#d-iochk").checked=!!x.io;$("#d-iotipo").value=(x.io&&x.io.tipo)||TIPOS_IO[0];$("#d-iotxt").value=(x.io&&x.io.texto)||"";
   /* una falta ya guardada solo la quita RH o Manuel; el residente pide que la quiten */
   const lock=x.c==="F"&&!puedeQuitar();st.day.lockF=lock;document.querySelectorAll("#form-day .seg button").forEach(b=>{b.disabled=lock&&b.dataset.c!=="F";});
+  /* pasado el plazo (jueves 12:59 p.m.) el residente ya no puede cambiar la falta ni sus fotos */
+  const cerr=lock&&fCerrada(fecha);st.day.cerr=cerr;$("#d-save").disabled=cerr;
+  document.querySelectorAll("#form-day input,#form-day select,#form-day textarea").forEach(q=>{if(q.id!=="d-soltxt")q.disabled=cerr;});
   const sol=$("#d-sol");sol.innerHTML="";sol.hidden=!lock;$("#d-solbtn").hidden=!lock;
   if(lock){const av=(st.avisos||[]).find(a=>a.id==="qf__"+e.id+"__"+fecha);
+    if(cerr)sol.append(el("div",{style:"margin-bottom:6px"},el("b",{text:"🔒 Plazo cerrado. "}),"Esta falta se podía cambiar hasta el "+plazoTxt(fecha)+". Quedó como "+(x.j?"falta justificada":"falta injustificada")+(x.pag?" (se paga)":" sin pago")+"."));
     sol.append(el("b",{text:"Esta falta ya está guardada. "}),"Solo RH (Sanay o Camila) o Manuel pueden quitarla. Si fue un error de captura, pídeles que la quiten (si causó baja, al quitarla se revierte con el mismo expediente).");
     if(av)sol.append(el("div",{class:"sub",style:"margin-top:6px",text:av.estado==="abierto"?"⏳ Ya pediste quitarla el "+fechaHora(av.en)+". Pendiente de RH.":av.estado==="rechazado"?"✖ RH no la quitó"+(av.resp?": "+av.resp:"")+".":"✅ Atendida."}));
     sol.append(el("div",{class:"f",style:"margin-top:8px"},el("label",{for:"d-soltxt",text:"¿Por qué hay que quitarla?"}),el("textarea",{id:"d-soltxt",maxlength:"300",placeholder:"Ej. sí vino, me equivoqué de renglón"})));}
@@ -1688,19 +1757,21 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
   const base={empId:e.id,nombre:fullName(e),categoria:e.categoria,obraId:e.obraId,obraNombre:obraName(e.obraId),fecha:d.fecha};
   const prevX=d.m["d"+d.i]||{};
   if(d.lockF&&dc!=="F"){err.textContent="Solo RH o Manuel pueden quitar una falta ya guardada.";err.hidden=false;return;}
+  if(d.cerr){err.textContent="El plazo para cambiar esta falta cerró el "+plazoTxt(d.fecha)+".";err.hidden=false;return;}
   if(dc==="A"){mark={c:"A"};if(he)mark.he=he;if(isGen(e))mark.ob=ob;}
   else if(dc==="F"){const j=$("#d-j").checked;mark={c:"F",j,motivo:$("#d-motivo").value,nota:$("#d-nota").value.trim()};
-    const jc=j&&$("#d-jchk").checked,jm=jc&&JUST_MOT.includes(mark.motivo);let jus=jc&&prevX.jus&&prevX.jus.path?prevX.jus:null;const f=($("#d-jfile").files||[])[0];
-    if(jc&&f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
-      if(f.size>10*1048576){err.textContent="El justificante pesa "+(f.size/1048576).toFixed(1)+" MB; el máximo es 10 MB.";err.hidden=false;return;}
-      const sb=SB();if(!sb){err.textContent="No se pudo subir el justificante en esta vista.";err.hidden=false;return;}
-      const path=(st.sel.obra||e.obraId)+"/"+e.id+"/"+d.fecha+"-"+Date.now()+"."+(ext||"jpg");
-      const up=await sb.storage.from("rh-justificantes").upload(path,f,{contentType:f.type||(ext==="pdf"?"application/pdf":"image/jpeg"),upsert:true});
-      if(up.error){err.textContent="No se pudo subir el justificante: "+up.error.message;err.hidden=false;return;}
-      jus={path,nombre:f.name,en:new Date().toISOString()};}
-    if(jc&&!jus){err.textContent="Sube la foto o el PDF del justificante, o desmarca “¿Presentó justificante?” (entonces no se paga el día y, si es lunes en obra con regla del sábado, no labora el sábado).";err.hidden=false;return;}
+    const jc=j&&$("#d-jchk").checked,jm=jc&&JUST_MOT.includes(mark.motivo);let jusF=jc?(d.fotos||[]).slice():[];
+    if(jc&&(d.nuevas||[]).length){const sb=SB();if(!sb){err.textContent="No se pudieron subir las fotos en esta vista.";err.hidden=false;return;}
+      for(const f of d.nuevas){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
+        const path=(st.sel.obra||e.obraId)+"/"+e.id+"/"+d.fecha+"-"+Date.now()+"-"+jusF.length+"."+(ext||"jpg");
+        const up=await sb.storage.from("rh-justificantes").upload(path,f,{contentType:f.type||(ext==="pdf"?"application/pdf":"image/jpeg"),upsert:true});
+        if(up.error){err.textContent="No se pudo subir la foto "+f.name+": "+up.error.message;err.hidden=false;return;}
+        jusF.push({path,nombre:f.name,en:new Date().toISOString(),retraso:diasRetraso(d.fecha)});}}
+    jusF=jusF.slice(0,MAX_FOTOS);const jus=jusF[0]||null;
+    if(jc&&!jus){err.textContent="Agrega al menos una foto del justificante, o desmarca “¿Presentó justificante?” (entonces no se paga el día y, si es lunes en obra con regla del sábado, no labora el sábado).";err.hidden=false;return;}
+    mark.jusF=jusF;
     mark.jus=jus;mark.pag=!!(jm&&jus);
-    inc={...base,tipo:"F",justificada:j,motivo:mark.motivo,nota:mark.nota,minutos:0,descuento:0,pagada:mark.pag,justificante:jus};}
+    inc={...base,tipo:"F",justificada:j,motivo:mark.motivo,nota:mark.nota,minutos:0,descuento:0,pagada:mark.pag,justificante:jus,justificantes:jusF};}
   else if(dc==="R"){const hr=$("#d-hora").value;if(!hr){err.textContent="Captura la hora de llegada (con AM o PM).";err.hidden=false;return;}
     {const hO=horOf(ob||e.obraId),sl=toMin(d.i===SAT?hO.satSalida:hO.salida);if(sl!=null&&toMin(hr)>=sl){err.textContent="La hora de llegada ("+h12(hr)+") es después de la salida de la obra ("+h12(d.i===SAT?hO.satSalida:hO.salida)+"). Revisa si es AM o PM.";err.hidden=false;return;}}const r=retardo(hr,e,d.i,ob);
     mark={c:"R",hora:hr,min:r.min,desc:r.desc};if(he)mark.he=he;if(isGen(e))mark.ob=ob;
@@ -1728,8 +1799,14 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
     const prevB=(((st.banco||{})[e.id]||{}).movs||{})[d.fecha];
     if(acum||usa||prevB)bMov=acum||usa?{acum,usa,fecha:d.fecha,por:st.uid||null,en:new Date().toISOString()}:null;
     if(bMov===null&&!prevB)bMov=undefined;}
+  /* cambios a una falta ya guardada: quedan en su historial (solo Manuel los ve marcados) */
+  if(prevX.c==="F"){const res=a=>({c:a.c||"",j:!!a.j,motivo:a.c==="F"?(a.motivo||""):"",nf:a.c==="F"?fotosDe(a).length:0});const A=res(prevX),B=res(mark);
+    const hist=(prevX.hist||[]).slice();
+    if(JSON.stringify(A)!==JSON.stringify(B)){const pa=!!prevX.pag,pb=mark.c==="F"?!!mark.pag:true;
+      hist.push({en:new Date().toISOString(),por:st.uid||null,porNombre:st.miNombre||"",antes:A,despues:B,efecto:pa===pb?(pb?"Se sigue pagando el día":"Sigue sin pagarse el día"):(pb?"Ahora sí se paga el día":"Ya no se paga el día")+(A.c==="F"&&B.c==="F"&&A.j!==B.j?(B.j?" · ya no cuenta para baja":" · cuenta para baja"):"")});}
+    if(hist.length)mark.hist=hist.slice(-10);}
   $("#d-save").disabled=true;
-  try{const prevMark=d.m["d"+d.i];await writeWeek({[e.id]:{["d"+d.i]:mark}});
+  try{const prevMark=d.m["d"+d.i];await writeWeek({[e.id]:{["d"+d.i]:mark}});st.jCache=null;
     if(bo&&bMov!==undefined){await st.db.collection("bancoHoras").doc(e.id).update({empId:e.id,obraId:e.obraId,nombre:fullName(e),movs:{[d.fecha]:bMov}});
       st.banco=st.banco||{};const cur=st.banco[e.id]=st.banco[e.id]||{empId:e.id,obraId:e.obraId,movs:{}};cur.movs={...(cur.movs||{}),[d.fecha]:bMov};}
     if(markTxt(prevMark,isGen(e))!==markTxt(mark,isGen(e)))logChange(e,"Asistencia",DIAS[d.i]+" "+fmtD(d.fecha)+" · "+obraName(st.sel.obra)+": "+markTxt(prevMark,isGen(e))+" → "+markTxt(mark,isGen(e)));
@@ -3641,6 +3718,7 @@ async function init(){const c=window.CASYCO_API;if(!c||!c.use){$("#offline").hid
   let w=null;try{w=user?await user.can("data.write"):null;}catch(_){}st.canWrite=w!==false;
   try{st.uid=user?await user.id():null;}catch(_){st.uid=null;}st.user=user;
   try{st.isAdmin=user?!!(await user.canEdit()):false;}catch(_){st.isAdmin=false;}
+  try{st.email=user&&user.email?await user.email():"";st.miNombre=user&&user.nombre?await user.nombre():"";}catch(_){st.email="";st.miNombre="";}
   /* residentes: sus obras (la lista quincenal solo muestra al personal de esas obras) */
   try{st.misObras=!st.isAdmin&&user&&user.obras?(await user.obras()):null;}catch(_){st.misObras=null;}
   $("#who").textContent=st.isAdmin?"RH / Dirección":(st.canWrite?"Residente de obra":"Solo lectura");

@@ -65,6 +65,8 @@ const user={
   canEdit:async()=>{await ready;return ["dueno","rh","consulta"].includes(me.rol_rh);},
   isOwner:async()=>{await ready;return me.rol_rh==="dueno";},
   rol:async()=>{await ready;return me.rol_rh||"";},
+  email:async()=>{await ready;return String((session&&session.user&&session.user.email)||me.email||"").toLowerCase();},
+  nombre:async()=>{await ready;return me.saludo||me.nombre||"";},
   obras:async()=>{await ready;return Array.isArray(me.obras)?me.obras:[];},
   can:async()=>{await ready;return me.rol_rh!=="consulta";},
   profiles:async ids=>{await ready;const out={};if(!ids||!ids.length)return out;
