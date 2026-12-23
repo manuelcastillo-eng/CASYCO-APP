@@ -355,10 +355,12 @@ const tiposDe = rol => ["direccion", "contabilidad", "compras"].includes(rol) ? 
 const tipoDe = o => { if (o.veh) return "VEH"; if (o.tipo === "GF" || /^(GHA|GIA)-/.test(o.folio || "")) return "GF"; const t = o.tipo === "OC" ? "P" : o.tipo; return t || (/^SE-/.test(o.folio) ? "SE" : /^OC-[A-Z]/.test(o.folio) && !/^OC-\d/.test(o.folio) ? "SUB" : "P"); };
 const conReq = o => tipoDe(o) === "P";   /* SE y subcontratos: sin número de requisición ni solicitud de cotización; seguimiento por obra */
 /* Impuesto: P lleva IVA; SE lleva comisión 5 % en lugar de IVA; SUB elige factura (IVA 16 %) o estrategia (comisión 5 %) */
-const IMP_OPC = { P: [["16", "Factura · IVA 16 %"], ["8", "Factura · IVA 8 % (frontera)"], ["0", "Sin IVA"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]], SE: [["C5", "Comisión estrategia 5 % (sin IVA)"]], SUB: [["16", "Factura · IVA 16 %"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]] };
+const IMP_OPC = { P: [["16", "Factura · IVA 16 %"], ["8", "Factura · IVA 8 % (frontera)"], ["0", "Sin IVA"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]], SE: [["C5", "Comisión estrategia 5 % (sin IVA)"]], SUB: [["16", "Factura · IVA 16 %"], ["C5", "Estrategia · comisión 5 % (sin IVA)"], ["0P", "Cuenta personal · sin IVA ni comisión (0 %)"]] };
 IMP_OPC.GF = [["0", "Importe total (IVA o comisión incluidos)"], ["16", "Factura · IVA 16 %"], ["C5", "Estrategia · comisión 5 % (sin IVA)"]];
-const impVal = o => tipoDe(o) === "SE" ? "C5" : (o.comision ? "C" : "") + String(o.ivaTasa ?? 16);
-function impAplicar(o, v) { const t = tipoDe(o); if (t === "SE") v = "C5"; if (t === "SUB" && !["16", "C5"].includes(v)) v = "16"; if (t === "P" && /^C/.test(v)) v = "C5";
+const impVal = o => tipoDe(o) === "SE" ? "C5" : (tipoDe(o) === "SUB" && o.ctaPersonal) ? "0P" : (o.comision ? "C" : "") + String(o.ivaTasa ?? 16);
+function impAplicar(o, v) { const t = tipoDe(o); if (t === "SE") v = "C5"; if (t === "SUB" && !["16", "C5", "0P"].includes(v)) v = "16"; if (t === "P" && /^C/.test(v)) v = "C5";
+  /* «0P» = subcontrato pagado con la cuenta personal de Manuel: sin IVA ni comisión */
+  o.ctaPersonal = t === "SUB" && v === "0P"; if (o.ctaPersonal) v = "0";
   o.comision = /^C/.test(v); o.ivaTasa = n(String(v).replace(/^C/, "")); }
 /* Prioridad: color inicial y días para entregar en obra (los del formato de requisición) */
 const PRIORIDADES = [{ k: "URGENTE (MISMO DÍA)", c: 3, d: 0 }, { k: "ALTA (2-3 DÍAS)", c: 2, d: 3 }, { k: "MEDIA (3-5 DÍAS)", c: 1, d: 5 }, { k: "NORMAL (MÁS DE 5 DÍAS)", c: 0, d: 7 }];
@@ -429,7 +431,7 @@ function cambiosOC(a, b) {
 function totales(o) { if (o.veh) { const m = n((S.OCS[o.folio] || {}).monto); return { sub: m, iva: 0, total: m, com: false, tasa: 0, lbl: "" }; }
   const com = tipoDe(o) === "SE" || !!o.comision, tasa = tipoDe(o) === "SE" ? 5 : n(o.ivaTasa ?? 16);
   const sub = r2((o.lineas || []).reduce((a, l) => a + n(l.cant) * n(l.pu), 0)), iva = r2(sub * tasa / 100);
-  return { sub, iva, total: r2(sub + iva), com, tasa, lbl: com ? "Comisión " + tasa + " %" : tasa ? "IVA " + tasa + " %" : "Sin IVA" }; }
+  return { sub, iva, total: r2(sub + iva), com, tasa, lbl: com ? "Comisión " + tasa + " %" : tasa ? "IVA " + tasa + " %" : (tipoDe(o) === "SUB" && o.ctaPersonal) ? "Cuenta personal · 0 %" : "Sin IVA" }; }
 function porPartida(o) { const m = {}; (o.lineas || []).forEach(l => { const k = PKEY[l.partida] || "mat"; m[k] = r2((m[k] || 0) + n(l.cant) * n(l.pu)); }); return m; }
 const partidaDominante = o => Object.entries(porPartida(o)).sort((a, b) => b[1] - a[1])[0]?.[0] || "mat";
 
@@ -911,7 +913,7 @@ function docControl(o) {
   const bit = [...((rq || {}).bitacora || []).map(x => Object.assign({ d: rq.id }, x)), ...(o.bitacora || []).map(x => Object.assign({ d: o.folio }, x)), ...(f.bitacora || []).map(x => Object.assign({ d: "Filtro" }, x)), ...((S.EXP[o.folio] || {}).bitacora || []).map(x => Object.assign({ d: "Expediente" }, x)), ...((S.REC[o.folio] || {}).bitacora || []).map(x => Object.assign({ d: "Obra" }, x))].sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
   return h("div", { class: "doc land", style: "padding-bottom:50px" }, cabEmpresa(), h("h2", { text: "Expediente de la orden de compra " + o.folio }),
     h("div", { class: "tb" }, h("table", {}, h("tbody", {}, fila("Proveedor", o.proveedor), fila("Obra", o.obra), fila("Requisición", o.reqId || (o.req ? o.obra + "-" + o.req : "")), o.comparativo ? fila("Comparativo de precios", o.comparativo) : null, fila("Solicita / comprador", (o.solicita || "") + " / " + (o.comprador || "")),
-      fila("Total", M(f.monto) + (f.pagoPor === "ESTRATEGIA" || Number(f.comision) > 0 ? " (estrategia, comisión 5 %)" : " (c/IVA)")), fila("Estatus", estadoDe(o).t), Array.isArray(f.parcialidades) && f.parcialidades.length > 1 ? fila("Esquema de pago", f.parcialidades.map((p, i) => (i + 1) + ") " + (p.concepto || "") + " " + n(p.pct) + "% " + M(p.monto) + (p.fechaPago ? " · pagado " + fmtD(p.fechaPago) + (p.banco ? " " + p.banco : "") : " · pendiente") + (p.voboFecha ? " · VoBo obra " + fmtD(p.voboFecha) : "")).join(" | ")) : null, fila("Pago", f.fechaPago ? fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (f.comprobante ? " · comprobante anexo al final" : " · sin comprobante") : "Pendiente"),
+      fila("Total", M(f.monto) + (f.pagoPor === "ESTRATEGIA" || Number(f.comision) > 0 ? " (estrategia, comisión 5 %)" : f.pagoPor === "CUENTA PERSONAL" ? " (cuenta personal, sin IVA ni comisión)" : " (c/IVA)")), fila("Estatus", estadoDe(o).t), Array.isArray(f.parcialidades) && f.parcialidades.length > 1 ? fila("Esquema de pago", f.parcialidades.map((p, i) => (i + 1) + ") " + (p.concepto || "") + " " + n(p.pct) + "% " + M(p.monto) + (p.fechaPago ? " · pagado " + fmtD(p.fechaPago) + (p.banco ? " " + p.banco : "") : " · pendiente") + (p.voboFecha ? " · VoBo obra " + fmtD(p.voboFecha) : "")).join(" | ")) : null, fila("Pago", f.fechaPago ? fmtD(f.fechaPago) + (f.banco ? " · " + f.banco : "") + (f.comprobante ? " · comprobante anexo al final" : " · sin comprobante") : "Pendiente"),
       fila("Factura", FACT[factDe(o)][0] + (e.facturaFecha ? " · " + fmtD(e.facturaFecha) : "")), fila("Carpeta en Drive", e.drive || "Sin liga"), fila("Documentos en Drive", DOCS_EXP.filter(([k]) => (e.docs || {})[k]).map(x => x[1]).join(", ") || "Ninguno marcado"),
       fila("Recepción en obra", (recDe(o) || ["—"])[0])))),
     h("h3", { text: "Tiempos (hora del servidor)" }), h("div", { class: "tb" }, h("table", {}, h("tbody", {}, h("tr", {}, ...Object.keys(T).map(k => h("td", { style: "font-weight:700;font-size:10.5px", text: k }))), h("tr", {}, ...Object.values(T).map(v => h("td", { style: "font-size:10.5px", text: v ? fmtTs(v) : "—" })))))),
@@ -1509,7 +1511,7 @@ async function mandarFiltro(o) {
   const resumen = o.lineas.slice(0, 3).map(l => N2.format(l.cant) + " " + l.unidad + " " + l.desc).join(", ") + (o.lineas.length > 3 ? " y " + (o.lineas.length - 3) + " más" : "");
   const base = Object.assign({}, prev || { estatus: "PENDIENTE", fechaCaptura: hoy(), fechaAut: "", banco: "", fechaPago: "", notaDir: "", capturo: S.user.email }); delete base.oc;
   const oc = Object.assign(base, {
-    oc: o.folio, monto: t.total, subtotal: t.sub, iva: t.com ? 0 : t.iva, comision: t.com ? t.iva : 0, pagoPor: t.com ? "ESTRATEGIA" : "FACTURA", proveedor: o.proveedor, obra: o.obra, division: S.DIV[o.obra] || "HOTELERIA", solicita: o.solicita || o.comprador,
+    oc: o.folio, monto: t.total, subtotal: t.sub, iva: t.com ? 0 : t.iva, comision: t.com ? t.iva : 0, pagoPor: t.com ? "ESTRATEGIA" : (tipoDe(o) === "SUB" && o.ctaPersonal) ? "CUENTA PERSONAL" : "FACTURA", proveedor: o.proveedor, obra: o.obra, division: S.DIV[o.obra] || "HOTELERIA", solicita: o.solicita || o.comprador,
     notas: ({ SE: "Estrategia · ", SUB: "Subcontrato · " }[tipoDe(o)] || "") + (conReq(o) ? "REQ " + (o.req ? o.obra + "-" + String(o.req).padStart(3, "0") : "s/n") + " · " : "") + (t.com ? "Comisión 5 % (pago por estrategia) · " : "") + resumen + " · Compró " + o.comprador, categoria: partidaDominante(o), partidas: porPartida(o),
     prioridad: priDe(o.prioridad).k, fechaReq: o.fechaReq || "", origen: "ORDENES", tipo: tipoDe(o), comprador: o.comprador, codigo: (prev && prev.codigo) || codigoNuevo() });
   if (tipoDe(o) === "SUB") { const ms = parcMontos(o), ant = Array.isArray(prev && prev.parcialidades) ? prev.parcialidades : [];
