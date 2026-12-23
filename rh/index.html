@@ -963,9 +963,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script src="../config.js"></script>
 <script src="../alpha/alpha.js" charset="utf-8" defer></script>
 <script src="../globos.js" charset="utf-8" defer></script>
-<script src="supabase-shim.js?v=61"></script>
+<script src="supabase-shim.js?v=62"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="quincenal.js?v=61" charset="utf-8"></script>
+<script src="quincenal.js?v=62" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -1130,7 +1130,7 @@ function markTxt(x,gen){if(!x||!x.c)return"sin registro";if(x.c==="V")return"Vac
 /* ---------- Pestañas ---------- */
 const SHEETS=["ingreso","asistencia","caja","incidencias","nomina","gf","pagos","quincena","proy","config"];
 const ADMIN_SHEETS=["incidencias","nomina","gf","pagos","quincena","proy","config"];
-function showSheet(s){if(!SHEETS.includes(s)||(ADMIN_SHEETS.includes(s)&&!st.isAdmin))s="ingreso";SHEETS.forEach(x=>{$("#s-"+x).hidden=x!==s;$("#tab-"+x).setAttribute("aria-selected",String(x===s));});try{localStorage.setItem("rh-tab",s);}catch(_){}}
+function showSheet(s){if(!SHEETS.includes(s)||(ADMIN_SHEETS.includes(s)&&!st.isAdmin))s="ingreso";if(st.soloCaja&&(s==="ingreso"||s==="asistencia"))s="caja";SHEETS.forEach(x=>{$("#s-"+x).hidden=x!==s;$("#tab-"+x).setAttribute("aria-selected",String(x===s));});try{localStorage.setItem("rh-tab",s);}catch(_){}}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showSheet(b.dataset.s)));
 
 /* ---------- HOJA 1: Nuevo ingreso ---------- */
@@ -3773,6 +3773,8 @@ async function init(){const c=window.CASYCO_API;if(!c||!c.use){$("#offline").hid
   db.doc("config/terceros").onSnapshot(s=>{st.terceros=(s.exists?(s.data()||{}).lista:null)||[];renderTerceros();},()=>{});
   db.doc("config/reportes").onSnapshot(s=>{st.rep={...DEF_REP,...(s.exists?s.data():{})};fillRep();},()=>{});
   try{st.isOwner=user?!!(await user.isOwner()):false;}catch(_){st.isOwner=false;}try{st.rolRh=user&&user.rol?await user.rol():(st.isOwner?"dueno":"");}catch(_){st.rolRh="";}
+  /* acceso «solo caja chica» (SQL 51): registra caja chica; no toma lista ni da altas */
+  try{st.soloCaja=!!(user&&user.soloCaja&&await user.soloCaja());}catch(_){st.soloCaja=false;}if(st.soloCaja){["ingreso","asistencia"].forEach(x=>{const t=$("#tab-"+x);if(t)t.hidden=true;});showSheet("caja");}
   subGastos();subAdminCaja();subMovs();subNom();subGF();subActas();subVacs();subAvisos();
   {let n=0;const iv=setInterval(()=>{if((st.loaded.emps&&st.loaded.obras)||++n>40){clearInterval(iv);avisoLunes().catch(()=>{});}},500);}
   if(window.RHQ)window.RHQ.init();

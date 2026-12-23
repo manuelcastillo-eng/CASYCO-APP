@@ -68,6 +68,7 @@ const user={
   email:async()=>{await ready;return String((session&&session.user&&session.user.email)||me.email||"").toLowerCase();},
   nombre:async()=>{await ready;return me.saludo||me.nombre||"";},
   obras:async()=>{await ready;return Array.isArray(me.obras)?me.obras:[];},
+  soloCaja:async()=>{await ready;return !!me.solo_caja;},
   can:async()=>{await ready;return me.rol_rh!=="consulta";},
   profiles:async ids=>{await ready;const out={};if(!ids||!ids.length)return out;
     const {data}=await sb.from("app_usuarios").select("user_id,legacy_id,nombre,email");
