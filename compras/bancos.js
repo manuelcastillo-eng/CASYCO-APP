@@ -155,7 +155,7 @@ function lotesPagados(el, o) {
     filas.push({ lote: x.lote, base: lote, obra: x.obra, L: x.L, pag, f, nComp: pag.filter(r => r.comprobante).length, completo: pag.length === x.L.length, env: (COMP || []).find(c => c.lote === x.lote) }); }); });
   filas.sort((a, b) => b.f.localeCompare(a.f) || b.lote.localeCompare(a.lote));
   const M = o.money, cuerpo = filas.length ? filas.map(x => {
-    const subir = h("input", { type: "file", accept: ".pdf,application/pdf", hidden: true, onchange: async e => { const fl = e.target.files[0]; if (!fl) return;
+    const subir = h("input", { type: "file", accept: ".pdf,application/pdf,image/*", hidden: true, onchange: async e => { const fl = e.target.files[0]; if (!fl) return;
       try { const meta = Object.assign(await window.CyPago.subir(o.sb, x.lote, fl), { fecha: new Date().toISOString().slice(0, 10), deLote: x.base }); for (const r of x.pag) if (!r.comprobante) await o.upd(r.id, { comprobante: meta }); }
       catch (err) { alert("No se pudo subir: " + (err.message || err)); } } });
     const acc = [];
@@ -246,7 +246,7 @@ function montar(el, o) {
     const esLote = !it.k.startsWith("·"), ab = !!s.abiertos[it.k] || !esLote, nComp = it.L.filter(r => r.comprobante).length;
     const obras = Array.from(new Set(it.L.map(r => r.obra)));
     if (esLote) {
-      const subir = h("input", { type: "file", accept: ".pdf,application/pdf", hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return;
+      const subir = h("input", { type: "file", accept: ".pdf,application/pdf,image/*", hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return;
         try { const meta = Object.assign(await window.CyPago.subir(o.sb, it.k, f), { fecha: new Date().toISOString().slice(0, 10), deLote: it.k }); for (const r of it.L) if (!r.comprobante) await o.upd(r.id, { comprobante: meta }); }
         catch (err) { alert("No se pudo subir: " + (err.message || err)); } } });
       filas.push(h("tr", { style: "background:#EEF1F8;font-weight:700" },

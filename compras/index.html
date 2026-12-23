@@ -1360,18 +1360,17 @@ ${(v.ordenChips || []).map((c) => html`<button type="button" aria-pressed="${c.o
 </div>
 ${v.ppFiltN ? null : html`<p style="background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px; padding: 20px; color: #5B5F68">No hay OCs liberadas por pagar con este filtro.</p>`}
 <div style="overflow-x: auto; max-height: 65vh; overflow-y: auto; background: #FFFFFF; border: 1px solid #DDDBD4; border-radius: 8px">
-<table class="t">
-<thead><tr><th>OC</th><th>Obra</th><th>Proveedor</th><th style="text-align: right">Monto</th><th>Liberada</th><th>Espera</th><th>Cuenta · fecha de pago</th><th>Paga</th><th></th></tr></thead>
+<table class="t" style="width: 100%; table-layout: fixed">
+<colgroup><col style="width: 18%" /><col style="width: 21%" /><col style="width: 16%" /><col style="width: 26%" /><col style="width: 19%" /></colgroup>
+<thead><tr><th>OC · obra</th><th>Proveedor</th><th style="text-align: right">Monto · liberada</th><th>Cuenta · fecha de pago</th><th>Paga</th></tr></thead>
 <tbody>
 ${(v.ppFilt || []).map((r) => html`
 <tr>
-<td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}<br /><span style="font-size: 11px; font-weight: 400; color: #5B5F68">${r.loteTxt}</span></td>
-<td>${r.obra}<br /><span style="font-size: 12px; color: #5B5F68">${r.fdiv === 'RH' ? 'RH · Nómina' : r.division === 'INDUSTRIAL' ? 'Industrial' : 'Hotelería'}</span></td>
-<td>${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}</td>
-<td class="n">${r.montoTxt}</td>
-<td style="white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">${r.flTxt}</span><br /><span style="font-size: 12px; color: #5B5F68">aut. ${r.faTxt} · ${r.autoriza}</span></td>
-<td><span style="${r.alarmStyle}">${r.alarmTxt}</span></td>
-<td>${v.canPagar ? html`<select class="in" aria-label="${'Cuenta de pago ' + r.oc}" value="${r.bancoSel}" onChange="${r.onBanco}" title="SANTANDER ····8024 = Desarrollo e Ing. CASYCO · ····3952 = CASYCO Santander" style="min-width: 215px; font-size: 13px">
+<td style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; overflow-wrap: anywhere">${r.pdf ? html`<a href="${r.pdf}" title="Ver el PDF de la orden de compra" style="color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px">${r.oc} 📄</a>` : r.oc}<br /><span style="font-size: 11px; font-weight: 400; color: #5B5F68">${r.loteTxt}</span>
+<div style="font-family: 'Source Sans 3', Arial, sans-serif; margin-top: 6px; font-weight: 600">${r.obra}</div><div style="font-family: 'Source Sans 3', Arial, sans-serif; font-size: 12px; font-weight: 400; color: #5B5F68">${r.fdiv === 'RH' ? 'RH · Nómina' : r.division === 'INDUSTRIAL' ? 'Industrial' : 'Hotelería'}</div></td>
+<td style="overflow-wrap: anywhere">${r.proveedor}<br /><span style="${r.provCuentaStyle}">${r.provCuenta}</span>${v.refHtml(r.proveedor)}${v.nuevoHtml(r)}</td>
+<td style="text-align: right"><div style="font-family: 'IBM Plex Mono', monospace; font-weight: 700">${r.montoTxt}</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin-top: 4px">${r.flTxt}</div><div style="font-size: 11.5px; color: #5B5F68">aut. ${r.faTxt} · ${r.autoriza}</div><div style="margin-top: 4px"><span style="${r.alarmStyle}">${r.alarmTxt}</span></div></td>
+<td>${v.canPagar ? html`<select class="in" aria-label="${'Cuenta de pago ' + r.oc}" value="${r.bancoSel}" onChange="${r.onBanco}" title="SANTANDER ····8024 = Desarrollo e Ing. CASYCO · ····3952 = CASYCO Santander" style="width: 100%; min-width: 0; font-size: 13px">
 <option value="SANTANDER">SANTANDER 8024 · DIC</option>
 <option value="SANTANDER 3952">SANTANDER 3952 · CASYCO</option>
 <option value="BANORTE">BANORTE</option>
@@ -1381,9 +1380,8 @@ ${(v.ppFilt || []).map((r) => html`
 <option value="PERSONAL BANORTE">CTA. PERSONAL MANUEL · BANORTE</option>
 <option value="PERSONAL JESUS">CTA. PERSONAL JESÚS CASTILLO</option>
 </select>
-<input class="in" type="date" aria-label="${'Fecha de pago ' + r.oc}" value="${r.fechaPagoSel}" max="${v.hoyIso}" onInput="${r.onFechaPago}" style="margin-top: 6px; min-width: 170px" />` : null}</td>
-<td style="white-space: nowrap; font-weight: 600">${r.pagaPreview}</td>
-<td>${v.canPagar ? html`<button type="button" onClick="${r.onPagar}" style="min-height: 44px; padding: 0 14px; border: none; border-radius: 6px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap">Registrar pago</button>` : null}${v.canLiberar ? html`<br /><button type="button" onClick="${r.onDesliberar}" style="margin-top: 4px; min-height: 30px; border: none; background: transparent; color: #9F1D12; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; white-space: nowrap">Quitar de por pagar</button>` : null}</td>
+<input class="in" type="date" aria-label="${'Fecha de pago ' + r.oc}" value="${r.fechaPagoSel}" max="${v.hoyIso}" onInput="${r.onFechaPago}" style="margin-top: 6px; width: 100%; min-width: 0; box-sizing: border-box" />` : null}</td>
+<td><div style="font-weight: 600; font-size: 13px; margin-bottom: 6px">${r.pagaPreview}</div>${v.canPagar ? html`<button type="button" onClick="${r.onPagar}" style="width: 100%; min-height: 44px; padding: 0 10px; border: none; border-radius: 6px; background: #1E3A8A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap">Registrar pago</button>` : null}${v.canLiberar ? html`<br /><button type="button" onClick="${r.onDesliberar}" style="margin-top: 4px; min-height: 30px; border: none; background: transparent; color: #9F1D12; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; white-space: nowrap">Quitar de por pagar</button>` : null}</td>
 </tr>
 `)}
 </tbody>
