@@ -26,7 +26,8 @@ const T = {
     firmar: ["📤", "Cargar estimación", "Subir el PDF de la estimación o hacer un registro manual"],
     registro: ["📑", "Registro", "Revisar, firmar y validar pagos de estimaciones", ["en registro"]],
     edo: ["📊", "Estado de cuenta", "Cobrado y por cobrar por obra y por cliente"],
-    cat: ["🏗️", "Obras", "Datos de cada obra, contrato y expediente"] },
+    cat: ["🏗️", "Obras", "Datos de cada obra, contrato y expediente"],
+    rep: ["📸", "Reportes por obra", "Reporte fotográfico semanal y resumen mensual"] },
   veh: {
     resumen: ["🚗", "Resumen", "Cómo está la flotilla hoy"],
     vehiculos: ["🚙", "Vehículos", "Ficha, documentos, servicios y bitácora"],

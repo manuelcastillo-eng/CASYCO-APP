@@ -264,7 +264,7 @@ async function panelInicio(sb,u,mods){
   try{const r=await sb.rpc("inicio_panel");if(!r.error)P=r.data;}catch(e){}
   const toca=$$("#toca"),acc=$$("#acc"),kp=$$("#kp2");
   if(!P){toca.replaceChildren(el2("h4",{text:"🔔 Te toca hoy"}),el2("div",{style:"color:#5B5F68;font-size:13px",text:"Falta correr el SQL 45 en Supabase para ver los pendientes aquí."}));accesos(null);return;}
-  const dir=P.dir||P.todas,O=P.ocs||{},RH=P.rh||[],EST=P.estimaciones||[],REC=P.porRecibir||[],hoyD=new Date().getDay(),laboral=hoyD>=1&&hoyD<=6;
+  const SC=!!(u&&u.solo_caja),dir=P.dir||P.todas,O=P.ocs||{},RH=SC?[]:(P.rh||[]),EST=P.estimaciones||[],REC=P.porRecibir||[],hoyD=new Date().getDay(),laboral=hoyD>=1&&hoyD<=6;
   const per=RH.reduce((a,o)=>a+(o.personal||0),0),con=RH.reduce((a,o)=>a+(o.conLista||0),0),sinC=RH.reduce((a,o)=>a+(o.sinCuadrilla||0),0);
   const obrasRH=RH.filter(o=>o.personal>0),obrasLista=obrasRH.filter(o=>o.conLista>0);
   const porCob=EST.reduce((a,e)=>a+(Number(e.porCobrar)||0),0),nCob=EST.reduce((a,e)=>a+(Number(e.nPorCobrar)||0),0);
@@ -323,8 +323,8 @@ async function panelInicio(sb,u,mods){
   function accesos(P){const R=[];const add=(m,ic,t,url)=>{if(tiene(m))R.push(el2("a",{href:url},ic+" "+t));};
     if(P&&P.dir){add("compras","✅","Filtro de autorización","compras/index.html#filtro");add("compras","💳","Liberar y pagar","compras/index.html#filtro");add("rh","📈","Proyección de nómina","rh/#proy");add("rh","💵","Nómina semanal","rh/#nomina");
       add("estimaciones","🧾","Estado de cuenta de obras","estimaciones/");add("centro","📊","Centro de costos","centro/");add("compras","⏱️","Tiempos de entrega","compras/tiempos.html");add("vehiculos","🚚","Vehículos","vehiculos/");}
-    else{add("rh","📋","Pasar lista de hoy","rh/#asistencia");add("compras","➕","Nueva requisición","compras/residente.html#nueva");add("compras","📦","Mis OCs (seguimiento)","compras/residente.html#ocs");add("compras","📥","Registrar llegada","compras/residente.html#recepcion");
-      add("rh","💵","Caja chica","rh/#caja");add("rh","👷","Alta de nuevo ingreso","rh/#ingreso");add("estimaciones","🧾","Estimaciones","estimaciones/");add("compras","⏱️","Tiempos de entrega","compras/tiempos.html");}
+    else{if(!(u&&u.solo_caja))add("rh","📋","Pasar lista de hoy","rh/#asistencia");add("compras","➕","Nueva requisición","compras/residente.html#nueva");add("compras","📦","Mis OCs (seguimiento)","compras/residente.html#ocs");add("compras","📥","Registrar llegada","compras/residente.html#recepcion");
+      add("rh","💵","Caja chica","rh/#caja");if(!(u&&u.solo_caja))add("rh","👷","Alta de nuevo ingreso","rh/#ingreso");add("estimaciones","🧾","Estimaciones","estimaciones/");add("compras","⏱️","Tiempos de entrega","compras/tiempos.html");}
     acc.replaceChildren(el2("h4",{text:"⚡ Accesos rápidos"}),el2("div",{class:"qa"},...R.slice(0,8)));acc.hidden=!R.length;}
 }
 (async function(){
