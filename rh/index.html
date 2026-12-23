@@ -209,6 +209,10 @@ tr.av-hl td{background:#FFF1C2!important;transition:background .4s}
 .legend .cell{width:30px;height:22px;font-size:.72rem;cursor:default}
 .notice{border:1px solid var(--line);border-left:4px solid var(--ink);background:var(--surface);padding:10px 12px;margin-bottom:12px;font-size:.88rem}
 .notice.bad{border-left-color:var(--bad)}
+.pais-row{display:flex;gap:8px;align-items:center}.pais-row select{flex:1;min-width:0}.pais-row .flag{font-size:1.5rem;line-height:1}
+.ext-msg{background:#FFF4E5;border:1px solid #FFD8A8;border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.45;color:#4a3000}.ext-msg b{color:#B25E00}
+.flag-s{font-size:1.05em;margin-right:4px}.ext-tag{display:inline-block;background:#FFF4E5;color:#B25E00;border-radius:20px;padding:1px 8px;font-size:.72rem;font-weight:600;margin-left:6px;white-space:nowrap}
+.cell.lock.ext{background:#FFF8EE;cursor:pointer}
 .notice.ok{border-left-color:#1F6B3F;background:#F1F8F3}.notice.warn{background:#FFF8E6}.notice.bad{background:#FDF1EF}
 .notice b{font-weight:700}
 .sumrow td{background:var(--surface-2);font-weight:600}
@@ -335,6 +339,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
           <div class="f"><label for="e-nac">Fecha de nacimiento</label><input id="e-nac" type="date"></div>
           <div class="f"><label for="e-sexo">Sexo (como en su CURP)</label><select id="e-sexo"><option value="">— Elige —</option><option value="H">Hombre (H)</option><option value="M">Mujer (M)</option></select></div>
           <div class="f"><label for="e-edo">Estado de nacimiento</label><select id="e-edo"></select></div>
+          <div class="f" id="e-pais-wrap" hidden><label for="e-pais">Nacionalidad</label><div class="pais-row"><span class="flag" id="e-flag" aria-hidden="true">🌎</span><select id="e-pais"></select></div></div>
+          <div class="ext-msg full" id="e-ext-msg" hidden>⚠️ <b>Se necesita validar.</b> Este colaborador quedará registrado, pero <b>no se le podrán poner asistencias</b> hasta que <b>Manuel Castillo</b> lo valide.</div>
           <div class="f"><label for="e-curp">CURP (18 caracteres)</label><input id="e-curp" maxlength="18" autocomplete="off" style="text-transform:uppercase" placeholder="Se calcula; completa los 2 últimos"></div>
           <p class="hint full" id="e-curp-msg"></p>
           <div class="full" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -957,9 +963,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script src="../config.js"></script>
 <script src="../alpha/alpha.js" charset="utf-8" defer></script>
 <script src="../globos.js" charset="utf-8" defer></script>
-<script src="supabase-shim.js?v=60"></script>
+<script src="supabase-shim.js?v=61"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="quincenal.js?v=60" charset="utf-8"></script>
+<script src="quincenal.js?v=61" charset="utf-8"></script>
 <script>
 (function(){
 "use strict";
@@ -1150,12 +1156,12 @@ $("#e-sueldo").addEventListener("input",updCalc);$("#e-obra").addEventListener("
 function homeForm(){const f=$("#form-emp");if(f.parentElement.id!=="emp-home")$("#emp-home").append(f);}
 $("#dlg-emp").addEventListener("close",()=>{homeForm();if(st.editingEmp)resetEmpForm();});
 function resetEmpForm(){st.editingEmp=null;if($("#dlg-emp").open){$("#dlg-emp").close();return;}homeForm();["#e-nombre","#e-pat","#e-mat","#e-cat","#e-sueldo"].forEach(s=>$(s).value="");$("#e-tnom").value="semanal";$("#e-fecha").value=iso(new Date());
-  ["#e-nac","#e-sexo","#e-edo","#e-curp","#e-curp-pdf"].forEach(s=>$(s).value="");st.curpDoc=null;$("#e-curp-doc").textContent="";$("#e-cat-sug").hidden=true;st.previo=[];$("#e-previo").hidden=true;$("#e-previo").innerHTML="";$("#e-curp-msg").textContent="";
+  ["#e-nac","#e-sexo","#e-edo","#e-curp","#e-curp-pdf"].forEach(s=>$(s).value="");st.curpDoc=null;$("#e-curp-doc").textContent="";$("#e-cat-sug").hidden=true;st.previo=[];$("#e-previo").hidden=true;$("#e-previo").innerHTML="";$("#e-curp-msg").textContent="";$("#e-pais").value="";updExt();
   if(st.sel.obra)$("#e-obra").value=st.sel.obra;renderObraChecks([]);$("#e-baja-wrap").hidden=true;$("#e-fiscal-wrap").hidden=true;$("#form-emp-title").textContent="Alta de colaborador";$("#e-save").textContent="Dar de alta";$("#e-cancel").hidden=true;$("#e-err").hidden=true;updCalc();}
 function editEmp(e){st.editingEmp=e;$("#e-nombre").value=e.nombre||"";$("#e-pat").value=e.apPaterno||"";$("#e-mat").value=e.apMaterno||"";$("#e-cat").value=e.categoria||"";$("#e-tnom").value=esQ(e)?"quincenal":"semanal";$("#e-sueldo").value=esQ(e)?((st.nq&&st.nq[e.id]&&st.nq[e.id].sueldoQ)??""):(e.sueldoSemanal??"");$("#e-obra").value=e.obraId||"";$("#e-fecha").value=e.fechaIngreso||"";
   renderObraChecks(e.obrasAsignadas||[]);
   $("#e-baja-wrap").hidden=false;$("#e-fiscal-wrap").hidden=!st.isAdmin;$("#e-fiscal").value=e.sueldoFiscal||"";$("#e-curp").value=e.curp||"";$("#e-nac").value=e.fechaNacimiento||nacDeCurp(e.curp)||"";$("#e-sexo").value=e.sexo||(/^[A-Z]{4}\d{6}[HM]/.test(e.curp||"")?e.curp[10]:"");$("#e-edo").value=e.estadoNac||(EDOS[String(e.curp||"").slice(11,13)]?e.curp.slice(11,13):"");$("#e-fdep").value=e.formaDeposito||"transferencia";$("#e-contratista").value=e.contratista||"";$("#e-destajo").checked=!!e.destajo;st.legacyTercero=null;fillTerceroSel();loadCuentaEmp(e);updCuentaMsg();$("#e-estado").value=e.estado||"activo";$("#e-fbaja").value=e.fechaBaja||"";$("#e-mbaja").value=e.motivoBaja||"";
-  $("#e-nr").checked=!!e.noRecontratable;$("#e-nrm").value=e.motivoNoRecontratable||"";$("#e-nrm-wrap").hidden=!e.noRecontratable;st.previo=[];$("#e-previo").hidden=true;updCurpMsg();st.curpDoc=null;$("#e-curp-pdf").value="";$("#e-cat-sug").hidden=true;
+  $("#e-nr").checked=!!e.noRecontratable;$("#e-nrm").value=e.motivoNoRecontratable||"";$("#e-nrm-wrap").hidden=!e.noRecontratable;$("#e-pais").value=(e.extranjero&&e.extranjero.pais)||"";setTimeout(updExt,0);st.previo=[];$("#e-previo").hidden=true;updCurpMsg();st.curpDoc=null;$("#e-curp-pdf").value="";$("#e-cat-sug").hidden=true;
   {const o=$("#e-curp-doc");o.innerHTML="";const dc=e.docs&&e.docs.curp;if(dc&&dc.path)o.append("📎 Constancia de CURP guardada · ",el("button",{class:"btn ghost small",type:"button",text:"Ver",onclick:()=>verJust(dc)}));}
   $("#form-emp-title").textContent="Editar colaborador";$("#e-save").textContent="Guardar cambios";$("#e-cancel").hidden=false;
   const err=$("#e-err");if(e.revisar){err.textContent="Revisar: "+e.revisar;err.hidden=false;}else err.hidden=true;
@@ -1167,6 +1173,32 @@ function nacDeCurp(c){c=String(c||"").toUpperCase();if(!/^[A-Z]{4}\d{6}[HM][A-Z]
    Los primeros 16 caracteres salen de los datos; los 2 últimos (homoclave y dígito) los asigna RENAPO y se copian del documento. */
 const EDOS={AS:"Aguascalientes",BC:"Baja California",BS:"Baja California Sur",CC:"Campeche",CL:"Coahuila",CM:"Colima",CS:"Chiapas",CH:"Chihuahua",DF:"Ciudad de México",DG:"Durango",GT:"Guanajuato",GR:"Guerrero",HG:"Hidalgo",JC:"Jalisco",MC:"Estado de México",MN:"Michoacán",MS:"Morelos",NT:"Nayarit",NL:"Nuevo León",OC:"Oaxaca",PL:"Puebla",QT:"Querétaro",QR:"Quintana Roo",SP:"San Luis Potosí",SL:"Sinaloa",SR:"Sonora",TC:"Tabasco",TS:"Tamaulipas",TL:"Tlaxcala",VZ:"Veracruz",YN:"Yucatán",ZS:"Zacatecas",NE:"Nacido en el extranjero"};
 $("#e-edo").append(el("option",{value:"",text:"— Elige —"}),...Object.entries(EDOS).sort((a,b)=>a[1].localeCompare(b[1],"es")).map(([k,v])=>el("option",{value:k,text:v})));
+/* ---- Extranjeros (sin CURP): nacionalidad con bandera y validación de Manuel antes de poder ponerle asistencias ---- */
+var PAISES={VE:"Venezuela",CO:"Colombia",GT:"Guatemala",HN:"Honduras",SV:"El Salvador",NI:"Nicaragua",CU:"Cuba",HT:"Haití",DO:"República Dominicana",PE:"Perú",EC:"Ecuador",BO:"Bolivia",AR:"Argentina",CL:"Chile",UY:"Uruguay",PY:"Paraguay",BR:"Brasil",PA:"Panamá",CR:"Costa Rica",BZ:"Belice",US:"Estados Unidos",CA:"Canadá",ES:"España",IT:"Italia",FR:"Francia",DE:"Alemania",PT:"Portugal",CN:"China",XX:"Otro país"};
+function bandera(c){return c&&/^[A-Z]{2}$/.test(c)&&c!=="XX"?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):"🌎";}
+function esExt(e){return!!(e&&(e.estadoNac==="NE"||e.extranjero));}
+function extPend(e){return!!(e&&e.extranjero&&e.extranjero.validado===false&&e.estado!=="baja");}
+function paisTxt(e){const c=e&&e.extranjero&&e.extranjero.pais;return c?PAISES[c]||c:"país sin capturar";}
+function flagEl(e){return esExt(e)?el("span",{class:"flag-s",title:"Extranjero · "+paisTxt(e),text:bandera(e.extranjero&&e.extranjero.pais)}):null;}
+function extTag(e){return extPend(e)?el("span",{class:"ext-tag",title:"No se le pueden poner asistencias hasta que Manuel Castillo valide el alta",text:"⏳ Pendiente de validar"}):null;}
+const EXT_MSG="Este colaborador es extranjero y está pendiente de validación de Manuel Castillo. Todavía no se le pueden poner asistencias.";
+$("#e-pais").append(el("option",{value:"",text:"— Elige país —"}),...Object.entries(PAISES).sort((a,b)=>a[0]==="XX"?1:b[0]==="XX"?-1:a[1].localeCompare(b[1],"es")).map(([k,v])=>el("option",{value:k,text:bandera(k)+"  "+v})));
+function updExt(){const ne=$("#e-edo").value==="NE",ed=st.editingEmp;$("#e-pais-wrap").hidden=!ne;$("#e-flag").textContent=bandera($("#e-pais").value);
+  const pend=ne&&!ES_MANUEL()&&(!ed||extPend(ed)||!esExt(ed));$("#e-ext-msg").hidden=!pend;
+  updCurpMsg();const c=$("#e-curp");if(ne){c.value="";c.disabled=true;c.placeholder="No aplica · extranjero";}else{c.disabled=false;c.placeholder="Se calcula; completa los 2 últimos";}
+  if(!ed)$("#e-save").textContent=pend?"Guardar y mandar a validar":"Dar de alta";}
+$("#e-edo").addEventListener("change",updExt);$("#e-pais").addEventListener("change",updExt);
+async function avisoExt(id,d){try{await st.db.collection("avisos").doc("ex__"+id).set({tipo:"extranjero",empId:id,nombre:fullName(d),obraId:d.obraId,fecha:iso(new Date()),
+  texto:bandera(d.extranjero.pais)+" "+(PAISES[d.extranjero.pais]||"")+" · sin CURP · "+(d.categoria||"")+(d.sueldoSemanal?" · "+money(d.sueldoSemanal)+" por semana":"")+" · ingreso "+fmtD(d.fechaIngreso)+(d.fechaNacimiento?" · nació "+fmtD(d.fechaNacimiento):""),
+  por:st.uid||null,en:new Date().toISOString(),estado:"abierto"});}catch(_){}}
+async function validarExt(empId,ok){if(!ES_MANUEL()){toast("Esta alta la valida Manuel Castillo.");return;}const e=st.emps.find(x=>x.id===empId);if(!e){toast("No se encontró al colaborador.");return;}
+  const now=new Date().toISOString(),x=e.extranjero||{};let motivo="";
+  if(!ok){motivo=prompt("¿Por qué se rechaza el alta de "+fullName(e)+"? (queda dado de baja)","");if(motivo===null)return;}
+  try{if(ok)await st.db.collection("empleados").doc(e.id).update({extranjero:{...x,validado:true,por:st.email||"",en:now}});
+    else await st.db.collection("empleados").doc(e.id).update({extranjero:{...x,rechazado:{por:st.email||"",en:now,motivo}},estado:"baja",fechaBaja:e.fechaIngreso||iso(new Date()),motivoBaja:"Alta de extranjero rechazada por Dirección"+(motivo?": "+motivo:"")});
+    const a=(st.avisos||[]).find(v=>v.id==="ex__"+e.id);if(a)await st.db.collection("avisos").doc(a.id).update({estado:ok?"atendido":"rechazado",resp:ok?"Validado":"Rechazado"+(motivo?": "+motivo:""),resuelto:{por:st.uid||null,en:now}});
+    logChange(e,"Validación",ok?"Alta de extranjero ("+paisTxt(e)+", sin CURP) validada por Manuel Castillo. Ya se le pueden poner asistencias.":"Alta de extranjero rechazada por Manuel Castillo"+(motivo?": "+motivo:""));
+    toast(ok?"✅ Validado: "+fullName(e)+". Ya se le pueden poner asistencias.":"Alta rechazada: "+fullName(e)+" quedó dado de baja.");}catch(err){toast(writeErr(err));}}
 const CURP_PART=["DA","DAS","DE","DEL","DER","DI","DIE","DD","EL","LA","LOS","LAS","LE","LES","MAC","MC","VAN","VON","Y"];
 const CURP_MAL="BACA BAKA BUEI BUEY CACA CACO CAGA CAGO CAKA CAKO COGE COGI COJA COJE COJI COJO COLA CULO FALO FETO GETA GUEI GUEY JETA JOTO KACA KACO KAGA KAGO KAKA KAKO KOGE KOGI KOJA KOJE KOJI KOJO KOLA KULO LILO LOCA LOCO LOKA LOKO MAME MAMO MEAR MEAS MEON MIAR MION MOCO MOKO MULA MULO NACA NACO PEDA PEDO PENE PIPI PITO POPO PUTA PUTO QULO RATA ROBA ROBE ROBO RUIN SENO TETA VACA VAGA VAGO VAKA VUEI VUEY WUEI WUEY".split(" ");
 const curpPal=t=>String(t||"").toUpperCase().replace(/Ñ/g,"X").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z\s]/g," ").split(/\s+/).filter(w=>w&&!CURP_PART.includes(w));
@@ -1177,7 +1209,7 @@ function curpCalc(nom,pat,mat,fn,sx,edo){let N=curpPal(nom);const P=curpPal(pat)
   let c=p[0]+voc(p)+(m?m[0]:"X")+n[0];if(CURP_MAL.includes(c))c=c[0]+"X"+c.slice(2);
   return c+fn.slice(2,4)+fn.slice(5,7)+fn.slice(8,10)+sx+edo+con(p)+(m?con(m):"X")+con(n);}
 function curpDV(c17){const D="0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";let t=0;for(let i=0;i<17;i++)t+=Math.max(0,D.indexOf(c17[i]))*(18-i);return String((10-t%10)%10);}
-function updCurpMsg(){const m=$("#e-curp-msg");if(!m)return;const base=curpCalc($("#e-nombre").value,$("#e-pat").value,$("#e-mat").value,$("#e-nac").value,$("#e-sexo").value,$("#e-edo").value);const cu=$("#e-curp").value.trim().toUpperCase();
+function updCurpMsg(){const m=$("#e-curp-msg");if(!m)return;if($("#e-edo").value==="NE"){m.textContent="🌎 Extranjero: no lleva CURP. Se identifica por nombre, fecha de nacimiento y nacionalidad.";return;}const base=curpCalc($("#e-nombre").value,$("#e-pat").value,$("#e-mat").value,$("#e-nac").value,$("#e-sexo").value,$("#e-edo").value);const cu=$("#e-curp").value.trim().toUpperCase();
   m.className="hint full";if(!base&&!cu){m.textContent="Captura nombre, apellidos, fecha y estado de nacimiento y sexo: la CURP se calcula sola (los 2 últimos caracteres se copian de su CURP).";return;}
   if(cu.length===18){const okF=/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(cu),okD=okF&&curpDV(cu.slice(0,17))===cu[17];
     if(!okF||!okD){m.className="hint full bad-msg";m.textContent="✗ La CURP no es válida"+(okF?" (el último dígito no corresponde)":"")+". Revísala contra el documento.";return;}
@@ -1271,6 +1303,9 @@ $("#form-emp").addEventListener("submit",async ev=>{ev.preventDefault();const er
     else if(cu.length===18&&!/^[A-Z]{4}\d{6}[HM][A-Z]{2}[A-Z]{3}[A-Z0-9]\d$/.test(cu))miss.push("una CURP válida");
     else if(cu.length===18&&curpDV(cu.slice(0,17))!==cu[17])miss.push("una CURP válida (el último dígito no corresponde; revisa que esté bien escrita)");
     if(!st.editingEmp){if(!d.fechaNacimiento)miss.push("fecha de nacimiento");if(!d.sexo)miss.push("sexo");if(!d.estadoNac)miss.push("estado de nacimiento");}}
+  if(d.estadoNac==="NE"){const pais=$("#e-pais").value,ed=st.editingEmp,prev=ed&&ed.extranjero,now=new Date().toISOString();if(!pais)miss.push("nacionalidad (país)");d.curp="";
+    d.extranjero=prev?{...prev,pais}:(ed&&esExt(ed))?{pais,validado:true,previo:true}:ES_MANUEL()?{pais,validado:true,por:st.email||"",en:now}:{pais,validado:false,pide:st.email||"",pideEn:now};}
+  else if(st.editingEmp&&st.editingEmp.extranjero)d.extranjero=null;
   if(st.editingEmp){d.estado=$("#e-estado").value;d.fechaBaja=d.estado==="baja"?($("#e-fbaja").value||null):null;d.motivoBaja=d.estado==="baja"?$("#e-mbaja").value.trim():"";
     if(d.estado==="baja"){if(!d.fechaBaja)miss.push("fecha de baja");if(!d.motivoBaja)miss.push("motivo de baja");}
     d.noRecontratable=$("#e-nr").checked;d.motivoNoRecontratable=d.noRecontratable?($("#e-nrm").value.trim()||"Ver motivo de baja"):"";}
@@ -1291,6 +1326,7 @@ $("#form-emp").addEventListener("submit",async ev=>{ev.preventDefault();const er
     else{const ref=await st.db.collection("empleados").add({...d,estado:"activo",fechaBaja:null,motivoBaja:"",revisar:"",creado:new Date().toISOString()});
       if(sueldoQ!=null&&window.RHQ)await window.RHQ.guardarSueldo(ref.id,sueldoQ,d);
       if(st.curpDoc)await subirCurpDoc(ref.id,d.obraId);
+      if(d.extranjero&&d.extranjero.validado===false){await avisoExt(ref.id,d);setTimeout(()=>toast("Alta registrada: "+fullName(d)+". ⏳ Se necesita que Manuel Castillo la valide: mientras tanto no se le pueden poner asistencias."),60);}
       if(tq==="quincenal")logChange({id:ref.id},"Alta","Ingreso a "+empObraTxt(d)+" como "+d.categoria+" · nómina quincenal",null,{fecha:d.fechaIngreso});else
       logChange({id:ref.id},"Alta","Ingreso a "+empObraTxt(d)+" como "+d.categoria+" con sueldo semanal de "+money(d.sueldoSemanal),null,{fecha:d.fechaIngreso,sueldoN:d.sueldoSemanal});toast("Alta registrada: "+fullName(d)+". Ya aparece en la lista de "+obraName(d.obraId)+".");}
     const keepObra=d.obraId;resetEmpForm();$("#e-obra").value=keepObra;updCalc();}
@@ -1311,7 +1347,7 @@ function renderPersonal(){
       acts.append(" ",baja?el("button",{class:"btn ghost small",type:"button",text:"Reingreso",onclick:()=>reactivar(e)}):el("button",{class:"btn ghost small",type:"button",text:"Baja",onclick:()=>openBaja(e)}));
       if(baja&&puedeQuitar()){const u=el("button",{class:"btn ghost small",type:"button",text:"↩ Deshacer baja",title:"La baja fue un error: regresa activo con el mismo expediente, obra y antigüedad"});u.onclick=()=>deshacerBaja(e,u);acts.append(" ",u);}}
     tb.append(el("tr",{class:baja?"is-baja":null},
-      el("td",null,el("div",{class:"nm",text:fullName(e)}),(()=>{const n=(st.actas||[]).filter(a=>a.empId===e.id).length;const f=(st.finiq||[]).some(x=>x.empId===e.id);return n||f?el("div",{class:"sub"},n?el("span",{class:"pill bad",text:n+" falta"+(n>1?"s":"")+" admin."}):null," ",f?el("span",{class:"pill idle",text:"Finiquito calculado"}):null):null;})(),e.revisar&&!baja?el("div",{class:"sub"},el("span",{class:"pill warn",title:e.revisar,text:"Revisar"})," "+e.revisar):null),
+      el("td",null,el("div",{class:"nm"},flagEl(e),fullName(e),extTag(e)),(()=>{const n=(st.actas||[]).filter(a=>a.empId===e.id).length;const f=(st.finiq||[]).some(x=>x.empId===e.id);return n||f?el("div",{class:"sub"},n?el("span",{class:"pill bad",text:n+" falta"+(n>1?"s":"")+" admin."}):null," ",f?el("span",{class:"pill idle",text:"Finiquito calculado"}):null):null;})(),e.revisar&&!baja?el("div",{class:"sub"},el("span",{class:"pill warn",title:e.revisar,text:"Revisar"})," "+e.revisar):null),
       el("td",{text:e.categoria||"—"}),el("td",{text:empObraTxt(e)}),el("td",{class:"mono",text:e.fechaIngreso?fmtD(e.fechaIngreso):"Por capturar"}),
       ...(esQ(e)?(()=>{const sq=Number((st.nq&&st.nq[e.id]||{}).sueldoQ)||0;return[el("td",{class:"num"},el("div",{text:money(sq)}),el("div",{class:"sub",text:"quincenal"})),el("td",{class:"num",text:money(sq/15)}),el("td",{class:"num",text:money(sq/15/8)})];})():[el("td",{class:"num",text:money(e.sueldoSemanal)}),el("td",{class:"num",text:money(costoDia(e.sueldoSemanal,e.obraId))}),el("td",{class:"num",text:money(costoHora(e.sueldoSemanal,co))})]),
       el("td",null,baja?el("span",{class:"pill bad",title:e.motivoBaja||"",text:"Baja "+(e.fechaBaja?fmtD(e.fechaBaja):"")}):el("span",{class:"pill ok",text:"Activo"}),baja&&e.motivoBaja?el("div",{class:"sub",text:e.motivoBaja}):null,e.noRecontratable?el("div",{class:"sub"},el("span",{class:"pill bad",title:e.motivoNoRecontratable||"",text:"🚫 No recontratable"})):null,!baja&&e.retencion&&e.retencion.estado==="pendiente"?el("div",{class:"sub"},el("span",{class:"pill warn",text:"⏸️ Días por decidir"})):null),
@@ -1412,6 +1448,7 @@ const libDe=(e,date)=>(e.liberados||{})[date]||null;
 function cellState(e,i,m){const date=iso(addDays(st.sel.monday,i));
   if(e.fechaIngreso&&date<e.fechaIngreso)return{off:true,why:"Aún no ingresaba"};
   if(e.estado==="baja"&&e.fechaBaja&&date>e.fechaBaja)return{off:true,why:"Dado de baja"};
+  if(extPend(e))return{lock:true,ext:true,why:EXT_MSG};
   if(i===SAT&&!isGen(e)&&!sabOf(st.sel.obra||e.obraId))return{off:true,why:"En esta obra no se labora el sábado"};
   {const ad=altaDia(e);if(ad&&date<ad&&!libDe(e,date)&&!(m["d"+i]&&m["d"+i].c))return{lock:true,why:"Se dio de alta en la app el "+fmtD(ad)+": este día lo libera RH (Sanay o Camila) o Manuel, con la explicación del residente"};}
   if(i===SAT&&!isGen(e)&&lunesOf(st.sel.obra||e.obraId)){const x=m.d0;if(x&&x.c==="F"&&!(x.j&&x.jus&&x.jus.path))return{nl:true};}return{};}
@@ -1432,6 +1469,8 @@ function rowCalc(e,m,onlyOb){const r={dias:0,f:0,r:0,he:0,desc:0,imp:0,porObra:{
 function cellBtn(e,i,m,editable,viewOb){const x=m["d"+i]||{};const cs=cellState(e,i,m);
   if(cs.off)return el("button",{class:"cell off",type:"button",disabled:true,title:cs.why,text:"·"});
   if(cs.nl)return el("button",{class:"cell NL",type:"button",disabled:true,title:"Faltó el lunes sin justificante subido: el sábado no labora (regla de esta obra)",text:"NL"});
+  if(cs.lock&&cs.ext){const xb=el("button",{class:"cell lock ext",type:"button",title:cs.why,"aria-label":fullName(e)+", "+DIAS[i]+": pendiente de validar","text":"🔒"});
+    xb.addEventListener("click",()=>{if(ES_MANUEL()){if(confirm(fullName(e)+" · extranjero ("+paisTxt(e)+"), sin CURP.\n¿Validar el alta ahora? Después ya se le podrán poner asistencias."))validarExt(e.id,true);}else toast(cs.why);});return xb;}
   if(cs.lock){const lb=el("button",{class:"cell lock",type:"button",disabled:!(st.isAdmin&&st.canWrite&&editable),title:cs.why+(st.isAdmin?" · clic para liberarlo":""),"aria-label":fullName(e)+", "+DIAS[i]+": bloqueado","text":"🔒"});
     if(st.isAdmin&&st.canWrite&&editable)lb.addEventListener("click",()=>liberarDia(e,i));return lb;}
   const ob=isGen(e)?x.ob:null;
@@ -1553,7 +1592,7 @@ function renderAsis(){
     const rkEl=src!=="own"?null:(()=>{const t=!cuadOf(e)?"⚠️ Asignar":!e.rango?"⚠️ Rango":e.rango.toUpperCase();const can=st.canWrite&&e.estado!=="baja";
       return can?el("button",{type:"button",class:"cq-rk "+rkCls(e),title:"Cuadrilla y rango de "+fullName(e),text:t,onclick:()=>openCuad(e,false)}):el("span",{class:"cq-rk "+rkCls(e),text:t});})();
     const nuevo=e.fechaIngreso&&e.fechaIngreso>=iso(addDays(mon,-21));
-    tr.append(el("td",{class:"mono sub",text:String(idx)}),el("td",null,el("div",{class:"nm"},rkEl,fullName(e),nuevo?el("span",{class:"cq-new",text:"NUEVO"}):null),el("div",{class:"sub",text:sub+(e.fechaIngreso&&src==="own"?" · ingreso "+fmtD(e.fechaIngreso):"")})));
+    tr.append(el("td",{class:"mono sub",text:String(idx)}),el("td",null,el("div",{class:"nm"},rkEl,flagEl(e),fullName(e),extTag(e),nuevo?el("span",{class:"cq-new",text:"NUEVO"}):null),el("div",{class:"sub",text:sub+(e.fechaIngreso&&src==="own"?" · ingreso "+fmtD(e.fechaIngreso):"")})));
     for(let i=0;i<NDIAS;i++)tr.append(el("td",{class:"day"},cellBtn(e,i,m,editable,viewOb)));
     const r=rowCalc(e,m,viewOb);T.dias+=r.dias;T.f+=r.f;T.r+=r.r;T.he+=r.he;T.desc+=r.desc;T.imp+=r.imp;
     if(isG)for(const k in r.porObra){const p=r.porObra[k];const d=DISP[k]=DISP[k]||{dias:0,he:0,desc:0,imp:0,n:new Set()};d.dias+=p.dias;d.he+=p.he;d.desc+=p.desc;d.imp+=p.imp;d.n.add(e.id);}
@@ -1724,7 +1763,7 @@ function updDayCalc(){const d=st.day;if(!d)return;const e=d.emp;const ob=dayOb()
           el("div",{class:"mono",text:(st.isAdmin?"Descuento: "+money(r.desc)+" ("+r.min+" min × "+money(costoHora(e.sueldoSemanal,ob)/60)+" por minuto)":"Se descuentan "+r.min+" min en la nómina")+(j?" · justificada, se descuenta igual":"")}));}}}
 }
 ["#d-hora","#d-hex","#d-shora"].forEach(s=>$(s).addEventListener("input",updDayCalc));["#d-j","#d-nj","#d-ob","#d-sj","#d-snj"].forEach(s=>$(s).addEventListener("change",updDayCalc));
-function openDay(e,i){const fecha=iso(addDays(st.sel.monday,i));const m=marksOf(e.id,"own");const x=m["d"+i]||{};
+function openDay(e,i){if(extPend(e)){toast(EXT_MSG);return;}const fecha=iso(addDays(st.sel.monday,i));const m=marksOf(e.id,"own");const x=m["d"+i]||{};
   if(x.c==="V"){toast(fullName(e)+" está de vacaciones ese día. Se cambia o cancela desde su expediente.");return;}
   st.day={emp:e,i,fecha,m};$("#d-title").textContent=fullName(e);$("#d-sub").textContent=DIAS[i]+" "+fmtD(fecha)+" · "+e.categoria+" · "+empObraTxt(e);
   if(isGen(e)){fillSel($("#d-ob"),[["","Elige obra…"],...asignadas(e).map(id=>[id,obraName(id)])],false);$("#d-ob").value=x.ob||defaultOb(e,m,i);}
@@ -1839,7 +1878,7 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
 
 /* ---------- Avisos de RH (campanita de Sanay, Camila y Manuel) ---------- */
 st.avisos=[];
-const AV_TIPOS={falta:["📝","Falta registrada"],incObra:["⚠️","Incidencia de obra"],quitarFalta:["🙋","Pide quitar una falta"],abandono:["⏸️","Días por decidir (nuevo ingreso que abandonó)"]};
+const AV_TIPOS={falta:["📝","Falta registrada"],incObra:["⚠️","Incidencia de obra"],quitarFalta:["🙋","Pide quitar una falta"],abandono:["⏸️","Días por decidir (nuevo ingreso que abandonó)"],extranjero:["🌎","Alta de extranjero por validar"]};
 function subAvisos(){if(!st.db)return;st.db.collection("avisos").onSnapshot(s=>{st.avisos=s.docs.map(d=>({id:d.id,...d.data()}));renderBell();renderAsis();renderNomina();},()=>{});}
 async function cerrarSolicitud(empId,fecha,estado,resp){const L=(st.avisos||[]).filter(x=>(x.id==="qf__"+empId+"__"+fecha||x.id==="fa__"+empId+"__"+fecha)&&x.estado==="abierto");
   for(const a of L)try{await st.db.collection("avisos").doc(a.id).update({estado,resp:resp||"",resuelto:{por:st.uid||null,en:new Date().toISOString()}});}catch(_){}}
@@ -1887,7 +1926,7 @@ function irADia(a){const f=parse(a.fecha);st.sel.monday=mondayOf(f);if(a.obraId&
   const i=(f.getDay()+6)%7,wid=weekId();let n=0;const t=setInterval(()=>{n++;const e=st.emps.find(x=>x.id===a.empId);const row=e&&[...document.querySelectorAll("#a-body tr")].find(r=>r.dataset.emp===e.id||r.textContent.includes(fullName(e)));
     if((st.week&&weekId()===wid&&row)||n>30){clearInterval(t);if(!row){toast("No encontré a "+(a.nombre||"el colaborador")+" en la lista de esa semana.");return;}
       row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("av-hl");setTimeout(()=>row.classList.remove("av-hl"),4000);
-      if(a.tipo!=="abandono")setTimeout(()=>openDay(e,i),500);}},150);}
+      if(a.tipo!=="abandono"&&a.tipo!=="extranjero")setTimeout(()=>openDay(e,i),500);}},150);}
 function renderBell(){const b=$("#rh-bell");if(!b)return;const ver=puedeQuitar();b.hidden=!ver;if(!ver){$("#rh-avisos").hidden=true;return;}
   const ab=(st.avisos||[]).filter(a=>a.estado==="abierto").sort((x,y)=>String(y.en).localeCompare(String(x.en)));
   const n=$("#rh-bell-n");n.hidden=!ab.length;n.textContent=String(ab.length);b.title=ab.length?ab.length+" aviso(s) de RH por atender":"Sin avisos pendientes";
@@ -1898,6 +1937,7 @@ function renderBell(){const b=$("#rh-bell");if(!b)return;const ver=puedeQuitar()
     if(a.tipo==="falta"){acts.append(el("button",{class:"btn small",type:"button",text:"Quitar la falta (fue error)",onclick:()=>quitarFaltaAviso(a)}),el("button",{class:"btn ghost small",type:"button",text:"Está bien",onclick:done("atendido","Revisada")}));}
     else if(a.tipo==="quitarFalta"){acts.append(el("button",{class:"btn small",type:"button",text:"Quitar la falta",onclick:()=>quitarFaltaAviso(a)}),el("button",{class:"btn ghost small",type:"button",text:"No procede",onclick:()=>{const r=prompt("¿Por qué no procede? (lo verá el residente)","");if(r!==null)done("rechazado",r)();}}));}
     else if(a.tipo==="abandono"){if(st.isOwner)acts.append(el("button",{class:"btn small",type:"button",text:"Pagar "+(a.dias||0)+" día(s)",onclick:()=>decidirRet(a.empId,true)}),el("button",{class:"btn ghost small",type:"button",text:"No pagar",onclick:()=>decidirRet(a.empId,false)}));else acts.append(el("span",{class:"hint",text:"Lo decide Manuel."}));}
+    else if(a.tipo==="extranjero"){if(ES_MANUEL())acts.append(el("button",{class:"btn small",type:"button",text:"✓ Validar",onclick:()=>validarExt(a.empId,true)}),el("button",{class:"btn ghost small",type:"button",text:"✕ Rechazar",onclick:()=>validarExt(a.empId,false)}));else acts.append(el("span",{class:"hint",text:"Lo valida Manuel Castillo."}));}
     else acts.append(el("button",{class:"btn ghost small",type:"button",text:"Marcar atendida",onclick:done("atendido")}));
     acts.append(el("button",{class:"btn ghost small",type:"button",text:"🔎 Ver detalle",onclick:()=>irADia(a)}));
     const e=st.emps.find(x=>x.id===a.empId);if(e)acts.append(el("button",{class:"btn ghost small",type:"button",text:"Expediente",onclick:()=>{$("#rh-avisos").hidden=true;openExp(e);}}));
@@ -2087,7 +2127,7 @@ $("#x-close").onclick=()=>$("#dlg-exp").close();
 function fechaHora(t){const d=new Date(t);return pad(d.getDate())+"/"+MESES[d.getMonth()]+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
 function secc(title,...kids){return el("section",{class:"x-sec"},el("h4",{text:title}),...kids);}
 async function openExp(e0){const dlg=$("#dlg-exp"),box=$("#x-body");const e=st.emps.find(x=>x.id===e0.id)||e0;st.expEmp=e;$("#x-print").hidden=!st.isAdmin;
-  $("#x-title").textContent=fullName(e);$("#x-sub").textContent=(e.categoria||"")+" · "+empObraTxt(e);
+  $("#x-title").textContent=(esExt(e)?bandera(e.extranjero&&e.extranjero.pais)+" ":"")+fullName(e);$("#x-sub").textContent=(e.categoria||"")+" · "+empObraTxt(e)+(esExt(e)?" · Extranjero ("+paisTxt(e)+"), sin CURP"+(extPend(e)?" · ⏳ pendiente de validar por Manuel Castillo":e.extranjero&&e.extranjero.por?" · validado por Manuel Castillo":""):"");
   box.innerHTML="";box.append(el("p",{class:"hint",text:"Cargando expediente…"}));if(!dlg.open)dlg.showModal();
   if(!st.db){box.innerHTML="";box.append(el("p",{class:"err",text:"Sin conexión a la base de datos."}));return;}
   let evs=[],weeks=[];
@@ -2622,7 +2662,7 @@ function renderNomina(){const kb=$("#n-kpis");if(!kb)return;const wk=iso(st.nom.
     const sol=st.nCq||"";const gs=GG.find(g=>g.k===sol);const rs=sol?rsAll.filter(r=>gs&&gs.L.includes(r.e)):rsAll;if(sol&&!rs.length)return;
     db.append(el("tr",{class:"sumrow"},el("td",{colspan:12,text:on(o)})));
     const pinta=r=>{const act=el("td",{class:"num"},el("button",{class:"btn ghost small",type:"button",text:"+ Bono / préstamo",onclick:()=>openMov(r.e)}));
-      db.append(el("tr",null,el("td",null,el("div",{class:"nm",text:fullName(r.e)}),el("div",{class:"sub",text:r.e.categoria+(isGen(r.e)?" · General CASYCO":"")+" · sueldo "+money(r.e.sueldoSemanal)+(r.e.sueldoFiscal?" = fiscal "+money(r.e.sueldoFiscal)+" + estrategia "+money(r.e.sueldoSemanal-r.e.sueldoFiscal):" · todo por estrategia")}),
+      db.append(el("tr",null,el("td",null,el("div",{class:"nm"},flagEl(r.e),fullName(r.e)),el("div",{class:"sub",text:r.e.categoria+(isGen(r.e)?" · General CASYCO":"")+" · sueldo "+money(r.e.sueldoSemanal)+(r.e.sueldoFiscal?" = fiscal "+money(r.e.sueldoFiscal)+" + estrategia "+money(r.e.sueldoSemanal-r.e.sueldoFiscal):" · todo por estrategia")}),
         ...(r.movs||[]).map(m=>el("div",{class:"sub",text:TIPOS_M[m.tipo]+" "+money(m.monto)+(m.concepto?" · "+m.concepto:"")}))),
         el("td",{class:"num",text:String(r.dias)}),el("td",{class:"num",text:r.he?num(r.he,1):"—"}),el("td",{class:"num",text:r.desc?money(r.desc):"—"}),el("td",{class:"num",text:money(r.imp)}),
         el("td",{class:"num",text:r.bon?money(r.bon):"—"}),el("td",{class:"num",text:r.dsc?"−"+money(r.dsc):"—"}),viaCell(r),el("td",{class:"num nm",text:money(r.tot)}),el("td",{class:"num",text:money(r.fis)}),el("td",{class:"num",text:money(r.est)}),act));};
