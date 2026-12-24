@@ -1860,6 +1860,8 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
       if(io&&(!pio||pio.texto!==io.texto))logChange(e,"Incidencia de obra",io.tipo+" · "+fmtD(d.fecha)+" · "+io.texto);}
     /* RH o Manuel quitó una falta: se cierra la solicitud y, si causó baja automática, se revierte */
     if(prevMark&&prevMark.c==="F"&&dc!=="F"&&puedeQuitar()){await cerrarSolicitud(e.id,d.fecha,"atendido");await revertirBajaAuto(e,d.fecha,incId);}
+    /* la falta pasó de injustificada a JUSTIFICADA: ya no cuenta para la baja; si la baja automática venía de ella, se revierte */
+    else if(prevMark&&prevMark.c==="F"&&!prevMark.j&&dc==="F"&&mark.j){await revertirBajaAuto(e,d.fecha,incId,"se justificó la falta");}
     $("#dlg-day").close();
     {const nueva=inc&&inc.tipo==="F"&&(!prevMark||prevMark.c!=="F"||!!prevMark.j!==!!inc.justificada||prevMark.motivo!==inc.motivo);
       if(nueva&&!puedeQuitar())await avisoFalta(e,d,mark,"");
@@ -1888,14 +1890,14 @@ async function avisoFalta(e,d,mark,baja){try{await st.db.collection("avisos").do
   texto:(mark.j?"Justificada":"Injustificada")+(mark.motivo?" · "+mark.motivo:"")+(mark.nota?" · "+mark.nota:"")+(baja?" · ⚠️ CAUSÓ BAJA AUTOMÁTICA ("+baja+")":""),baja:baja||"",por:st.uid||null,en:new Date().toISOString(),estado:"abierto"});}catch(_){}}
 /* Si la falta que se quitó causó la baja automática (2 en la semana o 3 en el mes) y ya no se llega al límite, se revierte la baja:
    mismo expediente, misma fecha de ingreso y antigüedad. */
-async function revertirBajaAuto(e,fecha,incIdQuitada){const emp=st.emps.find(x=>x.id===e.id)||e;
+async function revertirBajaAuto(e,fecha,incIdQuitada,porque){const emp=st.emps.find(x=>x.id===e.id)||e;
   if(emp.estado!=="baja"||!/faltas injustificadas/.test(emp.motivoBaja||"")||!emp.fechaBaja)return false;
   const fb=emp.fechaBaja,mon=iso(mondayOf(parse(fb))),sun=iso(addDays(parse(mon),6));
   const fnj=st.incs.filter(x=>x.empId===emp.id&&x.tipo==="F"&&!x.justificada&&x.id!==incIdQuitada);
   const nMes=fnj.filter(x=>x.fecha.slice(0,7)===fb.slice(0,7)).length,nSem=fnj.filter(x=>x.fecha>=mon&&x.fecha<=sun).length;
-  if(nMes>=LIMITE_FNJ_MES||nSem>=LIMITE_FNJ_SEM){toast("Se quitó la falta, pero "+fullName(emp)+" sigue con "+(nSem>=LIMITE_FNJ_SEM?nSem+" faltas injustificadas en la semana":nMes+" en el mes")+": la baja se queda.");return false;}
+  if(nMes>=LIMITE_FNJ_MES||nSem>=LIMITE_FNJ_SEM){toast((porque?"Se justificó la falta":"Se quitó la falta")+", pero "+fullName(emp)+" sigue con "+(nSem>=LIMITE_FNJ_SEM?nSem+" faltas injustificadas en la semana":nMes+" en el mes")+": la baja se queda.");return false;}
   await st.db.collection("empleados").doc(emp.id).update({estado:"activo",fechaBaja:null,motivoBaja:"",retencion:null,bajaRevertida:{en:new Date().toISOString(),por:st.uid||null,fechaBaja:fb,motivoBaja:emp.motivoBaja,falta:fecha}});
-  logChange(emp,"Reingreso","Baja automática revertida: se quitó la falta del "+fmtD(fecha)+" (error de captura). Mismo expediente, fecha de ingreso y antigüedad.",[{campo:"Estado",antes:"Baja",despues:"Activo"}],{fecha});
+  logChange(emp,"Reingreso","Baja automática revertida: "+(porque||"se quitó la falta")+" del "+fmtD(fecha)+(porque?"":" (error de captura)")+". Mismo expediente, fecha de ingreso y antigüedad.",[{campo:"Estado",antes:"Baja",despues:"Activo"}],{fecha});
   const ab=(st.avisos||[]).find(a=>a.id==="ab__"+emp.id&&a.estado==="abierto");if(ab)try{await st.db.collection("avisos").doc(ab.id).update({estado:"atendido",resp:"Se revirtió la baja"});}catch(_){}
   toast("Baja revertida: "+fullName(emp)+" sigue activo con el mismo expediente.");return true;}
 /* Nuevo ingreso que trabaja 1 o 2 días y deja de venir: esos días NO entran a la nómina hasta que Manuel decida si se pagan */
