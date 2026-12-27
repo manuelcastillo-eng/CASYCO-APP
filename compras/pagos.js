@@ -97,6 +97,12 @@ async function ver(b, nombre) {
   const t = el("b", "font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap", "👁 " + (nombre || "Documento"));
   const url = URL.createObjectURL(b);
   const bD = el("a", BTN + "background:#fff;color:#111;display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:14px", "⬇ Descargar"); bD.href = url; bD.download = nombre || "documento";
+  /* iPad / iPhone (sobre todo con la app instalada en la pantalla de inicio) no descargan archivos con un enlace normal:
+     ahí se abre el menú de compartir de Apple → «Guardar en Archivos», Mail, WhatsApp… */
+  bD.addEventListener("click", async e => { const tactil = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!tactil || !navigator.share) return; const f = new File([b], nombre || "documento.pdf", { type: b.type || "application/pdf" });
+    if (navigator.canShare && !navigator.canShare({ files: [f] })) return; e.preventDefault();
+    try { await navigator.share({ files: [f], title: nombre || "Documento" }); } catch (err) { if (!/abort|cancel/i.test((err && (err.name + err.message)) || "")) window.open(url, "_blank"); } });
   const bC = el("button", BTN + "background:#111;color:#fff;min-height:36px;font-size:14px", "Cerrar"); bC.type = "button";
   const acc = el("div", "display:flex;gap:6px;flex-shrink:0"); acc.append(bD, bC); top.append(t, acc);
   const body = el("div", "height:calc(100% - 58px);overflow:auto;background:#E9E9E7;padding:12px;text-align:center");
