@@ -1577,7 +1577,7 @@ function renderAsis(){
   const nuevos=st.emps.filter(e=>e.obraId===st.sel.obra&&e.fechaIngreso>=iso(mon)&&e.fechaIngreso<=iso(sun));
   if(nuevos.length)nt.append(el("div",{class:"notice"},el("b",{text:"Nuevos ingresos esta semana: "}),nuevos.map(fullName).join(" · ")));
   /* residente: justificantes pendientes (solo él lo ve) · Manuel: faltas modificadas (solo él lo ve) */
-  if(!st.isAdmin&&st.canWrite&&!isG){const L=jPend();if(L&&L.length){const n=L.length;const box=el("div",{class:"jban"},el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"},el("b",{style:"color:#B3261E",text:"⏰ Tienes "+n+" justificante"+(n>1?"s":"")+" pendiente"+(n>1?"s":"")}),el("span",{text:"· cada falta justificada se completa a más tardar el jueves siguiente a las 12:59 p.m. Después queda como falta sin pago."}),el("span",{style:"margin-left:auto;font-size:12px;color:#5B5F68",text:"🔒 Solo tú ves este aviso"})));
+  if(!st.isAdmin&&st.canWrite&&!isG){const L=jPend();if(L&&L.length){const n=L.length;const box=el("div",{class:"jban"},el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"},el("b",{style:"color:#B3261E",text:"⏰ Tienes "+n+" justificante"+(n>1?"s":"")+" pendiente"+(n>1?"s":"")}),el("span",{text:"· faltas de lunes a jueves: justificante a más tardar el jueves a las 11:59 a.m. (corte de caja chica); viernes y sábado: ese mismo día, antes de la hora de salida. Después queda como falta sin pago."}),el("span",{style:"margin-left:auto;font-size:12px;color:#5B5F68",text:"🔒 Solo tú ves este aviso"})));
     L.forEach(p=>{const r=diasRetraso(p.fecha);box.append(el("div",{class:"it"},el("b",{text:fullName(p.emp)}),el("span",{class:"sub",text:"falta del "+DIAS_L[p.i]+" "+parse(p.fecha).getDate()+" · plazo "+plazoTxt(p.fecha)}),el("span",{class:"rt",text:r?r+" día"+(r>1?"s":"")+" de retraso":"es de hoy"}),el("button",{class:"btn small",type:"button",style:"margin-left:auto",text:"📷 Subir fotos",onclick:async()=>{await openDayQ(p.emp,st.sel.obra,p.fecha);if($("#dlg-day").open&&st.day&&!st.day.cerr){$("#d-jchk").checked=true;updDayCalc();}}})));});nt.prepend(box);}}
   if(ES_MANUEL()&&st.week&&st.week.marcas){let n=0;Object.values(st.week.marcas).forEach(m=>{for(let i=0;i<NDIAS;i++){const x=(m||{})["d"+i];if(x&&x.hist&&x.hist.length)n++;}});
     if(n)nt.prepend(el("div",{class:"jmod"},el("span",{style:"display:inline-block;width:10px;height:10px;border-radius:50%;background:#7B3FB8"}),n+" falta"+(n>1?"s":"")+" modificada"+(n>1?"s":"")+" esta semana",el("span",{style:"font-weight:400;color:#5B5F68",text:"· pasa el cursor sobre el punto morado · solo tú lo ves"})));}
@@ -1691,13 +1691,17 @@ const puedeQuitar=()=>!!(st.isAdmin&&st.canWrite);
 const SB=()=>window.casycoSB||null;
 async function urlJust(j){const sb=SB();if(!sb||!j||!j.path)throw new Error("No se pudo abrir el justificante.");const r=await sb.storage.from("rh-justificantes").createSignedUrl(j.path,600);if(r.error||!r.data)throw new Error((r.error&&r.error.message)||"No se pudo abrir el justificante.");return r.data.signedUrl;}
 async function verJust(j){try{const a=el("a",{href:await urlJust(j),target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();}catch(x){toast(x.message||String(x));}}
-/* justificante: hasta 3 fotos · plazo para cambiar la falta: el jueves siguiente a las 12:59 p.m. */
+/* justificante: hasta 3 fotos · plazo: faltas de lunes a jueves → jueves de esa semana a las 11:59 a.m. (corte de caja chica);
+   viernes y sábado → ese mismo día hasta la hora de salida de la obra. Después queda como falta sin pago. */
 const MAX_FOTOS=3;
 const ES_MANUEL=()=>String(st.email||"").toLowerCase()==="manuel.castillo@casyco.com";
 const fotosDe=x=>x&&Array.isArray(x.jusF)&&x.jusF.length?x.jusF:(x&&x.jus&&x.jus.path?[x.jus]:[]);
-function plazoF(fecha){const d=parse(fecha),dow=(d.getDay()+6)%7;const p=addDays(d,dow<=2?3-dow:10-dow);p.setHours(12,59,59,0);return p;}
+function salidaDe(fecha,ob){const dow=(parse(fecha).getDay()+6)%7,h=horOf(ob||st.sel.obra||"");return String((dow===5?h.satSalida:h.salida)||(dow===5?"13:00":"18:00"));}
+function plazoF(fecha,ob){const d=parse(fecha),dow=(d.getDay()+6)%7;
+  if(dow<=3){const p=addDays(d,3-dow);p.setHours(11,59,59,0);return p;}
+  const p=new Date(d),[hh,mm]=salidaDe(fecha,ob).split(":").map(Number);p.setHours(isNaN(hh)?18:hh,mm||0,0,0);return p;}
 function diasRetraso(fecha,ahora){const h=new Date(ahora||Date.now());h.setHours(12,0,0,0);let n=0;for(let x=addDays(parse(fecha),1);x<=h;x=addDays(x,1))if(x.getDay()!==0)n++;return n;}
-const plazoTxt=fecha=>{const p=plazoF(fecha);return DIAS_L[(p.getDay()+6)%7]+" "+p.getDate()+" a las 12:59 p.m.";};
+const plazoTxt=(fecha,ob)=>{const p=plazoF(fecha,ob),dow=(parse(fecha).getDay()+6)%7;return DIAS_L[(p.getDay()+6)%7]+" "+p.getDate()+(dow<=3?" a las 11:59 a.m.":" a la hora de salida ("+h12(salidaDe(fecha,ob))+")");};
 const DIAS_L=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
 const fCerrada=fecha=>Date.now()>plazoF(fecha).getTime();
 function pintaFotos(){const d=st.day;if(!d)return;const box=$("#d-jfotos");box.innerHTML="";d.fotos=d.fotos||[];d.nuevas=d.nuevas||[];
@@ -1772,7 +1776,7 @@ function openDay(e,i){if(extPend(e)){toast(EXT_MSG);return;}const fecha=iso(addD
   st.day.fotos=fotosDe(x).slice();st.day.nuevas=[];$("#d-jchk").checked=st.day.fotos.length>0;$("#d-jfile").value="";$("#d-iochk").checked=!!x.io;$("#d-iotipo").value=(x.io&&x.io.tipo)||TIPOS_IO[0];$("#d-iotxt").value=(x.io&&x.io.texto)||"";
   /* una falta ya guardada solo la quita RH o Manuel; el residente pide que la quiten */
   const lock=x.c==="F"&&!puedeQuitar();st.day.lockF=lock;document.querySelectorAll("#form-day .seg button").forEach(b=>{b.disabled=lock&&b.dataset.c!=="F";});
-  /* pasado el plazo (jueves 12:59 p.m.) el residente ya no puede cambiar la falta ni sus fotos */
+  /* pasado el plazo (jueves 11:59 a.m.; viernes y sábado, la hora de salida) el residente ya no puede cambiar la falta ni sus fotos */
   const cerr=lock&&fCerrada(fecha);st.day.cerr=cerr;$("#d-save").disabled=cerr;
   document.querySelectorAll("#form-day input,#form-day select,#form-day textarea").forEach(q=>{if(q.id!=="d-soltxt")q.disabled=cerr;});
   const sol=$("#d-sol");sol.innerHTML="";sol.hidden=!lock;$("#d-solbtn").hidden=!lock;
@@ -1797,6 +1801,8 @@ $("#form-day").addEventListener("submit",async ev=>{ev.preventDefault();const d=
   const prevX=d.m["d"+d.i]||{};
   if(d.lockF&&dc!=="F"){err.textContent="Solo RH o Manuel pueden quitar una falta ya guardada.";err.hidden=false;return;}
   if(d.cerr){err.textContent="El plazo para cambiar esta falta cerró el "+plazoTxt(d.fecha)+".";err.hidden=false;return;}
+  /* falta nueva capturada ya fuera de plazo: se registra, pero sin justificante (queda sin pago) */
+  if(dc==="F"&&!puedeQuitar()&&fCerrada(d.fecha)&&(d.nuevas||[]).length){err.textContent="El justificante de esta falta se podía subir hasta el "+plazoTxt(d.fecha)+". Quita las fotos: la falta se registra sin pago.";err.hidden=false;return;}
   if(dc==="A"){mark={c:"A"};if(he)mark.he=he;if(isGen(e))mark.ob=ob;}
   else if(dc==="F"){const j=$("#d-j").checked;mark={c:"F",j,motivo:$("#d-motivo").value,nota:$("#d-nota").value.trim()};
     const jc=j&&$("#d-jchk").checked,jm=jc&&JUST_MOT.includes(mark.motivo);let jusF=jc?(d.fotos||[]).slice():[];
