@@ -193,7 +193,11 @@ function pintaCal(){const y=CAL.y,m=CAL.m,g=document.getElementById("cal-grid");
     if(CAL.edita)c.onclick=()=>dlgDia(f);it.filter(x=>x.k!=="nom"&&x.k!=="ecg").forEach(x=>ag.push([f,x]));g.appendChild(c);}
   const A=document.getElementById("cal-agenda");A.innerHTML="";
   {const h=document.createElement("h3");h.textContent="Este mes";A.appendChild(h);if(!ag.length){const v=document.createElement("div");v.className="vacio";v.textContent="Sin días de descanso, avisos ni cumpleaños este mes.";A.appendChild(v);}}
-  ag.forEach(([f,x])=>{const r=document.createElement("div");r.className="r k-"+x.k;const b=document.createElement("b");b.textContent=new Date(f+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"});const t=document.createElement("span");t.textContent=x.t;r.append(b,t);A.appendChild(r);});
+  /* primero lo de hoy y lo que viene; lo que ya pasó va al final (más reciente arriba), para no tener que bajar */
+  const fila=([f,x],viejo)=>{const r=document.createElement("div");r.className="r k-"+x.k;if(viejo)r.style.opacity=".55";const b=document.createElement("b");b.textContent=(f===hoyF?"Hoy · ":"")+new Date(f+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"});const t=document.createElement("span");t.textContent=x.t;r.append(b,t);A.appendChild(r);};
+  const vienen=ag.filter(([f])=>f>=hoyF),pasaron=ag.filter(([f])=>f<hoyF).reverse();
+  vienen.forEach(z=>fila(z,false));
+  if(pasaron.length){if(vienen.length||ag.length){const h=document.createElement("h3");h.textContent="Ya pasaron";h.style.marginTop="12px";A.appendChild(h);}pasaron.forEach(z=>fila(z,true));}
   pintaOper();
   document.getElementById("cal-nota").textContent=(CAL.edita?"RH y Dirección: da clic en un día para otorgarlo como descanso o poner un aviso. ":"")+"Días por ley según la Ley Federal del Trabajo (art. 74); las jornadas electorales también son de descanso obligatorio cuando las hay.";}
 /* columna «Operativo del mes»: estimaciones cargadas, incidencias, nómina y preguntas/respuestas de las OCs */
