@@ -80,7 +80,8 @@ function pinta() {
   cuenta.textContent = nuevos.length > 99 ? "99+" : String(nuevos.length); cuenta.style.display = nuevos.length ? "grid" : "none";
   bot.title = items.length + " pendientes" + (nuevos.length ? " · " + nuevos.length + " nuevos" : "");
   if (abierto) lista();
-  if (primero && nuevos.length) { primero = false; aviso(nuevos); } else if (primero) primero = false;
+  /* sin ventana emergente: los avisos quedan en la campanita (y el chat tiene su propio número) */
+  if (primero) primero = false;
 }
 function aviso(nuevos) {
   const n = { req: 0, aut: 0, cor: 0, pag: 0, chat: 0, est: 0, comp: 0, prov: 0 }; nuevos.forEach(x => n[x.k]++);

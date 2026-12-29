@@ -129,7 +129,9 @@ html.cy-solo body{visibility:hidden}html.cy-solo.cy-prev body{visibility:visible
 .recchip{display:inline-block;margin-top:3px;font:700 11px var(--f-body);color:#1f5fa8;background:#e3eefb;border-radius:9px;padding:1px 7px}
 .recbox{border:2px solid #26446e;border-radius:10px;padding:10px 12px;background:#f3f6fb}.recbox .rr{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.recbox select,.recbox input[type=month],.recbox input[type=text]{min-height:34px;border:1px solid #8A8A86;border-radius:7px;padding:0 8px}
 .recsug{background:var(--warn-soft);border:1px solid #E6CFA3;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.provnuevo{display:block;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FDE8E6;color:#9F1D12;font-size:11.5px;font-weight:700;line-height:1.3}
+/* que cada campo se quede en su columna (un proveedor con nombre largo ensanchaba la lista y tapaba «Entrega») */
+.grid{align-items:start}.grid>label.f{min-width:0}label.f>select,label.f>input{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.provnuevo{display:block;overflow-wrap:anywhere;margin-top:4px;padding:4px 8px;border-radius:8px;background:#FDE8E6;color:#9F1D12;font-size:11.5px;font-weight:700;line-height:1.3}
 </style>
 <style id="pg">@page{size:letter portrait;margin:12mm}</style>
 </head>

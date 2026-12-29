@@ -794,6 +794,9 @@ class Component extends DCLogic {
       const ret = pagados.filter(r => r.obra === o && r.fechaPago <= dqE && (!st.regDesde || r.fechaPago >= st.regDesde) && r.partidas && Number(r.partidas.reg) > 0).reduce((a, r) => a + Number(r.partidas.reg), 0);
       return { name: o, pTxt: this.regPctDe(o) + '%', apTxt: this.money(ap), qTxt: this.money(q), retTxt: this.money(ret), porTxt: this.money(ap - ret), _por: ap - ret, _q: q, porStyle: 'font-weight:700;color:' + (ap - ret > 0.5 ? '#9F1D12' : '#14532D') };
     }).filter(r => r.apTxt !== this.money(0) || r.retTxt !== this.money(0));
+    /* inicio del control: primera quincena que empieza en esa fecha o después (15-dic → 16-dic, 2ª de diciembre) */
+    const ini0 = st.inicioControl || '2026-12-15', d0i = Number(ini0.slice(8, 10)), q0 = (d0i === 1 || d0i === 16) ? this.qKeyOf(ini0) : (d0i <= 15 ? ini0.slice(0, 7) + '|q2' : (y => y)(((y, m) => (m === 12 ? (y + 1) + '-01' : y + '-' + this.pad(m + 1)))(Number(ini0.slice(0, 4)), Number(ini0.slice(5, 7))) + '|q1'));
+    const q0S = q0.split('|')[0] + (q0.split('|')[1] === 'q1' ? '-01' : '-16');
     let tDep = 0, tAsig = 0, tDisp = 0, tMat = 0, tAnt = 0;
     const saldoObras = dObrasN.map(o => {
       const ds = this.depSum(o, depQ);
@@ -801,9 +804,10 @@ class Component extends DCLogic {
       const matOC = sumSI(l), indOC = sumInd(l), mat = matOC + ds.cajaDir, comp = sumSI(rowsDep.filter(r => r.obra === o && (r.bucket === 'VALIDADO' || r.bucket === 'POR_PAGAR')));
       const saldo = ds.disp - mat;
       // saldo acumulado: depósitos de quincenas anteriores menos materiales anteriores
-      const prevDisp = st.deposits.filter(d => d.obra === o && d.q < depQ).reduce((a, d) => a + d.monto - d.mo - d.he - d.ot, 0)
-        + fqKeys.filter(k => k.slice(0, o.length + 1) === o + '|' && k.slice(o.length + 1) < depQ).reduce((a, k) => { const x = this.auto(o, k.slice(o.length + 1)); return a + x.disp - x.cajaDir; }, 0);
-      const prevMat = sumSI(pagadosDep.filter(r => r.obra === o && r.fechaPago < dqS));
+      /* el saldo arranca en $0 con el control de recursos (15-dic-2026): lo anterior queda como historial y no suma ni resta */
+      const prevDisp = st.deposits.filter(d => d.obra === o && d.q < depQ && d.q >= q0).reduce((a, d) => a + d.monto - d.mo - d.he - d.ot, 0)
+        + fqKeys.filter(k => k.slice(0, o.length + 1) === o + '|' && k.slice(o.length + 1) < depQ && k.slice(o.length + 1) >= q0).reduce((a, k) => { const x = this.auto(o, k.slice(o.length + 1)); return a + x.disp - x.cajaDir; }, 0);
+      const prevMat = sumSI(pagadosDep.filter(r => r.obra === o && r.fechaPago < dqS && r.fechaPago >= q0S));
       const ant = prevDisp - prevMat, acum = ant + saldo;
       tAnt += ant;
       tDep += ds.monto; tAsig += ds.mo + ds.he + ds.ot + ds.ut + ds.ofc + ds.campo + ds.reg; tDisp += ds.disp; tMat += mat;
@@ -983,11 +987,11 @@ class Component extends DCLogic {
       pctOfcForm: st.pctOfcForm !== '' ? st.pctOfcForm : String(st.pctOfc), onPctOfc: (e) => this.setState({ pctOfcForm: e.target.value }),
       pctCampoForm: st.pctCampoForm !== '' ? st.pctCampoForm : String(st.pctCampo), onPctCampo: (e) => this.setState({ pctCampoForm: e.target.value }), hasFlujoMsg: !!st.flujoMsg, flujoMsg: st.flujoMsg,
       guardarRegDesde: () => { const d = st.regDesdeForm != null ? st.regDesdeForm : st.regDesde; this.setState({ regDesde: d || '', regDesdeForm: null, depMsg: d ? 'Regalías por retirar se cuentan desde el ' + this.fd(d) + '.' : 'Regalías por retirar: desde el primer cobro.', depOk: true });
-        if (this.db) this.db.doc('config/flujo').set({ pctUtilidad: st.pctUtil, pctOfc: st.pctOfc, pctCampo: st.pctCampo, regalias: st.regPct || {}, regDef: st.regDef ?? 5, regDesde: d || '' }).catch(e => this.dbErr(e)); },
+        if (this.db) this.db.doc('config/flujo').set({ pctUtilidad: st.pctUtil, pctOfc: st.pctOfc, pctCampo: st.pctCampo, regalias: st.regPct || {}, regDef: st.regDef ?? 5, regDesde: d || '', inicioControl: st.inicioControl || '2026-12-15' }).catch(e => this.dbErr(e)); },
       guardarPct: () => { const v = k => { const x = st[k + 'Form'] !== '' ? this.num(st[k + 'Form']) : Number(st[{ pct: 'pctUtil', pctOfc: 'pctOfc', pctCampo: 'pctCampo' }[k]]); return x >= 0 && x <= 100 ? x : null; };
         const u = v('pct'), o = v('pctOfc'), c = v('pctCampo'); if (u == null || o == null || c == null) return;
         this.setState({ pctUtil: u, pctOfc: o, pctCampo: c, pctForm: '', pctOfcForm: '', pctCampoForm: '', depMsg: 'De cada depósito con IVA se descuenta: utilidad ' + u + '%, oficina central ' + o + '% e indirecto de campo ' + c + '%.', depOk: true });
-        if (this.db) this.db.doc('config/flujo').set({ pctUtilidad: u, pctOfc: o, pctCampo: c, regalias: st.regPct || {}, regDef: st.regDef ?? 5, regDesde: st.regDesde || '' }).catch(e => this.dbErr(e)); },
+        if (this.db) this.db.doc('config/flujo').set({ pctUtilidad: u, pctOfc: o, pctCampo: c, regalias: st.regPct || {}, regDef: st.regDef ?? 5, regDesde: st.regDesde || '', inicioControl: st.inicioControl || '2026-12-15' }).catch(e => this.dbErr(e)); },
       regRows, regEmpty: !regRows.length, regDesdeTxt: st.regDesde ? ' desde ' + this.fd(st.regDesde) : ' (desde el primer cobro registrado)', regDesdeForm: st.regDesdeForm != null ? st.regDesdeForm : st.regDesde, onRegDesde: (e) => this.setState({ regDesdeForm: e.target.value }), regTotTxt: this.money(regRows.reduce((a, r) => a + r._por, 0)), regQTotTxt: this.money(regRows.reduce((a, r) => a + r._q, 0)),
       cobrosQ: dObrasN.flatMap(o => (this.auto(o, depQ).cobros || []).map(f => ({ obra: o, fechaTxt: this.fd(String(f.fecha).slice(0, 10)), detalle: f.detalle || '', montoTxt: this.money(Number(f.monto) || 0) }))),
       tDepTxt: this.money(tDep), tAsigTxt: this.money(tAsig), tDispTxt: this.money(tDisp), tMatTxt: this.money(tMat),
@@ -1857,7 +1861,7 @@ ${o.realCampo ? html`<span style="grid-column: 1 / -1; font-size: 11px; color: #
 ${o.hasCajaDir ? html`<span>− Caja chica de materiales y herramienta</span><span style="font-family: 'IBM Plex Mono', monospace; text-align: right">${o.cajaDirTxt}</span>` : null}
 <span style="grid-column: 1 / -1; font-size: 11px; color: #5B5F68">pagos con fecha en esta quincena · autorizado aún sin pagar (comprometido): ${o.compTxt}</span>
 <span style="font-weight: 700; border-top: 2px solid #15171C; padding-top: 6px">= Saldo de la quincena</span><span style="${o.saldoStyle}; text-align: right; border-top: 2px solid #15171C; padding-top: 6px">${o.saldoTxt}</span>
-<span style="color: #5B5F68">+ Saldo de quincenas anteriores</span><span style="font-family: 'IBM Plex Mono', monospace; color: #5B5F68; text-align: right">${o.antTxt}</span>
+<span style="color: #5B5F68">+ Saldo de quincenas anteriores <small>(desde el 16-dic)</small></span><span style="font-family: 'IBM Plex Mono', monospace; color: #5B5F68; text-align: right">${o.antTxt}</span>
 <span style="font-weight: 700; background: #F6F5F1; padding: 6px 4px">= Saldo acumulado</span><span style="${o.acumStyle}; text-align: right; background: #F6F5F1; padding: 6px 4px">${o.acumTxt}</span>
 </div>
 <div style="padding: 0 14px 12px">
@@ -2103,7 +2107,7 @@ function __aplicar(c) {
     else if (col === 'proveedores') proveedoresCat.push(Object.assign({}, d, { id }));
     else if (col === 'solicitantes') solicitantesCat.push(Object.assign({}, d, { id }));
     else if (col === 'config' && id === 'obras') obras = d.map || {};
-    else if (col === 'config' && id === 'flujo' && d) c.setState(Object.assign({}, d.regalias && typeof d.regalias === 'object' ? { regPct: d.regalias } : {}, d.regDef != null ? { regDef: Number(d.regDef) } : {}, d.regDesde != null ? { regDesde: d.regDesde } : {}, d.pctUtilidad != null ? { pctUtil: Number(d.pctUtilidad) } : {}, d.pctOfc != null ? { pctOfc: Number(d.pctOfc) } : {}, d.pctCampo != null ? { pctCampo: Number(d.pctCampo) } : {}));
+    else if (col === 'config' && id === 'flujo' && d) c.setState(Object.assign({ inicioControl: d.inicioControl || '2026-12-15' }, d.regalias && typeof d.regalias === 'object' ? { regPct: d.regalias } : {}, d.regDef != null ? { regDef: Number(d.regDef) } : {}, d.regDesde != null ? { regDesde: d.regDesde } : {}, d.pctUtilidad != null ? { pctUtil: Number(d.pctUtilidad) } : {}, d.pctOfc != null ? { pctOfc: Number(d.pctOfc) } : {}, d.pctCampo != null ? { pctCampo: Number(d.pctCampo) } : {}));
   });
   const patch = { rows, deposits, persHist, proveedoresCat, solicitantesCat, proveedores: uniq(rows.map(r => r.proveedor)), solicitantes: uniq(rows.map(r => r.solicita)) };
   if (obras) patch.obraDiv = Object.assign({}, c.state.obraDiv, obras);
