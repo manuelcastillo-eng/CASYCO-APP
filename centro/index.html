@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 10px;border-bottom:1
 th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--sunk);white-space:nowrap}
 td.r,th.r{text-align:right}tbody tr:hover{background:var(--sunk)}tr.tot td{font-weight:700;background:#F3F3F2;border-top:2px solid #111}tr.grp td{font-weight:800;background:#E6E6E3;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
 td.neg{color:var(--bad)}td.pos{color:var(--ok)}
+.tt th,.tt td{padding:7px 6px;font-size:clamp(11.5px,.86vw,14px)}.tt th{white-space:normal;line-height:1.2}.tt td.num{white-space:nowrap}.tt tbody tr{cursor:pointer}.tt tbody tr:hover td{background:var(--sunk)}.tt .sub{font-size:11px}
 .bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden;display:flex;min-width:110px}.bar i{display:block;height:100%}
 section{margin-bottom:22px}section>h3{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
@@ -145,8 +146,13 @@ const r2c = v => Math.round((v || 0) * 100) / 100;
 function aplicaInicio() {
   S.inicio = (S.flujoCfg && S.flujoCfg.inicioControl) || "2026-12-15";
   const D = S.D0 || {}, ini = S.inicio, desde = f => f && String(f).slice(0, 10) >= ini;
-  S.D = S.histo ? D : Object.assign({}, D, { pagos: (D.pagos || []).filter(p => desde(p.fecha)), rh: (D.rh || []).filter(r => desde(r.fecha)),
-    ocs: (D.ocs || []).filter(x => !x.fechaPago || desde(x.fechaPago)) });
+  /* Regla de Manuel (29-dic-2026): materiales, nómina autorizada y caja chica cuentan TODO su historial.
+     Las estimaciones anteriores al inicio se toman como cobradas completas (aunque no haya pago registrado): no generan saldo por cobrar.
+     Desde el inicio, solo cuenta lo que realmente se cobra. */
+  const extra = []; (D.estimaciones || []).filter(e => e.fecha && String(e.fecha).slice(0, 10) < ini && e.tipoReg !== "concepto").forEach(e => {
+    const falta = n(e.total) - n(e.pagado); if (falta > 0.5) extra.push({ obra: e.obra, fecha: String(e.fecha).slice(0, 10), monto: falta, forma: "Anterior", ivaTasa: 16, anterior: true, num: e.numero }); });
+  S.D = S.histo ? D : Object.assign({}, D, { pagos: (D.pagos || []).concat(extra),
+    estimaciones: (D.estimaciones || []).map(e => e.fecha && String(e.fecha).slice(0, 10) < ini ? Object.assign({}, e, { pagado: Math.max(n(e.pagado), n(e.total)) }) : e) });
 }
 function bandaInicio() {
   const fecha = h("input", { type: "date", value: S.inicio, disabled: !S.dueno, title: "Inicio del control de recursos", onchange: async e => { const v = e.target.value; if (!v) return;
@@ -155,7 +161,7 @@ function bandaInicio() {
       S.flujoCfg = d; aplicaInicio(); render(); toast("Inicio del control: " + fmtD(v)); } catch (err) { toast("No se guardó: " + (err.message || err)); } } });
   return h("div", { class: "noprint", style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8E8;border:1px solid #E5C77A;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px" },
     h("b", { text: "📅 Control de recursos desde" }), fecha,
-    h("span", { style: "color:#5F5F5C", text: S.histo ? "Viendo TODO el historial (solo consulta; puede mostrar saldos que ya no existen en el banco)." : "Cobros, nómina, caja chica y materiales anteriores no entran al reparto. Las estimaciones anteriores sí cuentan para el avance y el estado de cuenta." }),
+    h("span", { style: "color:#5F5F5C", text: S.histo ? "Viendo los cobros tal como están registrados (las estimaciones anteriores sin pago aparecen por cobrar)." : "Materiales, nómina autorizada y caja chica cuentan todo su historial. Las estimaciones anteriores a esta fecha se toman como cobradas (sin saldo por cobrar); desde esta fecha cuenta solo lo que realmente se cobra." }),
     h("label", { style: "margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer" }, h("input", { type: "checkbox", checked: !!S.histo, onchange: e => { S.histo = e.target.checked; aplicaInicio(); render(); } }), "Ver historial completo"));
 }
 async function guardar(col, id, data) { const { error } = await sb.from("cc_docs").upsert({ col, id, data, updated_at: new Date().toISOString() }, { onConflict: "col,id" }); if (error) { toast("No se guardó: " + error.message); throw error; } }
@@ -258,15 +264,14 @@ function vTodas(m) {
   m.append(band([["Contratado", M(T("contrato")), R.length + " obras"], ["Estimado", M(T("estimado")), P(T("contrato") ? T("estimado") / T("contrato") : null) + " del contratado"], ["Cobrado", M(T("cobrado")), "con IVA"],
     ["Costo ejercido", M(T("costo")), "directo " + M(T("directo"))], ["Utilidad a la fecha", M(T("utilReal")), P(T("cobrado") ? T("utilReal") / T("cobrado") : null) + " de lo cobrado", T("utilReal") >= 0 ? "pos" : "neg"], ["Utilidad proyectada", M(T("utilProy")), "al cierre, con presupuesto"]]));
   const mx = Math.max(...R.map(r => r.cobrado), 1);
-  m.append(h("div", { class: "box" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Obra", "Contrato", "Estimado", "Avance", "Cobrado", "Por cobrar (c/IVA)", "Costo directo", "Indirectos", "Utilidad a la fecha", "Margen", "Utilidad proyectada", "Cobrado vs costo", ""].map((x, i) => h("th", { class: i && i < 11 ? "r" : null, text: x })))),
-    h("tbody", {}, ...R.map(r => h("tr", {}, td(h("div", {}, h("b", { text: r.nombre }), h("div", { class: "sub", text: [r.o.cliente, r.o.estado !== "activa" ? r.o.estado : ""].filter(Boolean).join(" · ") }))),
+  /* todo a la vista, sin recorrer a los lados: sin columna de barras ni botón; se toca el renglón para ver la obra */
+  m.append(h("div", { class: "box" }, h("table", { class: "tt" }, h("thead", {}, h("tr", {}, ...["Obra", "Contrato", "Estimado", "Avance", "Cobrado", "Por cobrar", "Costo directo", "Indirectos", "Utilidad a la fecha", "Margen", "Utilidad proyectada"].map((x, i) => h("th", { class: i ? "r" : null, text: x })))),
+    h("tbody", {}, ...R.map(r => h("tr", { title: "Ver el estado de " + r.nombre, onclick: () => { S.obra = r.nombre; S.tab = "obra"; render(); } }, td(h("div", {}, h("b", { text: r.nombre + " ›" }), h("div", { class: "sub", text: [r.o.cliente, r.o.estado !== "activa" ? r.o.estado : ""].filter(Boolean).join(" · ") }))),
       td(M(r.contrato), "r num"), td(M(r.estimado), "r num"), td(P(r.avance), "r num"), td(M(r.cobrado), "r num"), td(M(r.porCobrarIVA), "r num"), td(M(r.directo), "r num"), td(M(r.indirecto), "r num"),
-      td(M(r.utilReal), "r num " + (r.utilReal < 0 ? "neg" : "pos")), td(P(r.margen), "r num"), td(M(r.utilProy), "r num"),
-      td(h("div", { style: "display:grid;gap:3px" }, barra(r.cobrado, mx, "#151515"), barra(r.costo, mx, "#A9A9A5"))),
-      td(h("button", { class: "btn sm noprint", onclick: () => { S.obra = r.nombre; S.tab = "obra"; render(); } }, "Ver")))),
+      td(M(r.utilReal), "r num " + (r.utilReal < 0 ? "neg" : "pos")), td(P(r.margen), "r num"), td(M(r.utilProy), "r num"))),
       h("tr", { class: "tot" }, td("TOTAL"), ...["contrato", "estimado"].map(k => td(M(T(k)), "r num")), td(P(T("contrato") ? T("estimado") / T("contrato") : null), "r num"), ...["cobrado", "porCobrarIVA", "directo", "indirecto", "utilReal"].map(k => td(M(T(k)), "r num")),
-        td(P(T("cobrado") ? T("utilReal") / T("cobrado") : null), "r num"), td(M(T("utilProy")), "r num"), td(""), td(""))))));
-  m.append(h("p", { class: "nota", text: "Barra negra = cobrado; gris = costo ejercido. Utilidad a la fecha = cobrado − costos ejercidos (pagados). Utilidad proyectada = contrato − costo esperado por partida (el mayor entre su presupuesto y lo ejercido + comprometido). Importes sin IVA: las OCs se toman ÷ 1.16 y los cobros sin su IVA." }));
+        td(P(T("cobrado") ? T("utilReal") / T("cobrado") : null), "r num"), td(M(T("utilProy")), "r num"))))));
+  m.append(h("p", { class: "nota", text: "Toca una obra para ver su detalle. Utilidad a la fecha = cobrado − costos ejercidos (pagados). Utilidad proyectada = contrato − costo esperado por partida (el mayor entre su presupuesto y lo ejercido + comprometido). Importes sin IVA: las OCs se toman ÷ 1.16 y los cobros sin su IVA." }));
 }
 
 function vObra(m) {
